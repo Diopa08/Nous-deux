@@ -419,3 +419,4 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .sagaBoard{width:100%;border-collapse:collapse;background:#141414;color:#ffc93c;font:600 18px ui-monospace,Menlo,monospace;border-radius:8px;overflow:hidden}.sagaBoard td{padding:8px 14px;border-bottom:1px solid #333}
 .sagaMorse{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;font:15px ui-monospace,Menlo,monospace}.sagaMorse b{display:inline-block;width:16px}
 .sagaRow{display:flex;gap:10px;justify-content:center;align-items:center;background:#1d3fa5;border-radius:10px;padding:14px}
+.enqClues{margin:6px 0 10px;padding-left:20px}.enqClues li{margin:3px 0}.sagaPick b{color:var(--b)}

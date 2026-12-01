@@ -1,4 +1,5 @@
-import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=31';
+import { esc } from './core.js?v=33';
+import { createSeries, obj, base, shade, paper, lock, sym } from './series.js?v=33';
 
 /* =========================================================
    Escape game, la série : « Les lettres d'Edmond »
@@ -7,10 +8,6 @@ import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen
    le voleur à la fin, records par épisode.
    ========================================================= */
 const KEY = 'saga', REC = 'sagarec', NOTE = 'saganote', PENALTY = 60e3;
-const g = k => st.games[k] || null;
-const clone = o => JSON.parse(JSON.stringify(o || {}));
-const other = () => partner()?.user_id || null;
-const clock = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 /* ---------- objets à garder (avec le chiffre gravé, utile au dernier épisode) ---------- */
 const ITEMS = {
@@ -81,22 +78,11 @@ const P = {
   coffreNY: { type: 'code', ans: '428', len: 3, reward: { item: 'telegramme' }, hints: ['Le coffre attend le numéro d\'une rue puis celui d\'une avenue.', 'Sur le toit, les panneaux indiquent les rues… mais il faut savoir où est le nord.', '42e rue au nord, 8e avenue à l\'ouest : 428.'] },
   ecoute: { type: 'word', ans: 'NUIT', len: 4, reward: { letter: 5 }, hints: ['Le poste radio attend un mot de quatre lettres.', 'Le message en points et traits est au télégraphe ; le tableau pour le lire est sur le toit.', 'NUIT.'] },
   bouees: { type: 'code', ans: '9472', len: 4, reward: { item: 'cle' }, hints: ['La plaque dit : « de la poupe à la proue ».', 'La proue est l\'avant pointu du bateau, la poupe est l\'arrière.', 'Lues de l\'arrière vers l\'avant : 9472.'] },
-  table: { type: 'pick', ans: 4, opts: ['Place 1', 'Place 2', 'Place 3', 'Place 4', 'Place 5', 'Place 6'], reward: { letter: 6 }, hints: ['Placez d\'abord le capitaine et la dame en rouge.', 'La dame en rouge est en face du capitaine, place 4. Le musicien est donc place 3.', 'Edmond ne peut être ni en 2, ni en 6 : place 5.'] },
-  accuse: { type: 'pick', ans: 2, opts: ['Victor, le majordome', 'Albertine, la cousine', 'Léon Lenoir, l\'horloger', 'Marguerite, la gouvernante'], hints: ['Les fragments du carnet forment un nom.', 'N, R, E, L, O, I… et la sixième lettre d\'Edmond parle d\'un horloger.', 'LENOIR, l\'horloger.'] },
+  table: { type: 'pick', ans: 4, wrong: 'Ce n\'est pas la bonne place.', opts: ['Place 1', 'Place 2', 'Place 3', 'Place 4', 'Place 5', 'Place 6'], reward: { letter: 6 }, hints: ['Placez d\'abord le capitaine et la dame en rouge.', 'La dame en rouge est en face du capitaine, place 4. Le musicien est donc place 3.', 'Edmond ne peut être ni en 2, ni en 6 : place 5.'] },
+  accuse: { type: 'pick', ans: 2, wrong: 'Ce n\'est pas cette personne…', opts: ['Victor, le majordome', 'Albertine, la cousine', 'Léon Lenoir, l\'horloger', 'Marguerite, la gouvernante'], hints: ['Les fragments du carnet forment un nom.', 'N, R, E, L, O, I… et la sixième lettre d\'Edmond parle d\'un horloger.', 'LENOIR, l\'horloger.'] },
   coffre7: { type: 'code', ans: '314159', len: 6, hints: ['Vos objets de voyage portent chacun un chiffre gravé.', 'Dans l\'ordre du voyage : loupe, boussole, masque, éventail, télégramme, clé.', '3, 1, 4, 1, 5, 9 : 314159.'] },
   cles: { type: 'turn', hints: [] },
 };
-
-/* ---------- dessins ---------- */
-const obj = (id, label, inner) => `<g class="eo" data-o="${id}" tabindex="0" role="button" aria-label="${esc(label)}">${inner}</g>`;
-function base(w1, w2, floor, extra = '') {
-  return `<defs><linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w1}"/><stop offset="1" stop-color="${w2}"/></linearGradient><radialGradient id="sl" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#ffd98a" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient></defs>
-  <rect width="800" height="330" fill="url(#sw)"/>${extra}<rect y="322" width="800" height="10" fill="#1a110b"/><rect y="330" width="800" height="120" fill="${floor}"/>${[350, 375, 405, 440].map(y => `<line x1="0" x2="800" y1="${y}" y2="${y}" stroke="#00000033"/>`).join('')}`;
-}
-const shade = '<rect width="800" height="450" fill="url(#sl)" pointer-events="none"/>';
-const paper = (x, y, r = -6) => `<g transform="rotate(${r} ${x + 30} ${y + 20})"><rect x="${x}" y="${y}" width="60" height="40" fill="#f3e6c4" stroke="#8a7a5a"/><line x1="${x + 8}" x2="${x + 50}" y1="${y + 14}" y2="${y + 14}" stroke="#8a7a5a"/><line x1="${x + 8}" x2="${x + 44}" y1="${y + 24}" y2="${y + 24}" stroke="#8a7a5a"/></g>`;
-const lock = (x, y) => `<path d="M${x - 9} ${y}v-8a9 9 0 0 1 18 0v8" fill="none" stroke="#c9ccd6" stroke-width="4"/><rect x="${x - 14}" y="${y}" width="28" height="22" rx="4" fill="#d4a64a" stroke="#2a1a10" stroke-width="2"/>`;
-const sym = (t, s = 40, fill = '#d4a64a') => { const h = s / 2; const d = { cercle: `<circle cx="${h}" cy="${h}" r="${h - 3}"/>`, petit: `<circle cx="${h}" cy="${h}" r="${h / 2.4}"/>` }[t]; return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><g fill="${fill}">${d}</g></svg>`; };
 
 const SCENES = {
   // Épisode 1
@@ -169,275 +155,67 @@ const SCENES = {
 };
 const ROOMSCENE = { '1.0.a': 'cafe', '1.0.b': 'quai', '1.1': 'wagon', '2.0': 'marche', '3.0.a': 'atelier', '3.0.b': 'place', '3.1': 'belvedere', '4.0': 'the', '5.0.a': 'telegraphe', '5.0.b': 'toit', '6.0': 'pont', '7.0': 'salon7' };
 
-/* ---------- état ---------- */
-let local = { key: '', room: -1, mine: {}, hints: {}, press: {}, lastTurn: {}, open: null, sig: '' };
-function data() { const d = clone(g(KEY)); d.done ||= {}; return d; }
-function rolesFresh() { const ids = [st.me, other()].filter(Boolean).sort(); return { a: ids[0], b: ids[1] || null }; }
-const cur = () => data().cur || null;
-const side = c => c.a === st.me ? 'a' : c.b === st.me ? 'b' : 'a';
-const unlocked = d => { let n = 1; while (d.done[n]) n++; return Math.min(n, EPS.length); };
-function owned(d, c) {
-  const items = new Set(), letters = new Set(), frags = [];
-  for (const e of EPS) if (d.done[e.n]) { if (e.frag) frags.push([e.n, e.frag]); }
-  for (const [pid, p] of Object.entries(P)) {
-    const ep = EPS.find(e => e.rooms.some(r => r.need.includes(pid)));
-    const got = d.done[ep.n] || (c && c.ep === ep.n && c.solved?.[pid]);
-    if (got && p.reward?.item) items.add(p.reward.item);
-    if (got && p.reward?.letter) letters.add(p.reward.letter);
-  }
-  return { items, letters, frags };
-}
-const has = (it) => { const d = data(); return owned(d, d.cur).items.has(it); };
-const penalty = c => Object.values(c.hints || {}).reduce((s, n) => s + n, 0) * PENALTY;
-const elapsed = c => Math.max(0, ((c.end || Date.now()) - c.start) + penalty(c));
-
-function save(fn) { const d = data(); fn(d); return saveGame(KEY, d); }
-
-function solve(pid) {
-  local.mine[pid] = 1;
-  save(d => {
-    const c = d.cur; if (!c || c.solved[pid]) return;
-    c.solved[pid] = Date.now();
-    advance(d);
-  });
-  const r = P[pid].reward;
-  if (r?.item) toast(`Trouvé : ${ITEMS[r.item].name} (gravé d'un ${ITEMS[r.item].d})`);
-  if (r?.letter) toast(`Lettre n° ${r.letter} retrouvée ! (dans le carnet)`);
-}
-function advance(d) {
-  const c = d.cur, ep = EPS[c.ep - 1];
-  while (ep.rooms[c.room] && ep.rooms[c.room].need.every(p => c.solved[p])) {
-    if (c.room < ep.rooms.length - 1) c.room++;
-    else { finish(d); return; }
-  }
-}
-function finish(d) {
-  const c = d.cur; if (!c || c.end) return;
-  c.end = Date.now(); const t = elapsed(c);
-  d.done[c.ep] = d.done[c.ep] ? Math.min(d.done[c.ep], t) : t;
-  d.last = { ep: c.ep, time: t, at: c.end };
-  d.cur = null;
-}
-function reconcile() {
-  const d = data(), c = d.cur; if (!c) return;
-  const lost = Object.keys(local.mine).filter(p => !c.solved?.[p]);
-  const hl = Object.entries(local.hints).some(([p, n]) => (c.hints?.[p] || 0) < n);
-  if (!lost.length && !hl) return;
-  save(x => { const y = x.cur; if (!y || y.ep !== c.ep) return; lost.forEach(p => y.solved[p] ||= Date.now()); Object.entries(local.hints).forEach(([p, n]) => y.hints[p] = Math.max(y.hints[p] || 0, n)); advance(x); });
-}
-
-/* ---------- interface des énigmes ---------- */
-const chev = up => `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="${up ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const DIG = '0123456789', ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-function modal(title, html, bind) { $('sagaModalBody').innerHTML = `<h3 class="escH">${esc(title)}</h3>${html}`; $('sagaModal').hidden = false; bind && bind($('sagaModalBody')); }
-function closeModal() { $('sagaModal').hidden = true; local.open = null; }
-const shake = el => { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); };
-const ok = t => `<p class="escOk">${t}</p>`;
-
-function hintBlock(pid) {
-  const c = cur(), n = c?.hints?.[pid] || 0, list = P[pid].hints;
-  if (!list.length) return '';
-  return `<div class="escHints">${list.slice(0, n).map((h, i) => `<p class="escHint"><b>Indice ${i + 1}</b> ${esc(h)}</p>`).join('')}${n < list.length ? `<button class="ghost small" data-hint="${pid}">${n ? 'Un autre indice' : 'Un indice'} (+1 min)</button>` : ''}</div>`;
-}
-function puzzle(pid, intro, re) {
-  const p = P[pid];
-  let ui = '';
-  if (p.type === 'code' || p.type === 'word') { const A = p.type === 'code' ? DIG : ABC; ui = `<div class="escLock">${Array.from({ length: p.len }, (_, i) => `<div class="escWheel"><button class="ghost" data-up aria-label="Monter">${chev(true)}</button><b data-v="0">${A[0]}</b><button class="ghost" data-dn aria-label="Descendre">${chev(false)}</button></div>`).join('')}</div><button class="escTry">Essayer</button>`; }
-  if (p.type === 'seq') ui = `<div class="sagaKeys">${p.keys.map(([k, c]) => `<button data-k="${esc(k)}" ${c ? `style="background:${c};color:#fff;border-color:${c}"` : 'class="ghost"'}>${esc(k)}</button>`).join('')}</div><p class="escPlayed" data-played>&nbsp;</p>`;
-  if (p.type === 'pick') ui = `<div class="sagaPick">${p.opts.map((o, i) => `<button class="ghost" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
-  if (p.type === 'lights') ui = `<div class="sagaLights">${Array.from({ length: 9 }, (_, i) => `<button data-l="${i}" aria-label="Lanterne ${i + 1}"></button>`).join('')}</div><button class="ghost small" data-reset>Recommencer</button>`;
-  modal(intro.title, `${intro.html || ''}${ui}${hintBlock(pid)}`, el => {
-    const win = () => { solve(pid); celebrate(4); setTimeout(re, 400); };
-    if (p.type === 'code' || p.type === 'word') {
-      const A = p.type === 'code' ? DIG : ABC;
-      el.querySelectorAll('.escWheel').forEach(w => { const v = w.querySelector('b'); const set = d => { const i = (+v.dataset.v + d + A.length) % A.length; v.dataset.v = i; v.textContent = A[i]; }; w.querySelector('[data-up]').onclick = () => set(1); w.querySelector('[data-dn]').onclick = () => set(-1); });
-      el.querySelector('.escTry').onclick = () => { const val = [...el.querySelectorAll('.escWheel b')].map(b => b.textContent).join(''); if (val === p.ans) win(); else { shake(el.querySelector('.escLock')); toast('Ça ne s\'ouvre pas…'); } };
-    }
-    if (p.type === 'seq') {
-      let seq = [];
-      el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { seq = [...seq, b.dataset.k].slice(-p.ans.length); el.querySelector('[data-played]').textContent = seq.join(' · '); tone(b.dataset.k); if (seq.join('|') === p.ans.join('|')) win(); });
-    }
-    if (p.type === 'pick') el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (+b.dataset.i === p.ans) win(); else { shake(b); toast(pid === 'accuse' ? 'Ce n\'est pas cette personne…' : 'Ce n\'est pas la bonne place.'); } });
-    if (p.type === 'lights') {
-      const start = () => { const s = Array(9).fill(true);[0, 4, 8].forEach(i => tog(s, i)); return s; };
-      let s = start();
-      const draw = () => el.querySelectorAll('[data-l]').forEach((b, i) => b.classList.toggle('on', s[i]));
-      el.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { tog(s, +b.dataset.l); draw(); if (s.every(Boolean)) win(); });
-      el.querySelector('[data-reset]').onclick = () => { s = start(); draw(); };
-      draw();
-    }
-    el.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => { local.hints[pid] = (cur()?.hints?.[pid] || 0) + 1; save(d => { if (d.cur) d.cur.hints[pid] = Math.max(d.cur.hints[pid] || 0, local.hints[pid]); }).then(re); });
-  });
-}
-function tog(s, i) { const r = Math.floor(i / 3), c = i % 3;[[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y >= 0 && y < 3 && x >= 0 && x < 3) s[y * 3 + x] = !s[y * 3 + x]; }); }
-let actx;
-function tone(k) {
-  const f = { Grave: 140, Aigu: 520, Rouge: 330, Vert: 392, Bleu: 440, Jaune: 494, Nord: 523, Est: 587, Sud: 659, Ouest: 698 }[k] || 440;
-  try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), v = actx.createGain(); o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(.22, actx.currentTime); v.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .6); o.connect(v).connect(actx.destination); o.start(); o.stop(actx.currentTime + .6); } catch (e) { }
-}
-
-const paperBox = t => `<div class="escPaper">${t}</div>`;
-const morseTable = () => { const M = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' }; return `<div class="sagaMorse">${Object.entries(M).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')}</div>`; };
-
-function openObj(id, quiet) {
-  const d = data(), c = d.cur; if (!c) return;
-  local.open = id; local.sig = sig(id, c); if (!quiet) send('saga-look', { o: id, ep: c.ep, room: c.room });
-  const S = c.solved, re = () => openObj(id, true), loupe = has('loupe'), boussole = has('boussole'), masque = has('masque');
-  const T = {
-    // Épisode 1
-    noteE: () => modal('Le mot sur le comptoir', paperBox('« Je pars pour Marseille. Ce que je t\'ai laissé est dans la consigne : elle s\'ouvre à l\'heure de mon train. — E. »')),
-    miroir: () => modal('Le miroir', `<div class="sagaMirror"><span>ETOILE</span></div><p class="mute">Quelqu'un a écrit sur le miroir avec de la buée.</p>`),
-    consigne: () => S.consigne ? modal('La consigne', ok('Casier ouvert. Dedans : une loupe d\'horloger, gravée d\'un 3.')) : puzzle('consigne', { title: 'La consigne', html: '<p>Le casier numéro 7 est fermé par un cadenas à quatre chiffres.</p>' }, re),
-    tableau: () => modal('Le tableau des départs', `<table class="sagaBoard"><tr><td>Lyon</td><td>08:15</td></tr><tr><td>Lille</td><td>09:05</td></tr><tr><td>Marseille</td><td>14:50</td></tr><tr><td>Bordeaux</td><td>17:20</td></tr></table>`),
-    affiche: () => modal('L\'affiche', paperBox('« Voyageurs ! Le mot de passe de la malle du contrôleur est gardé au café de la gare. Les miroirs, eux, écrivent toujours à l\'envers. »')),
-    malle: () => S.malle ? modal('La malle', ok('La malle est ouverte. Dedans : un billet pour le wagon-lit.')) : puzzle('malle', { title: 'La malle du contrôleur', html: '<p>Un cadenas à six lettres.</p>' }, re),
-    fenetre: () => modal('La fenêtre', '<p>La campagne défile. Le train file vers le sud.</p>'),
-    couchette: () => modal('La couchette', paperBox('Un mot glissé sous l\'oreiller : « Ma valise ne s\'ouvre qu\'avec l\'année gravée dessus. Il faut de bons yeux. »')),
-    valise: () => S.valise ? modal('La valise', ok('La valise est ouverte : la première lettre d\'Edmond ! Elle est dans le carnet.')) : puzzle('valise', { title: 'La valise', html: loupe ? '<p>Avec la loupe, on lit l\'inscription gravée près de la serrure :</p><div class="escStone">XIX · XII</div>' : '<p>Une inscription minuscule, illisible à l\'œil nu.</p>' }, re),
-    // Épisode 2
-    tissu: () => modal('Le tissu wax', `<div class="sagaRow">${[1, 1, 0, 1, 0].map(b => sym(b ? 'cercle' : 'petit', 48, '#ffc93c')).join('')}</div><p class="mute">Le marchand de tissus fredonne en tapant du pied.</p>`),
-    tamtam: () => S.tamtam ? modal('Les tam-tams', ok('Le crieur applaudit et vous offre une boussole, gravée d\'un 1.')) : puzzle('tamtam', { title: 'Les tam-tams', html: '<p>Le crieur : « Joue-moi le rythme du marché, et je te donne un trésor. »</p>' }, re),
-    caisse: () => S.caisse ? modal('La caisse', ok('La caisse est ouverte. Dedans : la clé de la capitainerie et un mot : « Pirogues, paniers, puis voiles. »')) : puzzle('caisse', { title: 'La caisse', html: '<p>Une caisse arrivée par bateau, fermée par un nom de cinq lettres : « le nom de celui qui m\'a portée ».</p>' }, re),
-    capitainerie: () => !S.caisse ? modal('La capitainerie', '<p>Fermée. La clé doit être quelque part au marché.</p>') : S.capitainerie ? modal('La capitainerie', ok('Dans le registre du port : la deuxième lettre d\'Edmond !')) : puzzle('capitainerie', { title: 'La capitainerie', html: '<p>Un cadenas à trois chiffres. La plaque : « Pirogues, paniers, puis voiles. »</p>' }, re),
-    // Épisode 3
-    patron: () => modal('Le patron du costume', paperBox('Costume du roi Momo<br>Tour de taille : 7<br>Épaules : 4<br>Longueur : 9') + '<p class="mute">Une note : « le kiosque de la place garde la suite ».</p>'),
-    masques: () => S.masques ? modal('Les masques', ok('Derrière les masques, un compartiment secret. Vous gardez un masque de carnaval, gravé d\'un 4.')) : puzzle('masques', { title: 'Les masques', html: '<p>Une inscription : « Portez-nous dans l\'ordre du défilé. »</p>' }, re),
-    mannequinR: () => modal('Le mannequin', '<p>Une étiquette : « Le défilé ne passe que sur la place. »</p>'),
-    chars: () => modal('Le défilé', '<p>Les chars passent devant vous, de gauche à droite : le premier est vert, puis jaune, puis bleu, et le dernier est rouge.</p>'),
-    kiosque: () => S.kiosque ? modal('Le kiosque', ok('Le kiosque est ouvert. Dedans, un plan : rendez-vous au belvédère.')) : puzzle('kiosque', { title: 'Le kiosque', html: '<p>Trois chiffres : « les mesures du roi ».</p>' }, re),
-    danseuse: () => modal('La danseuse', '<p>« Le roi Momo a fait faire son costume à l\'atelier, juste derrière. »</p>'),
-    carte: () => modal('La carte', boussole ? '<p>Avec la boussole, la carte devient claire. Depuis la gare du funiculaire : un pas au <b>nord</b>, deux à l\'<b>est</b>, puis un au <b>sud</b>.</p>' : '<p>Une carte annotée, mais impossible de savoir où est le nord.</p>'),
-    funiculaire: () => S.funiculaire ? modal('Le funiculaire', ok('Le funiculaire vous mène au sommet : la troisième lettre d\'Edmond y était cachée.')) : puzzle('funiculaire', { title: 'Le funiculaire', html: '<p>Le levier du funiculaire se déplace dans quatre directions.</p>' }, re),
-    // Épisode 4
-    lanternes: () => S.lanternes ? modal('Les lanternes', ok('Toutes les lanternes brillent. Sous la dernière : un éventail, gravé d\'un 1.')) : puzzle('lanternes', { title: 'Les lanternes', html: '<p>Allumez toutes les lanternes.</p>' }, re),
-    branche: () => modal('La branche de cerisier', loupe ? '<p>Avec la loupe, on lit l\'étiquette :</p><div class="escStone">SAKURA</div>' : '<p>Une minuscule étiquette pend à la branche. Impossible de la lire à l\'œil nu.</p>'),
-    paravent: () => S.paravent ? modal('Le paravent', ok('Le paravent s\'ouvre sur le plateau de thé.')) : puzzle('paravent', { title: 'Le paravent', html: '<p>Un loquet à six lettres : « le nom de la fleur ».</p>' }, re),
-    tasses: () => !S.paravent ? modal('Le plateau de thé', '<p>Le paravent cache encore le maître de thé.</p>') : S.tasses ? modal('Le plateau de thé', ok('Le maître de thé sourit et vous tend la quatrième lettre d\'Edmond.')) : puzzle('tasses', { title: 'Le plateau de thé', html: '<p>Le maître de thé : « Servez les tasses dans le bon ordre. »</p>' }, re),
-    // Épisode 5
-    morse: () => modal('Le télégramme', '<div class="escStone">-. ..- .. -</div><p class="mute">Des points et des traits. Le télégraphiste a emporté son tableau de lecture sur le toit.</p>'),
-    horaire: () => modal('L\'affiche du bureau', paperBox('« Coffre du télégraphiste : la rue au nord, puis l\'avenue à l\'ouest. On voit toute la ville depuis le toit. »')),
-    coffreNY: () => S.coffreNY ? modal('Le coffre', ok('Le coffre est ouvert : un télégramme numéroté 5. Vous le gardez.')) : puzzle('coffreNY', { title: 'Le coffre du télégraphiste', html: '<p>Trois chiffres.</p>' }, re),
-    panneaux: () => modal('Les panneaux de rue', boussole ? '<p>Avec la boussole :</p><table class="sagaBoard"><tr><td>Au nord</td><td>42e rue</td></tr><tr><td>Au sud</td><td>34e rue</td></tr><tr><td>À l\'est</td><td>5e avenue</td></tr><tr><td>À l\'ouest</td><td>8e avenue</td></tr></table>' : '<p>Quatre panneaux : 42e rue, 34e rue, 5e avenue, 8e avenue. Mais lequel est au nord ?</p>'),
-    tableMorse: () => modal('Le tableau du radio', morseTable()),
-    ecoute: () => S.ecoute ? modal('Le poste radio', ok('Le poste grésille… et lit la cinquième lettre d\'Edmond.')) : puzzle('ecoute', { title: 'Le poste radio', html: '<p>« Mot de passe ? » Quatre lettres.</p>' }, re),
-    // Épisode 6
-    bouees: () => S.bouees ? modal('Les bouées', ok('Derrière la dernière bouée, une clé de cabine, gravée d\'un 9.')) : puzzle('bouees', { title: 'Le cadenas des bouées', html: '<p>Une plaque : « Lisez nos numéros de la poupe à la proue. »</p>' }, re),
-    cabine: () => modal('La cabine', has('cle') ? '<p>La clé ouvre la cabine. Sur la couchette, un carton d\'invitation : « Le bal masqué a lieu au salon. Le plan de table est près de la porte. »</p>' : '<p>Fermée à clé.</p>'),
-    salon: () => modal('Le salon', masque ? '<p>Grâce au masque de Rio, on vous laisse entrer. Edmond s\'est assis à table, mais où ?</p>' : '<p>« Pas de masque, pas de bal ! »</p>'),
-    table: () => !masque ? modal('Le plan de table', '<p>Le plan de table est dans le salon, réservé aux invités masqués.</p>') : S.table ? modal('Le plan de table', ok('Sous la place 5 : la sixième lettre d\'Edmond !')) : puzzle('table', { title: 'Le plan de table', html: paperBox('Six places autour d\'une table ronde, numérotées dans le sens des aiguilles d\'une montre.<br>– Le capitaine est à la place 1.<br>– La dame en rouge est en face du capitaine.<br>– Le musicien est juste à gauche de la dame en rouge (le numéro juste avant).<br>– Edmond n\'est assis à côté ni du capitaine, ni du musicien.') + '<p>Où est assis Edmond ?</p>' }, re),
-    // Épisode 7
-    accuse: () => { const fr = owned(d, c).frags.map(f => f[1]).join(' · '); return S.accuse ? modal('Les portraits', ok('Lenoir, l\'horloger. Il baisse les yeux : « Je voulais seulement savoir ce qu\'on écrit quand on aime comme ça. »')) : puzzle('accuse', { title: 'Qui a volé les lettres ?', html: `<p>Vos fragments : <b>${esc(fr || '—')}</b></p>` }, re); },
-    coffre7: () => !S.accuse ? modal('Le coffre', '<p>Il faut d\'abord savoir à qui il appartient.</p>') : S.coffre7 ? modal('Le coffre', ok('Les sept lettres sont là. Il ne reste qu\'à arrêter l\'horloge.')) : puzzle('coffre7', { title: 'Le coffre du voleur', html: '<p>Six chiffres : « Les souvenirs de votre voyage, dans l\'ordre. »</p>' }, re),
-    cles: () => {
-      if (!S.coffre7) return modal('La grande horloge', '<p>Elle tourne à l\'envers. Elle a deux serrures.</p>');
-      const t = c.turn || {}, mine = t[st.me] || 0;
-      modal('La grande horloge', `<p>Deux serrures, deux clés. Tournez-les <b>en même temps</b> (à 3 secondes près) pour arrêter l'horloge et ramener les lettres.</p><button class="escTry" id="sagaTurn">Tourner ma clé</button><p class="mute" id="sagaTurnMsg">${mine ? 'Tu as tourné ta clé. Recommencez ensemble si ça n\'a pas marché.' : ''}</p>`, el => el.querySelector('#sagaTurn').onclick = () => {
-        local.press[st.me] = Date.now();
-        save(x => { if (!x.cur) return; x.cur.turn ||= {}; x.cur.turn[st.me] = (x.cur.turn[st.me] || 0) + 1; local.lastTurn[st.me] = x.cur.turn[st.me]; });
-        el.querySelector('#sagaTurnMsg').textContent = 'Clé tournée… à ' + (nameOf(other()) || 'ton cœur') + ' !'; checkTurn();
-      });
-    },
-  };
-  (T[id] || (() => { }))();
-}
-const sig = (id, c) => [!!c.solved?.[id], c.hints?.[id] || 0, Object.keys(c.solved || {}).filter(p => P[p]?.reward?.item || p === 'paravent' || p === 'caisse' || p === 'accuse' || p === 'coffre7').length].join('|');
-
-function checkTurn() {
-  const c = cur(); if (!c || c.ep !== 7) return;
-  const t = c.turn || {}, o = c.a === st.me ? c.b : c.a;
-  if ((t[o] || 0) !== (local.lastTurn[o] || 0)) { local.lastTurn[o] = t[o] || 0; if (t[o]) local.press[o] = Date.now(); }
-  const a = local.press[st.me], b = local.press[o];
-  if (a && b && Math.abs(a - b) <= 3000) { local.press = {}; setTimeout(() => solve('cles'), 0); }
-}
-
-/* ---------- écrans ---------- */
-function carnet(d, c) {
-  const o = owned(d, c);
-  return `<details class="escNotes"><summary>Carnet d'enquête</summary>
-    <p><b>Objets</b> ${[...o.items].map(i => `<span class="escItem"><b>${ITEMS[i].d}</b>${esc(ITEMS[i].name)}</span>`).join(' ') || '<span class="mute">aucun</span>'}</p>
-    <p><b>Fragments</b> ${o.frags.map(([n, f]) => `<span class="escItem"><b>${f}</b>Épisode ${n}</span>`).join(' ') || '<span class="mute">aucun</span>'}</p>
-    ${[...o.letters].sort().map(n => `<p class="escPaper"><b>Lettre ${n}</b><br>${esc(LETTERS[n])}</p>`).join('')}
-    <textarea id="sagaNote" rows="3" placeholder="Vos notes communes…"></textarea></details>`;
-}
-
-function menu(d) {
-  const r = g(REC) || {}, u = unlocked(d), roles = d.roles && [d.roles.a, d.roles.b].includes(st.me) ? d.roles : rolesFresh(), p = other();
-  const last = d.last && Date.now() - d.last.at < 10 * 60e3 ? EPS[d.last.ep - 1] : null;
-  $('sagaWrap').innerHTML = `<div class="escIntro"><h3>Les lettres d'Edmond</h3><p>Les sept lettres de voyage d'Edmond ont été volées. Une grande horloge vous emmène, épisode après épisode, dans les villes et les années où il les a écrites. Chaque épisode dure 15 à 20 minutes, et le suivant s'ouvre dès que vous avez fini le précédent.</p></div>
-    ${last ? `<div class="sagaDone">${esc(last.outro)} <b>Temps : ${clock(d.last.time)}</b></div>` : ''}
-    ${p ? `<div class="escRoles"><div><span class="mute">Joueur 1</span><b>${esc(nameOf(roles.a))}</b></div><button class="ghost small" id="sagaSwap">Échanger</button><div><span class="mute">Joueur 2</span><b>${esc(nameOf(roles.b))}</b></div></div><p class="mute" style="text-align:center;margin-top:-6px">Dans les épisodes séparés, le joueur 1 et le joueur 2 n'arrivent pas au même endroit.</p>` : '<p class="mute">Il faut que ton cœur ait rejoint votre espace pour jouer.</p>'}
-    <div class="sagaEps">${EPS.map(e => { const done = d.done[e.n], open = e.n <= u; const split = e.rooms.some(x => x.mode === 'split');
-      return `<div class="sagaEp ${done ? 'done' : open ? 'open' : 'lock'}"><span class="sagaNum">${e.n}</span><div><b>${esc(e.title)}</b><span class="mute">${esc(e.place)}, ${e.year} · ${split ? 'séparés puis ensemble' : 'ensemble'}${r[e.n] ? ' · record ' + clock(r[e.n]) : ''}</span></div>${open && p ? `<button ${done ? 'class="ghost"' : ''} data-ep="${e.n}">${done ? 'Rejouer' : 'Jouer'}</button>` : `<span class="mute">${open ? '' : 'Verrouillé'}</span>`}</div>`; }).join('')}</div>
-    ${carnet(d, null)}`;
-  bindNote();
-  if (!p) return;
-  $('sagaSwap').onclick = () => save(x => { x.roles = { a: roles.b, b: roles.a }; });
-  $('sagaWrap').querySelectorAll('[data-ep]').forEach(b => b.onclick = () => {
-    const n = +b.dataset.ep;
-    save(x => { x.roles = roles; x.cur = { ep: n, a: roles.a, b: roles.b, room: 0, start: Date.now(), end: 0, solved: {}, hints: {}, turn: {} }; });
-    notify('game', `Escape game : épisode ${n}, ${EPS[n - 1].title}`, { force: true });
-  });
-}
-
-function play(d) {
-  const c = d.cur, ep = EPS[c.ep - 1], R = ep.rooms[c.room], sd = side(c);
-  const sceneKey = `${c.ep}.${c.room}${R.mode === 'split' ? '.' + sd : ''}`, name = R.mode === 'split' ? R[sd] : R.name;
-  let split = '';
-  if (R.mode === 'split') { const o = sd === 'a' ? 'b' : 'a'; const st2 = k => R.need.filter(p => P[p] && splitOwner(c.ep, p) === k).every(p => c.solved[p]) ? 'résolu' : 'en cours';
-    split = `<div class="escSplit"><span><b>Toi</b> · ${esc(R[sd])} · ${st2(sd)}</span><span><b>${esc(nameOf(c[o]))}</b> · ${esc(R[o])} · ${st2(o)}</span></div>`; }
-  $('sagaWrap').innerHTML = `<div class="escBar"><div><span class="mute">Épisode ${ep.n} / 7 · ${esc(ep.place)}, ${ep.year} · ${R.mode === 'together' ? 'ensemble' : 'séparés'}</span><b>${esc(name)}</b></div><div class="escTime" id="sagaTime">${clock(elapsed(c))}</div></div>${split}
-    <div class="escScene"><svg viewBox="0 0 800 450" role="group" aria-label="${esc(name)}">${SCENES[ROOMSCENE[sceneKey]](c)}</svg><div class="escLook" id="sagaLook" hidden></div></div>
-    ${carnet(d, c)}
-    <div class="row escFoot"><button class="ghost small" id="sagaStory">Relire l'histoire</button><button class="ghost small" id="sagaQuit">Quitter l'épisode</button></div>`;
-  $('sagaWrap').querySelectorAll('.eo').forEach(e => { e.onclick = () => openObj(e.dataset.o); e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openObj(e.dataset.o); } }; });
-  $('sagaStory').onclick = () => modal(ep.title, `<p>${esc(ep.intro)}</p>`);
-  $('sagaQuit').onclick = () => { if (confirm('Quitter cet épisode ? Votre progression dans l\'épisode sera perdue.')) save(x => { x.cur = null; }); };
-  bindNote();
-}
 // dans une salle séparée, quelle énigme appartient à quel joueur
 const OWNER = { consigne: 'a', malle: 'b', masques: 'a', kiosque: 'b', coffreNY: 'a', ecoute: 'b' };
-const splitOwner = (n, p) => OWNER[p];
 
-function bindNote() {
-  const t = $('sagaNote'); if (!t) return; t.value = g(NOTE)?.text || '';
-  let tm; t.oninput = () => { clearTimeout(tm); tm = setTimeout(() => saveGame(NOTE, { text: t.value.slice(0, 2000) }), 600); };
-}
+const morseTable = () => { const M = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' }; return `<div class="sagaMorse">${Object.entries(M).map(([k, v]) => `<span><b>${k}</b> ${v}</span>`).join('')}</div>`; };
 
-function render() {
-  const d = data();
-  if (document.activeElement?.id === 'sagaNote') { clearTimeout(render.t); render.t = setTimeout(render, 1500); return; }
-  if (!d.cur) { local.key = ''; closeModal(); return menu(d); }
-  const k = `${d.cur.ep}.${d.cur.start}.${d.cur.room}`;
-  const opened = !$('sagaModal').hidden ? local.open : null;
-  play(d);
-  if (local.key !== k) {
-    const fresh = !local.key.startsWith(`${d.cur.ep}.${d.cur.start}.`);
-    local.key = k;
-    const ep = EPS[d.cur.ep - 1];
-    if (fresh && Date.now() - d.cur.start < 8000) modal(`Épisode ${ep.n} · ${ep.title}`, `<p>${esc(ep.intro)}</p>`);
-    else if (!fresh) modal(ep.rooms[d.cur.room].mode === 'split' ? ep.rooms[d.cur.room][side(d.cur)] : ep.rooms[d.cur.room].name, `<p>${d.cur.room ? 'Une nouvelle porte s\'ouvre. Vous voilà réunis.' : ''}</p>`);
-  } else if (opened && sig(opened, d.cur) !== local.sig) openObj(opened, true);
-}
 
-export function initSaga() {
-  $('sagaClose').onclick = closeModal;
-  $('sagaModal').onclick = e => { if (e.target.id === 'sagaModal') closeModal(); };
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sagaModal').hidden) closeModal(); });
-  let prev = '';
-  onGame(KEY, d => {
-    const c = d?.cur, k = c ? c.ep + '.' + c.start : '';
-    if (k !== prev) { if (!c && prev && d?.last && Date.now() - d.last.at < 60e3) { celebrate(8); const r = clone(g(REC)); if (!r[d.last.ep] || d.last.time < r[d.last.ep]) { r[d.last.ep] = d.last.time; saveGame(REC, r); } } local = { key: '', room: -1, mine: {}, hints: {}, press: {}, lastTurn: { ...(c?.turn || {}) }, open: null, sig: '' }; }
-    prev = k;
-    setTimeout(reconcile, 0); render(); checkTurn();
-  });
-  onGame(NOTE, n => { const t = $('sagaNote'); if (t && document.activeElement !== t) t.value = n?.text || ''; });
-  onGame(REC, () => { if (!cur()) render(); });
-  listen('members', render); listen('booted', () => { prev = cur() ? cur().ep + '.' + cur().start : ''; local.lastTurn = { ...(cur()?.turn || {}) }; render(); });
-  listen('saga-look', p => {
-    const c = cur(), el = $('sagaLook'); if (!c || !el || p.ep !== c.ep || p.room !== c.room || EPS[c.ep - 1].rooms[c.room].mode !== 'together') return;
-    const lab = document.querySelector(`#sagaWrap .eo[data-o="${p.o}"]`)?.getAttribute('aria-label') || '';
-    el.textContent = `${nameOf(p.from)} examine : ${lab.toLowerCase()}`; el.hidden = false; clearTimeout(el.t); el.t = setTimeout(() => el.hidden = true, 4000);
-  });
-  setInterval(() => { const c = cur(), t = $('sagaTime'); if (c && t) t.textContent = clock(elapsed(c)); }, 1000);
-  render();
-}
+const series = createSeries({
+  id: 'saga', KEY, REC, NOTE, ITEMS, EPS, P, SCENES, ROOMSCENE, OWNER, penalty: PENALTY,
+  title: 'Les lettres d\'Edmond',
+  intro: 'Les sept lettres de voyage d\'Edmond ont été volées. Une grande horloge vous emmène, épisode après épisode, dans les villes et les années où il les a écrites. Chaque épisode dure 15 à 20 minutes, et le suivant s\'ouvre dès que vous avez fini le précédent.',
+  letterToast: n => `Lettre n° ${n} retrouvée ! (dans le carnet)`,
+  carnet: o => `<p><b>Fragments</b> ${o.frags.map(([n, f]) => `<span class="escItem"><b>${f}</b>Épisode ${n}</span>`).join(' ') || '<span class="mute">aucun</span>'}</p>${[...o.letters].sort().map(n => `<p class="escPaper"><b>Lettre ${n}</b><br>${esc(LETTERS[n])}</p>`).join('')}`,
+  objects: ({ S, c, d, has, modal, puzzle, ok, paper, owned, turn }) => {
+    const loupe = has('loupe'), boussole = has('boussole'), masque = has('masque');
+    return {
+    // Épisode 1
+    noteE: () => modal('Le mot sur le comptoir', paper('« Je pars pour Marseille. Ce que je t\'ai laissé est dans la consigne : elle s\'ouvre à l\'heure de mon train. — E. »')),
+    miroir: () => modal('Le miroir', `<div class="sagaMirror"><span>ETOILE</span></div><p class="mute">Quelqu'un a écrit sur le miroir avec de la buée.</p>`),
+    consigne: () => S.consigne ? modal('La consigne', ok('Casier ouvert. Dedans : une loupe d\'horloger, gravée d\'un 3.')) : puzzle('consigne', { title: 'La consigne', html: '<p>Le casier numéro 7 est fermé par un cadenas à quatre chiffres.</p>' }),
+    tableau: () => modal('Le tableau des départs', `<table class="sagaBoard"><tr><td>Lyon</td><td>08:15</td></tr><tr><td>Lille</td><td>09:05</td></tr><tr><td>Marseille</td><td>14:50</td></tr><tr><td>Bordeaux</td><td>17:20</td></tr></table>`),
+    affiche: () => modal('L\'affiche', paper('« Voyageurs ! Le mot de passe de la malle du contrôleur est gardé au café de la gare. Les miroirs, eux, écrivent toujours à l\'envers. »')),
+    malle: () => S.malle ? modal('La malle', ok('La malle est ouverte. Dedans : un billet pour le wagon-lit.')) : puzzle('malle', { title: 'La malle du contrôleur', html: '<p>Un cadenas à six lettres.</p>' }),
+    fenetre: () => modal('La fenêtre', '<p>La campagne défile. Le train file vers le sud.</p>'),
+    couchette: () => modal('La couchette', paper('Un mot glissé sous l\'oreiller : « Ma valise ne s\'ouvre qu\'avec l\'année gravée dessus. Il faut de bons yeux. »')),
+    valise: () => S.valise ? modal('La valise', ok('La valise est ouverte : la première lettre d\'Edmond ! Elle est dans le carnet.')) : puzzle('valise', { title: 'La valise', html: loupe ? '<p>Avec la loupe, on lit l\'inscription gravée près de la serrure :</p><div class="escStone">XIX · XII</div>' : '<p>Une inscription minuscule, illisible à l\'œil nu.</p>' }),
+    // Épisode 2
+    tissu: () => modal('Le tissu wax', `<div class="sagaRow">${[1, 1, 0, 1, 0].map(b => sym(b ? 'cercle' : 'petit', 48, '#ffc93c')).join('')}</div><p class="mute">Le marchand de tissus fredonne en tapant du pied.</p>`),
+    tamtam: () => S.tamtam ? modal('Les tam-tams', ok('Le crieur applaudit et vous offre une boussole, gravée d\'un 1.')) : puzzle('tamtam', { title: 'Les tam-tams', html: '<p>Le crieur : « Joue-moi le rythme du marché, et je te donne un trésor. »</p>' }),
+    caisse: () => S.caisse ? modal('La caisse', ok('La caisse est ouverte. Dedans : la clé de la capitainerie et un mot : « Pirogues, paniers, puis voiles. »')) : puzzle('caisse', { title: 'La caisse', html: '<p>Une caisse arrivée par bateau, fermée par un nom de cinq lettres : « le nom de celui qui m\'a portée ».</p>' }),
+    capitainerie: () => !S.caisse ? modal('La capitainerie', '<p>Fermée. La clé doit être quelque part au marché.</p>') : S.capitainerie ? modal('La capitainerie', ok('Dans le registre du port : la deuxième lettre d\'Edmond !')) : puzzle('capitainerie', { title: 'La capitainerie', html: '<p>Un cadenas à trois chiffres. La plaque : « Pirogues, paniers, puis voiles. »</p>' }),
+    // Épisode 3
+    patron: () => modal('Le patron du costume', paper('Costume du roi Momo<br>Tour de taille : 7<br>Épaules : 4<br>Longueur : 9') + '<p class="mute">Une note : « le kiosque de la place garde la suite ».</p>'),
+    masques: () => S.masques ? modal('Les masques', ok('Derrière les masques, un compartiment secret. Vous gardez un masque de carnaval, gravé d\'un 4.')) : puzzle('masques', { title: 'Les masques', html: '<p>Une inscription : « Portez-nous dans l\'ordre du défilé. »</p>' }),
+    mannequinR: () => modal('Le mannequin', '<p>Une étiquette : « Le défilé ne passe que sur la place. »</p>'),
+    chars: () => modal('Le défilé', '<p>Les chars passent devant vous, de gauche à droite : le premier est vert, puis jaune, puis bleu, et le dernier est rouge.</p>'),
+    kiosque: () => S.kiosque ? modal('Le kiosque', ok('Le kiosque est ouvert. Dedans, un plan : rendez-vous au belvédère.')) : puzzle('kiosque', { title: 'Le kiosque', html: '<p>Trois chiffres : « les mesures du roi ».</p>' }),
+    danseuse: () => modal('La danseuse', '<p>« Le roi Momo a fait faire son costume à l\'atelier, juste derrière. »</p>'),
+    carte: () => modal('La carte', boussole ? '<p>Avec la boussole, la carte devient claire. Depuis la gare du funiculaire : un pas au <b>nord</b>, deux à l\'<b>est</b>, puis un au <b>sud</b>.</p>' : '<p>Une carte annotée, mais impossible de savoir où est le nord.</p>'),
+    funiculaire: () => S.funiculaire ? modal('Le funiculaire', ok('Le funiculaire vous mène au sommet : la troisième lettre d\'Edmond y était cachée.')) : puzzle('funiculaire', { title: 'Le funiculaire', html: '<p>Le levier du funiculaire se déplace dans quatre directions.</p>' }),
+    // Épisode 4
+    lanternes: () => S.lanternes ? modal('Les lanternes', ok('Toutes les lanternes brillent. Sous la dernière : un éventail, gravé d\'un 1.')) : puzzle('lanternes', { title: 'Les lanternes', html: '<p>Allumez toutes les lanternes.</p>' }),
+    branche: () => modal('La branche de cerisier', loupe ? '<p>Avec la loupe, on lit l\'étiquette :</p><div class="escStone">SAKURA</div>' : '<p>Une minuscule étiquette pend à la branche. Impossible de la lire à l\'œil nu.</p>'),
+    paravent: () => S.paravent ? modal('Le paravent', ok('Le paravent s\'ouvre sur le plateau de thé.')) : puzzle('paravent', { title: 'Le paravent', html: '<p>Un loquet à six lettres : « le nom de la fleur ».</p>' }),
+    tasses: () => !S.paravent ? modal('Le plateau de thé', '<p>Le paravent cache encore le maître de thé.</p>') : S.tasses ? modal('Le plateau de thé', ok('Le maître de thé sourit et vous tend la quatrième lettre d\'Edmond.')) : puzzle('tasses', { title: 'Le plateau de thé', html: '<p>Le maître de thé : « Servez les tasses dans le bon ordre. »</p>' }),
+    // Épisode 5
+    morse: () => modal('Le télégramme', '<div class="escStone">-. ..- .. -</div><p class="mute">Des points et des traits. Le télégraphiste a emporté son tableau de lecture sur le toit.</p>'),
+    horaire: () => modal('L\'affiche du bureau', paper('« Coffre du télégraphiste : la rue au nord, puis l\'avenue à l\'ouest. On voit toute la ville depuis le toit. »')),
+    coffreNY: () => S.coffreNY ? modal('Le coffre', ok('Le coffre est ouvert : un télégramme numéroté 5. Vous le gardez.')) : puzzle('coffreNY', { title: 'Le coffre du télégraphiste', html: '<p>Trois chiffres.</p>' }),
+    panneaux: () => modal('Les panneaux de rue', boussole ? '<p>Avec la boussole :</p><table class="sagaBoard"><tr><td>Au nord</td><td>42e rue</td></tr><tr><td>Au sud</td><td>34e rue</td></tr><tr><td>À l\'est</td><td>5e avenue</td></tr><tr><td>À l\'ouest</td><td>8e avenue</td></tr></table>' : '<p>Quatre panneaux : 42e rue, 34e rue, 5e avenue, 8e avenue. Mais lequel est au nord ?</p>'),
+    tableMorse: () => modal('Le tableau du radio', morseTable()),
+    ecoute: () => S.ecoute ? modal('Le poste radio', ok('Le poste grésille… et lit la cinquième lettre d\'Edmond.')) : puzzle('ecoute', { title: 'Le poste radio', html: '<p>« Mot de passe ? » Quatre lettres.</p>' }),
+    // Épisode 6
+    bouees: () => S.bouees ? modal('Les bouées', ok('Derrière la dernière bouée, une clé de cabine, gravée d\'un 9.')) : puzzle('bouees', { title: 'Le cadenas des bouées', html: '<p>Une plaque : « Lisez nos numéros de la poupe à la proue. »</p>' }),
+    cabine: () => modal('La cabine', has('cle') ? '<p>La clé ouvre la cabine. Sur la couchette, un carton d\'invitation : « Le bal masqué a lieu au salon. Le plan de table est près de la porte. »</p>' : '<p>Fermée à clé.</p>'),
+    salon: () => modal('Le salon', masque ? '<p>Grâce au masque de Rio, on vous laisse entrer. Edmond s\'est assis à table, mais où ?</p>' : '<p>« Pas de masque, pas de bal ! »</p>'),
+    table: () => !masque ? modal('Le plan de table', '<p>Le plan de table est dans le salon, réservé aux invités masqués.</p>') : S.table ? modal('Le plan de table', ok('Sous la place 5 : la sixième lettre d\'Edmond !')) : puzzle('table', { title: 'Le plan de table', html: paper('Six places autour d\'une table ronde, numérotées dans le sens des aiguilles d\'une montre.<br>– Le capitaine est à la place 1.<br>– La dame en rouge est en face du capitaine.<br>– Le musicien est juste à gauche de la dame en rouge (le numéro juste avant).<br>– Edmond n\'est assis à côté ni du capitaine, ni du musicien.') + '<p>Où est assis Edmond ?</p>' }),
+    // Épisode 7
+    accuse: () => { const fr = owned().frags.map(f => f[1]).join(' · '); return S.accuse ? modal('Les portraits', ok('Lenoir, l\'horloger. Il baisse les yeux : « Je voulais seulement savoir ce qu\'on écrit quand on aime comme ça. »')) : puzzle('accuse', { title: 'Qui a volé les lettres ?', html: `<p>Vos fragments : <b>${esc(fr || '—')}</b></p>` }); },
+    coffre7: () => !S.accuse ? modal('Le coffre', '<p>Il faut d\'abord savoir à qui il appartient.</p>') : S.coffre7 ? modal('Le coffre', ok('Les sept lettres sont là. Il ne reste qu\'à arrêter l\'horloge.')) : puzzle('coffre7', { title: 'Le coffre du voleur', html: '<p>Six chiffres : « Les souvenirs de votre voyage, dans l\'ordre. »</p>' }),
+    cles: () => !S.coffre7 ? modal('La grande horloge', '<p>Elle tourne à l\'envers. Elle a deux serrures.</p>') : turn('cles', 'La grande horloge', '<p>Deux serrures, deux clés. Tournez-les <b>en même temps</b> (à 3 secondes près) pour arrêter l\'horloge et ramener les lettres.</p>'),
+    };
+  },
+});
+export const initSaga = series.init;

@@ -1,16 +1,17 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=31';
-import { initGames } from './games.js?v=31';
-import { initGames2 } from './games2.js?v=31';
-import { initCall } from './call.js?v=31';
-import { initExtras } from './extras.js?v=31';
-import { initDessin } from './dessin.js?v=31';
-import { initJigsaw } from './jigsaw.js?v=31';
-import { initBooth } from './booth.js?v=31';
-import { initCinema } from './cinema.js?v=31';
-import { initEscape } from './escape.js?v=31';
-import { initSaga } from './saga.js?v=31';
-import { initRecap, isArchived } from './recap.js?v=31';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=33';
+import { initGames } from './games.js?v=33';
+import { initGames2 } from './games2.js?v=33';
+import { initCall } from './call.js?v=33';
+import { initExtras } from './extras.js?v=33';
+import { initDessin } from './dessin.js?v=33';
+import { initJigsaw } from './jigsaw.js?v=33';
+import { initBooth } from './booth.js?v=33';
+import { initCinema } from './cinema.js?v=33';
+import { initEscape } from './escape.js?v=33';
+import { initSaga } from './saga.js?v=33';
+import { initEnquete } from './enquete.js?v=33';
+import { initRecap, isArchived } from './recap.js?v=33';
 
 /* =========================================================
    Connexion
@@ -165,7 +166,7 @@ sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'TOKEN_REFRESHED' && sess) 
 /* =========================================================
    Navigation
    ========================================================= */
-const views = ['nous', 'appel', 'livre', 'mots', 'lettres', 'souvenirs', 'jeux', 'cine', 'dates', 'style'];
+const views = ['nous', 'appel', 'livre', 'mots', 'lettres', 'souvenirs', 'jeux', 'dates', 'style'];
 function route() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nous';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v));
@@ -430,6 +431,7 @@ initDessin();
 initEscape();
 initRecap();
 initSaga();
+initEnquete();
 initExtras();
 route();
 boot();

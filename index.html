@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <div class="stripe"></div>
@@ -103,7 +103,7 @@
 <header>
   <div class="top"><h1 id="appTitle">Nous deux</h1><span class="online" id="online">Hors ligne</span></div>
   <nav id="nav">
-    <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#lettres">Lettres</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#cine">Ciné</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
+    <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#lettres">Lettres</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
   </nav>
 </header>
 <div id="ring" class="ring" hidden><span id="ringText">Appel entrant</span><button id="ringJoin">Décrocher</button><button class="ghost" id="ringNo">Plus tard</button></div>
@@ -342,6 +342,11 @@
     <div class="escModal" id="sagaModal" hidden><div class="escBox" role="dialog" aria-modal="true"><button class="x escClose" id="sagaClose" aria-label="Fermer">✕</button><div id="sagaModalBody"></div></div></div>
   </div>
 
+  <div class="card game" data-g="enquete" hidden>
+    <div id="enqueteWrap"></div>
+    <div class="escModal" id="enqueteModal" hidden><div class="escBox" role="dialog" aria-modal="true"><button class="x escClose" id="enqueteClose" aria-label="Fermer">✕</button><div id="enqueteModalBody"></div></div></div>
+  </div>
+
   <div class="card game" data-g="p4" hidden>
     <p class="mute center" id="p4Status"></p>
     <div class="p4" id="p4"></div>
@@ -421,7 +426,7 @@
   </div>
 </section>
 
-<section data-v="cine">
+<section data-v="cine" hidden>
   <div class="card">
     <h2>Regarder ensemble</h2>
     <p class="mute"><b>Option 1 :</b> dans l'onglet Appel, l'un partage son écran (avec le son) depuis un ordinateur. <b>Option 2 :</b> chacun lance le film sur son appli, et l'horloge commune vous garde au même moment.</p>
@@ -526,6 +531,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=31"></script>
+<script type="module" src="js/app.js?v=33"></script>
 </body>
 </html>
