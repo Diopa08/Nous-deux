@@ -1,5 +1,5 @@
-import { sb, st, $, esc, fmt, toast, floatEmo, celebrate, nameOf, partner, partnerName, q, notify, listen, send, onTable, loadTable, signedUrls, localDay, recoveryMode } from './core.js?v=23';
-import { VAPID_PUBLIC } from './config.js?v=23';
+import { sb, st, $, esc, fmt, toast, floatEmo, celebrate, nameOf, partner, partnerName, q, notify, listen, send, onTable, loadTable, signedUrls, localDay, recoveryMode } from './core.js?v=24';
+import { VAPID_PUBLIC } from './config.js?v=24';
 
 /* =========================================================
    Accueil : heures, humeurs, compteurs ; dates importantes ;
@@ -65,7 +65,7 @@ function renderStats() {
   const S = st.settings, out = [];
   if (S.together) { const n = Math.floor((Date.now() - Date.parse(S.together + 'T00:00:00')) / DAY) + 1; if (n > 0) out.push(`<div class="stat"><b>${n.toLocaleString('fr-FR')}</b><span>jours ensemble</span></div>`); }
   const { cur, best } = streaks();
-  out.push(`<div class="stat"><b>${cur}</b><span>jour${cur > 1 ? 's' : ''} d'affilée à se parler ou jouer${best > cur ? ` · record ${best}` : ''}</span></div>`);
+  out.push(`<div class="stat"><b>🔥 ${cur}</b><span>jour${cur > 1 ? 's' : ''} d'affilée à se parler ou jouer${best > cur ? ` · record ${best}` : ''}</span></div>`);
   const evs = (st.rows.events || []).map(e => ({ e, n: nextOf(e) })).filter(x => x.n.inDays >= 0).sort((a, b) => a.n.inDays - b.n.inDays);
   if (evs[0]) { const { e, n } = evs[0]; out.push(`<div class="stat${n.inDays === 0 ? ' today' : ''}"><b>${n.inDays === 0 ? esc(e.emoji) + ' Aujourd\'hui' : 'J-' + n.inDays}</b><span>${esc(e.title)}${n.years > 0 ? ` · ${n.years} an${n.years > 1 ? 's' : ''}` : ''}</span></div>`); }
   $('stats').innerHTML = out.join('');
@@ -219,7 +219,7 @@ export function initExtras() {
   // apparence et économie de données
   try { $('themeSel').value = localStorage.getItem('nd-theme') || ''; $('ecoChk').checked = localStorage.getItem('nd-eco') === '1'; } catch (e) { }
   $('themeSel').onchange = () => { try { localStorage.setItem('nd-theme', $('themeSel').value); } catch (e) { } applyTheme(); };
-  $('ecoChk').onchange = () => { try { localStorage.setItem('nd-eco', $('ecoChk').checked ? '1' : '0'); } catch (e) { } import('./call.js?v=23').then(m => m.applyEco?.()); toast($('ecoChk').checked ? 'Économie de données activée' : 'Qualité normale'); };
+  $('ecoChk').onchange = () => { try { localStorage.setItem('nd-eco', $('ecoChk').checked ? '1' : '0'); } catch (e) { } import('./call.js?v=24').then(m => m.applyEco?.()); toast($('ecoChk').checked ? 'Économie de données activée' : 'Qualité normale'); };
 
   // installation
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installStatus(); });

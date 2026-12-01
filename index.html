@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 <div class="stripe"></div>
@@ -327,6 +327,11 @@
     <div class="dgallery" id="dGallery"></div>
   </div>
 
+  <div class="card game" data-g="escape" hidden>
+    <div id="escWrap"></div>
+    <div class="escModal" id="escModal" hidden><div class="escBox" role="dialog" aria-modal="true"><button class="x escClose" id="escClose" aria-label="Fermer">✕</button><div id="escModalBody"></div></div></div>
+  </div>
+
   <div class="card game" data-g="p4" hidden>
     <p class="mute center" id="p4Status"></p>
     <div class="p4" id="p4"></div>
@@ -511,6 +516,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=23"></script>
+<script type="module" src="js/app.js?v=24"></script>
 </body>
 </html>

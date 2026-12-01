@@ -365,3 +365,38 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #toast.on{opacity:1}
 @media(max-width:600px){.page{min-height:360px}.page .body{font-size:17px}.stage{aspect-ratio:3/4}.vlocal{width:32%}.stage.sharing .vremote{width:30%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Escape game — le manoir mystère */
+.escIntro{text-align:center;max-width:620px;margin:auto}.escIntro h3{font:700 calc(32px*var(--dsz))/1.1 var(--disp);color:var(--b);margin:6px 0 10px}
+.escLogo{width:180px;height:auto}.escRules{text-align:left;color:var(--mute);padding-left:20px;margin:14px 0}.escRules li{margin:4px 0}
+.escRoles{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:16px 0}.escRoles>div{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px}.escRoles .mute{font-size:13px}
+.escRec{margin-top:12px}
+.escBar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.escBar>div:first-child{display:flex;flex-direction:column}.escBar .mute{font-size:13px}.escBar b{font:700 calc(26px*var(--dsz))/1.1 var(--disp);color:var(--b)}
+.escTime{font:700 22px/1 ui-monospace,Menlo,monospace;padding:8px 14px;border-radius:999px;background:#1a110b;color:#ffc93c}
+.escSplit{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.escSplit span{font-size:14px;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.escScene{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #0000002a;background:#111}.escScene svg{display:block;width:100%;height:auto}
+.eo{cursor:pointer;transition:filter .2s}.eo:hover,.eo:focus-visible{filter:brightness(1.35) drop-shadow(0 0 6px #ffd98a);outline:none}
+.escLook{position:absolute;left:12px;bottom:12px;background:#000a;color:#fff;padding:6px 12px;border-radius:999px;font-size:14px}
+.escInv{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.escItem{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;font-size:14px}
+.escItem b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#d4a64a;color:#1a110b;font-family:Georgia,serif}
+.escNotes summary{cursor:pointer;font-weight:600;padding:6px 0}.escNotes textarea{width:100%;margin-top:6px}
+.escFoot{justify-content:space-between;margin-top:10px}
+.escModal{position:fixed;inset:0;z-index:60;background:#0009;display:grid;place-items:center;padding:16px}
+.escBox{position:relative;background:var(--card);color:var(--ink);border-radius:18px;padding:22px 20px 20px;width:min(520px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #0006}
+.escClose{position:absolute;top:8px;right:8px}.escH{font:700 calc(26px*var(--dsz))/1.1 var(--disp);color:var(--b);margin:0 30px 10px 0}
+.escCenter{display:flex;justify-content:center;margin:8px 0}
+.escPaper{background:#f6eedb;color:#3b2a1a;font:italic 17px/1.6 Lora,Georgia,serif;padding:16px 18px;border-radius:6px;box-shadow:inset 0 0 30px #c9a96a55;margin:8px 0}
+.escStone{background:#5a524a;color:#1e1b18;font:700 26px/1.4 Georgia,serif;letter-spacing:4px;text-align:center;padding:20px;border-radius:6px;margin:8px 0}
+.escOk{color:#2e7d32;font-weight:600}
+.escLock{display:flex;justify-content:center;gap:10px;margin:14px 0}.escWheel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.escWheel button{min-height:36px;width:48px;padding:0;display:grid;place-items:center}.escWheel b{display:grid;place-items:center;width:48px;height:52px;border-radius:10px;background:#1a110b;color:#ffc93c;font:700 26px/1 Georgia,serif}
+.escTry{display:block;margin:6px auto 0;min-width:160px}
+.escHints{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}.escHint{font-size:14px;margin:6px 0}.escHint b{color:var(--a);margin-right:6px}
+.escVitrail{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;background:#1a110b;padding:12px;border-radius:12px}.escVitrail div{display:flex;flex-direction:column;align-items:center;gap:6px}.escVitrail b{color:#f3e6c4;font:700 18px Georgia,serif}
+.escPiano{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}.escPiano button{background:#f3eee4;color:#141018;border:1px solid #999;border-radius:0 0 8px 8px;min-height:120px;padding:0 0 10px;display:flex;align-items:flex-end;justify-content:center;font-weight:700}.escPiano button:active{background:#ffc93c}
+.escPlayed{text-align:center;font:600 16px Georgia,serif;color:var(--mute)}
+.escGrid{display:grid;grid-template-columns:24px repeat(5,1fr);gap:5px;max-width:320px;margin:12px auto}.escGrid span{display:grid;place-items:center;font:700 15px Georgia,serif;color:var(--mute)}
+.escGrid button{aspect-ratio:1;min-height:0;padding:0;background:#6a5e50;border-radius:6px;box-shadow:inset 0 -4px #2a221a}.escGrid button.on{background:#3a3226;box-shadow:inset 0 3px #000}
+.shake{animation:escShake .4s}@keyframes escShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.escWin h3{color:var(--a)}
+@media (max-width:600px){.escRoles{grid-template-columns:1fr}.escWheel b,.escWheel button{width:40px}.escTime{font-size:18px}}
+button.small{min-height:36px;padding:6px 14px;font-size:14px}

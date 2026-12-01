@@ -1,13 +1,14 @@
 import { sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=23';
-import { initGames } from './games.js?v=23';
-import { initGames2 } from './games2.js?v=23';
-import { initCall } from './call.js?v=23';
-import { initExtras } from './extras.js?v=23';
-import { initDessin } from './dessin.js?v=23';
-import { initJigsaw } from './jigsaw.js?v=23';
-import { initBooth } from './booth.js?v=23';
-import { initCinema } from './cinema.js?v=23';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=24';
+import { initGames } from './games.js?v=24';
+import { initGames2 } from './games2.js?v=24';
+import { initCall } from './call.js?v=24';
+import { initExtras } from './extras.js?v=24';
+import { initDessin } from './dessin.js?v=24';
+import { initJigsaw } from './jigsaw.js?v=24';
+import { initBooth } from './booth.js?v=24';
+import { initCinema } from './cinema.js?v=24';
+import { initEscape } from './escape.js?v=24';
 
 /* =========================================================
    Connexion
@@ -132,7 +133,7 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => dispatch(ev, payload)));
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => dispatch(ev, payload)));
   ch.on('presence', { event: 'sync' }, () => {
     const ids = Object.keys(ch.presenceState());
     const here = ids.some(id => id !== st.me);
@@ -416,6 +417,7 @@ initCinema();
 initBooth();
 initJigsaw();
 initDessin();
+initEscape();
 initExtras();
 route();
 boot();
