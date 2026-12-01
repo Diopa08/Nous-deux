@@ -420,3 +420,11 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .sagaMorse{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;font:15px ui-monospace,Menlo,monospace}.sagaMorse b{display:inline-block;width:16px}
 .sagaRow{display:flex;gap:10px;justify-content:center;align-items:center;background:#1d3fa5;border-radius:10px;padding:14px}
 .enqClues{margin:6px 0 10px;padding-left:20px}.enqClues li{margin:3px 0}.sagaPick b{color:var(--b)}
+/* Conditions d'utilisation et visite guidée */
+.cguChk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 12px;text-align:left}.cguChk input{width:auto;margin:3px 0 0;flex:none}
+.cguBox{width:min(640px,100%);display:flex;flex-direction:column}.cguBody{overflow:auto;max-height:58vh;padding-right:6px;font-size:15px}
+.cguBody h4{margin:16px 0 6px;color:var(--b)}.cguBody ul{padding-left:20px;margin:6px 0}.cguBody li{margin:4px 0}#cguHint{text-align:center;margin:10px 0 0}#cguOk{margin-top:10px}
+.tourModal{background:#0006;place-items:end center;padding-bottom:max(24px,env(safe-area-inset-bottom))}.tourModal .escBox{width:min(480px,100%)}.tourBtns{margin-top:6px}
+#nav a.tourHi{background:var(--a);color:#fff;border-color:var(--a);box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 30%,transparent);position:relative;z-index:61}
+.tourBtns{flex-wrap:nowrap;gap:6px}.tourBtns button{padding:8px 12px;min-height:40px}
+.turnHelp{margin:0 0 12px}.turnHelp summary{cursor:pointer;font-weight:600;color:var(--b);padding:6px 0}.turnHelp ol{padding-left:22px;margin:8px 0}.turnHelp li{margin:5px 0}

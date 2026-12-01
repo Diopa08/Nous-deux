@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div class="stripe"></div>
@@ -42,6 +42,7 @@
         <div class="field"><label for="aPass">Mot de passe</label><div class="pw"><input type="password" id="aPass" autocomplete="current-password" minlength="6" placeholder="6 caractères minimum"><button type="button" class="eye" data-eye="aPass" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
         <div class="field" id="aPass2Wrap" hidden><label for="aPass2">Confirme le mot de passe</label><div class="pw"><input type="password" id="aPass2" autocomplete="new-password" minlength="6" placeholder="6 caractères minimum"><button type="button" class="eye" data-eye="aPass2" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
         <p class="match" id="aMatch" aria-live="polite"></p>
+        <label class="cguChk" id="aCguWrap" hidden><input type="checkbox" id="aCgu"> <span>J'ai lu et j'accepte les <a href="#" data-cgu>conditions d'utilisation</a></span></label>
         <button type="submit" id="aBtn" class="wide">Se connecter</button>
         <p class="formmsg" id="aMsg" role="alert"></p>
         <button type="button" class="x linkbtn" id="aForgot">Mot de passe oublié ?</button>
@@ -481,9 +482,20 @@
   </div>
   <div class="card">
     <h2>Appels vidéo</h2>
-    <p class="mute">Si l'appel ne se connecte pas (certains réseaux mobiles bloquent les appels directs), ajoutez un serveur relais TURN, par exemple un compte gratuit sur metered.ca.</p>
+    <p class="mute">Si l'appel sonne mais ne se connecte pas (image noire, « Connexion… » sans fin), c'est souvent le réseau (4G, wifi d'école ou d'entreprise) qui bloque les appels directs. La solution : un relais gratuit. Un seul de vous deux a besoin de le faire, il sert pour votre espace.</p>
+    <details class="turnHelp"><summary>Obtenir un relais gratuit avec ExpressTURN</summary>
+      <ol>
+        <li>Va sur <a href="https://www.expressturn.com/" target="_blank" rel="noopener">expressturn.com</a> et clique sur <b>Sign up</b> (inscription).</li>
+        <li>Entre ton email, un mot de passe et un site web (mets l'adresse de « Nous deux » : diopa08.github.io/Nous-deux), puis accepte les conditions.</li>
+        <li>Connecte-toi avec <b>Sign in</b>.</li>
+        <li>Dans ton tableau de bord, section <b>TURN Servers</b>, tu trouves un <b>Username</b> et un <b>Password</b>.</li>
+        <li>Recopie-les ci-dessous, avec l'adresse <b>turn:free.expressturn.com:3478</b>, puis clique sur <b>Enregistrer le relais</b>.</li>
+        <li>Raccrochez, rechargez la page tous les deux, et rappelez.</li>
+      </ol>
+      <p class="mute">L'offre gratuite est limitée (débit partagé, pas tous les pays). Si tu cliques sur « Refresh Credentials » chez ExpressTURN, les identifiants changent : il faudra les recopier ici.</p>
+    </details>
     <div class="grid">
-      <label>Adresse TURN<input id="turnUrl" placeholder="turn:global.relay.metered.ca:443"></label>
+      <label>Adresse TURN<input id="turnUrl" placeholder="turn:free.expressturn.com:3478"></label>
       <label>Utilisateur<input id="turnUser" autocomplete="off"></label>
       <label>Mot de passe<input id="turnPass" type="password" autocomplete="off"></label>
     </div>
@@ -506,6 +518,7 @@
   </div>
   <div class="card">
     <h2>Mon compte</h2>
+    <div class="row"><button class="ghost" data-tour>Revoir le guide du site</button><button class="ghost" data-cgu>Conditions d'utilisation</button></div>
     <div class="grid">
       <label>Nouveau mot de passe<div class="pw"><input type="password" id="cPass" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></label>
       <label>Confirme le mot de passe<div class="pw"><input type="password" id="cPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass2" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></label>
@@ -528,9 +541,11 @@
   <div class="miniVids" id="miniVids"></div>
   <div class="miniBar"><a href="#appel" class="btn" title="Revenir à l'appel">Appel</a><button class="ghost" id="miniMic" title="Micro" aria-label="Micro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button class="danger" id="miniEnd" title="Raccrocher">✕</button><button class="ghost miniGrip" id="miniMove" title="Glisser pour déplacer" aria-label="Déplacer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></button></div>
 </div>
+<div class="escModal" id="cguModal" hidden><div class="escBox cguBox" role="dialog" aria-modal="true" aria-labelledby="cguTitle"><button class="x escClose" id="cguClose" aria-label="Fermer">✕</button><h3 class="escH" id="cguTitle">Conditions d'utilisation</h3><div class="cguBody" id="cguBody"></div><p class="mute" id="cguHint">Lis jusqu'en bas pour pouvoir accepter.</p><button class="wide" id="cguOk">J'ai lu et j'accepte</button></div></div>
+<div class="escModal tourModal" id="tourModal" hidden><div class="escBox" role="dialog" aria-modal="true"><div id="tourBody"></div><div class="row tourBtns"><button class="ghost small" id="tourSkip">Passer</button><span style="flex:1"></span><button class="ghost" id="tourPrev">Précédent</button><button id="tourNext">Suivant</button></div></div></div>
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=33"></script>
+<script type="module" src="js/app.js?v=34"></script>
 </body>
 </html>

@@ -1,17 +1,18 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=33';
-import { initGames } from './games.js?v=33';
-import { initGames2 } from './games2.js?v=33';
-import { initCall } from './call.js?v=33';
-import { initExtras } from './extras.js?v=33';
-import { initDessin } from './dessin.js?v=33';
-import { initJigsaw } from './jigsaw.js?v=33';
-import { initBooth } from './booth.js?v=33';
-import { initCinema } from './cinema.js?v=33';
-import { initEscape } from './escape.js?v=33';
-import { initSaga } from './saga.js?v=33';
-import { initEnquete } from './enquete.js?v=33';
-import { initRecap, isArchived } from './recap.js?v=33';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=34';
+import { initGames } from './games.js?v=34';
+import { initGames2 } from './games2.js?v=34';
+import { initCall } from './call.js?v=34';
+import { initExtras } from './extras.js?v=34';
+import { initDessin } from './dessin.js?v=34';
+import { initJigsaw } from './jigsaw.js?v=34';
+import { initBooth } from './booth.js?v=34';
+import { initCinema } from './cinema.js?v=34';
+import { initEscape } from './escape.js?v=34';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=34';
+import { initSaga } from './saga.js?v=34';
+import { initEnquete } from './enquete.js?v=34';
+import { initRecap, isArchived } from './recap.js?v=34';
 
 /* =========================================================
    Connexion
@@ -21,7 +22,7 @@ function setMode(up) {
   signup = up;
   $('tabIn').setAttribute('aria-selected', String(!up)); $('tabUp').setAttribute('aria-selected', String(up));
   $('aBtn').textContent = up ? 'Créer mon compte' : 'Se connecter';
-  $('aPass2Wrap').hidden = !up; $('aPass').autocomplete = up ? 'new-password' : 'current-password';
+  $('aPass2Wrap').hidden = !up; $('aCguWrap').hidden = !up; $('aPass').autocomplete = up ? 'new-password' : 'current-password';
   $('aMsg').textContent = ''; $('aMsg').className = 'formmsg'; checkMatch();
 }
 function checkMatch() {
@@ -40,10 +41,11 @@ $('authForm').onsubmit = async e => {
   if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Entre une adresse email valide.');
   if (password.length < 6) return msg('Le mot de passe doit faire au moins 6 caractères.');
   if (signup && password !== $('aPass2').value) return msg('Les deux mots de passe ne sont pas identiques.');
+  if (signup && !$('aCgu').checked) return msg('Lis et accepte les conditions d\'utilisation pour créer ton compte.');
   $('aBtn').disabled = true; msg('Un instant…', true);
   try {
     if (signup) {
-      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname, data: { cgu: CGU_V } } });
       if (error) throw error;
       try { localStorage.setItem('nd-known', '1'); } catch (e) { }
       if (!data.session) { setMode(false); $('aPass').value = ''; msg('Compte créé ! Ouvre l\'email reçu pour le confirmer, puis connecte-toi ici.', true); }
@@ -84,6 +86,7 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return show('auth');
   st.me = session.user.id;
+  afterBoot(session.user);
   const { data: mem } = await sb.from('members').select('couple_id').eq('user_id', st.me).maybeSingle();
   if (!mem) return show('onboard');
   const { data: c } = await sb.from('couples').select('id,code').eq('id', mem.couple_id).single();
@@ -431,6 +434,7 @@ initDessin();
 initEscape();
 initRecap();
 initSaga();
+initGuide();
 initEnquete();
 initExtras();
 route();
