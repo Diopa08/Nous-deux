@@ -1,10 +1,13 @@
-import { sb, st, $, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=24';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=25';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
    Négociation « parfaite » : chaque côté peut renégocier (partage d'écran).
    ========================================================= */
 let pc = null, local = null, screen = null, screenSenders = [], inCall = false, ringing = false;
+let peerDev = null, ringDev = null, tracked = null;
+// messages d'appel adressés à l'appareil de l'autre avec qui on est en ligne
+const csend = (ev, p = {}) => send(ev, peerDev ? { ...p, to: peerDev } : p);
 let here = false, makingOffer = false, ignoreOffer = false, remoteCamId = null, remoteScreenId = null;
 const remoteStreams = new Map();
 const stage = $('stage'), vL = $('vLocal'), vR = $('vRemote'), vS = $('vScreen'), aR = $('aRemote');
@@ -21,7 +24,9 @@ const polite = () => { const p = partner(); return !p || st.me < p.user_id; };
 function info(t) { $('callInfo').textContent = t; }
 function stageMsg(t) { $('stageMsg').textContent = t; $('stageMsg').hidden = !t; }
 function buttons() {
-  $('callBtn').textContent = inCall ? 'Raccrocher' : (ringing ? 'Décrocher' : 'Appeler');
+  if (tracked !== inCall) { tracked = inCall; setPresence({ call: inCall }); }
+  const away = !inCall && !ringing && st.otherCall;
+  $('callBtn').textContent = inCall ? 'Raccrocher' : (ringing ? 'Décrocher' : away ? 'Prendre l\'appel ici' : 'Appeler');
   $('callBtn').classList.toggle('danger', inCall);
   $('micBtn').disabled = $('camBtn').disabled = !local;
   $('shareBtn').disabled = !pc || !canShare;
@@ -59,10 +64,10 @@ function makePC() {
   pc = new RTCPeerConnection({ iceServers: iceServers() });
   makingOffer = false; ignoreOffer = false;
   pc.onnegotiationneeded = async () => {
-    try { makingOffer = true; await pc.setLocalDescription(); send('sig', { description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }
+    try { makingOffer = true; await pc.setLocalDescription(); csend('sig', { description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }
     catch (e) { console.error(e); } finally { makingOffer = false; }
   };
-  pc.onicecandidate = ({ candidate }) => { if (candidate) send('sig', { candidate: candidate.toJSON() }); };
+  pc.onicecandidate = ({ candidate }) => { if (candidate) csend('sig', { candidate: candidate.toJSON() }); };
   pc.ontrack = ({ track, streams }) => {
     const s = streams[0] || new MediaStream([track]);
     remoteStreams.set(s.id, s);
@@ -107,7 +112,7 @@ async function onSig({ description, candidate }) {
       ignoreOffer = !polite() && collision;
       if (ignoreOffer) return;
       await pc.setRemoteDescription(description);
-      if (description.type === 'offer') { await pc.setLocalDescription(); send('sig', { description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }
+      if (description.type === 'offer') { await pc.setLocalDescription(); csend('sig', { description: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }
     } else if (candidate) {
       try { await pc.addIceCandidate(candidate); } catch (e) { if (!ignoreOffer) console.warn(e); }
     }
@@ -131,9 +136,9 @@ function meterLoop() {
     const rms = Math.sqrt(sum / m.buf.length), lvl = Math.min(1, rms * 12);
     m.el.style.setProperty('--lvl', lvl.toFixed(2));
     if (m.mine && inCall && local?.getAudioTracks()[0]?.enabled) {
-      if (rms > 0.002) { silentSince = 0; if (silentWarned) { silentWarned = false; info(''); send('mic', { silent: false }); } }
+      if (rms > 0.002) { silentSince = 0; if (silentWarned) { silentWarned = false; info(''); csend('mic', { silent: false }); } }
       else if (!silentSince) silentSince = Date.now();
-      else if (!silentWarned && Date.now() - silentSince > 12000) { silentWarned = true; info('Ton micro n\'envoie aucun son. Vérifie qu\'il est autorisé pour ton navigateur (Mac : Réglages Système → Confidentialité et sécurité → Microphone), puis recharge la page.'); send('mic', { silent: true }); }
+      else if (!silentWarned && Date.now() - silentSince > 12000) { silentWarned = true; info('Ton micro n\'envoie aucun son. Vérifie qu\'il est autorisé pour ton navigateur (Mac : Réglages Système → Confidentialité et sécurité → Microphone), puis recharge la page.'); csend('mic', { silent: true }); }
     }
   }
   requestAnimationFrame(meterLoop);
@@ -201,22 +206,39 @@ function showRing(on) { ringing = on; $('ring').hidden = !on; $('ringText').text
 async function startCall() {
   try { await getCam(); } catch (e) { return; }
   if (!st.live) { toast('Connexion temps réel pas encore prête, réessaie dans quelques secondes.'); local?.getTracks().forEach(t => t.stop()); local = null; vL.srcObject = null; buttons(); return; }
-  inCall = true; info(''); placeVideos();
+  inCall = true; peerDev = null; info(''); placeVideos();
   stageMsg(here ? 'Ça sonne chez ' + partnerName() + '…' : partnerName() + ' n\'a pas l\'app ouverte : la sonnerie arrivera dès qu\'il l\'ouvre.');
   send('call-ring', {}); buttons(); notify('call', 'Décroche vite', { force: !here });
   clearTimeout(startCall.t); startCall.t = setTimeout(() => { if (inCall && !pc) { stageMsg(partnerName() + ' ne répond pas. Réessaie plus tard'); } }, 45000);
 }
 async function answer() {
-  showRing(false);
+  showRing(false); send('call-taken', {});   // mes autres appareils arrêtent de sonner
   try { await getCam(); } catch (e) { return; }
-  inCall = true; location.hash = 'appel'; stageMsg('Connexion…'); placeVideos();
-  makePC(); send('call-join', {}); buttons();
+  inCall = true; peerDev = ringDev; location.hash = 'appel'; stageMsg('Connexion…'); placeVideos();
+  makePC(); csend('call-join', {}); buttons();
 }
-function hangup(notify = true) {
-  if (notify && inCall) send('call-end', {});
+// Reprendre sur cet appareil l'appel en cours sur mon autre appareil
+async function takeHere() {
+  try { await getCam(); } catch (e) { return; }
+  send('call-take', {});
+  inCall = true; peerDev = null; location.hash = 'appel'; stageMsg('Reprise de l\'appel…'); placeVideos();
+  makePC(); send('call-join', { take: true }); buttons();
+}
+// L'autre a changé d'appareil pendant l'appel : on repart avec le nouveau
+function resetPeer(dev) {
   stopShare(false);
   try { pc?.close(); } catch (e) { }
-  pc = null; inCall = false; remoteStreams.clear(); remoteCamId = null; remoteScreenId = null;
+  pc = null; remoteStreams.clear(); remoteCamId = null; remoteScreenId = null;
+  vR.srcObject = null; aR.srcObject = null; vS.srcObject = null; vS.hidden = true; stage.classList.remove('sharing');
+  peerDev = dev; stageMsg('Reconnexion…'); makePC();
+}
+// Pendant l'appel, on n'écoute que l'appareil avec qui on est en ligne
+const fromPeer = p => { if (!inCall) return true; if (!peerDev) { peerDev = p.dev; return true; } return !p.dev || p.dev === peerDev; };
+function hangup(notify = true) {
+  if (notify && inCall) csend('call-end', {});
+  stopShare(false);
+  try { pc?.close(); } catch (e) { }
+  pc = null; inCall = false; peerDev = null; remoteStreams.clear(); remoteCamId = null; remoteScreenId = null;
   vR.srcObject = null; aR.srcObject = null; vS.srcObject = null; $('unmuteBtn').hidden = true; vS.hidden = true; stage.classList.remove('sharing');
   if (!boothBusy) { local?.getTracks().forEach(t => t.stop()); local = null; vL.srcObject = null; }
   stageMsg('Lance un appel : ' + partnerName() + ' reçoit une sonnerie dans l\'app.'); info(''); buttons(); placeVideos();
@@ -233,7 +255,7 @@ async function startShare() {
     });
   } catch (e) { return; }
   const hasAudio = screen.getAudioTracks().length > 0;
-  send('screen', { on: true, id: screen.id, audio: hasAudio });
+  csend('screen', { on: true, id: screen.id, audio: hasAudio });
   screenSenders = screen.getTracks().map(t => pc.addTrack(t, screen));
   applyEco();
   routeStreams(); dispatch('cine-auto', true);
@@ -247,7 +269,7 @@ function stopShare(notify = true) {
   if (!screen) return;
   screenSenders.forEach(s => { try { pc?.removeTrack(s); } catch (e) { } });
   screenSenders = []; screen.getTracks().forEach(t => t.stop()); screen = null;
-  if (notify) send('screen', { on: false }); info(''); buttons(); vS.muted = false; routeStreams();
+  if (notify) csend('screen', { on: false }); info(''); buttons(); vS.muted = false; routeStreams();
 }
 
 /* =========================================================
@@ -274,9 +296,9 @@ export function initCall() {
   $('miniMic').onclick = () => { $('micBtn').click(); const a = local?.getAudioTracks()[0]; $('miniMic').classList.toggle('sel', !!(a && !a.enabled)); $('miniMic').title = a && !a.enabled ? 'Micro coupé' : 'Micro'; };
   $('miniMove').onclick = () => $('mini').classList.toggle('left');
   buttons(); stageMsg('Lance un appel : ton chéri reçoit une sonnerie dans l\'app.');
-  $('callBtn').onclick = () => inCall ? hangup() : ringing ? answer() : startCall();
+  $('callBtn').onclick = () => inCall ? hangup() : ringing ? answer() : st.otherCall ? takeHere() : startCall();
   $('ringJoin').onclick = answer;
-  $('ringNo').onclick = () => { showRing(false); send('call-end', { declined: true }); };
+  $('ringNo').onclick = () => { showRing(false); send('call-taken', {}); send('call-end', { declined: true, to: ringDev }); };
   $('micBtn').onclick = () => { const a = local?.getAudioTracks()[0]; if (a) { a.enabled = !a.enabled; buttons(); } };
   $('camBtn').onclick = () => { const v = local?.getVideoTracks()[0]; if (v) { v.enabled = !v.enabled; buttons(); } };
   $('shareBtn').onclick = () => screen ? stopShare() : startShare();
@@ -290,13 +312,16 @@ export function initCall() {
   listDevices();
   vS.addEventListener('click', () => { if (!screen) vS.muted = false; vS.play?.().catch(() => { }); info(''); });
   $('fullBtn').onclick = () => { const c = $('cinema'); if (document.fullscreenElement) document.exitFullscreen(); else (c.requestFullscreen || c.webkitRequestFullscreen)?.call(c)?.catch?.(() => { }); };
-  listen('call-ring', () => { if (inCall) { if (!pc) { makePC(); send('call-join', {}); } } else showRing(true); });
-  listen('call-join', () => { if (inCall && !pc) { stageMsg('Connexion…'); makePC(); } });
-  listen('call-end', p => { if (ringing) showRing(false); if (inCall) { hangup(false); toast(p.declined ? partnerName() + ' ne peut pas maintenant' : partnerName() + ' a raccroché'); } });
-  listen('sig', onSig);
-  listen('mic', p => info(p.silent ? 'Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
-  listen('screen', p => { remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = false; resume(); } });
+  listen('call-ring', p => { if (inCall) { if (!pc) { peerDev = p.dev; makePC(); csend('call-join', {}); } } else if (!st.otherCall) { ringDev = p.dev; showRing(true); } });
+  listen('call-join', p => { if (!inCall) return; if (!pc) { peerDev = p.dev; stageMsg('Connexion…'); makePC(); } else if (p.dev && p.dev !== peerDev) resetPeer(p.dev); });
+  listen('call-taken', p => { if (p.from === st.me && ringing) showRing(false); });
+  listen('call-take', p => { if (p.from === st.me && inCall) { hangup(false); toast('Appel repris sur ton autre appareil'); } });
+  listen('my-call', on => { if (on && ringing) showRing(false); buttons(); if (!inCall) stageMsg(on ? 'Un appel est en cours sur ton autre appareil. Clique sur « Prendre l\'appel ici » pour le continuer ici.' : 'Lance un appel : ' + partnerName() + ' reçoit une sonnerie dans l\'app.'); });
+  listen('call-end', p => { if (inCall && !fromPeer(p)) return; if (ringing) showRing(false); if (inCall) { hangup(false); toast(p.declined ? partnerName() + ' ne peut pas maintenant' : partnerName() + ' a raccroché'); } });
+  listen('sig', p => { if (fromPeer(p)) onSig(p); });
+  listen('mic', p => fromPeer(p) && info(p.silent ? 'Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
+  listen('screen', p => { if (!fromPeer(p)) return; remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = false; resume(); } });
   listen('presence', h => { const was = here; here = h; if (h && !was && inCall && !pc) send('call-ring', {}); });
   listen('presence', here => { if (!here && inCall && pc) info(partnerName() + ' a quitté l\'app.'); });
-  addEventListener('beforeunload', () => { if (inCall) send('call-end', {}); });
+  addEventListener('beforeunload', () => { if (inCall) csend('call-end', {}); });
 }

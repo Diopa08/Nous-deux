@@ -1,4 +1,4 @@
-import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partnerName, q, listen, send, onTable, loadTable, notify } from './core.js?v=24';
+import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partnerName, q, listen, send, onTable, loadTable, notify } from './core.js?v=25';
 
 /* =========================================================
    Mode ciné : film en grand, visages en bulles, chat et réactions

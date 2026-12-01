@@ -1,14 +1,14 @@
-import { sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=24';
-import { initGames } from './games.js?v=24';
-import { initGames2 } from './games2.js?v=24';
-import { initCall } from './call.js?v=24';
-import { initExtras } from './extras.js?v=24';
-import { initDessin } from './dessin.js?v=24';
-import { initJigsaw } from './jigsaw.js?v=24';
-import { initBooth } from './booth.js?v=24';
-import { initCinema } from './cinema.js?v=24';
-import { initEscape } from './escape.js?v=24';
+import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=25';
+import { initGames } from './games.js?v=25';
+import { initGames2 } from './games2.js?v=25';
+import { initCall } from './call.js?v=25';
+import { initExtras } from './extras.js?v=25';
+import { initDessin } from './dessin.js?v=25';
+import { initJigsaw } from './jigsaw.js?v=25';
+import { initBooth } from './booth.js?v=25';
+import { initCinema } from './cinema.js?v=25';
+import { initEscape } from './escape.js?v=25';
 
 /* =========================================================
    Connexion
@@ -133,9 +133,16 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => dispatch(ev, payload)));
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
+    // mes autres appareils : seuls les messages de passage d'appel nous concernent
+    if (payload?.from === st.me && !['call-take', 'call-taken'].includes(ev)) return;
+    if (payload?.to && payload.to !== DEV) return;
+    dispatch(ev, payload);
+  }));
   ch.on('presence', { event: 'sync' }, () => {
-    const ids = Object.keys(ch.presenceState());
+    const ps = ch.presenceState(), ids = Object.keys(ps);
+    const other = (ps[st.me] || []).some(x => x.dev && x.dev !== DEV && x.call);
+    if (other !== !!st.otherCall) { st.otherCall = other; dispatch('my-call', other); }
     const here = ids.some(id => id !== st.me);
     const o = $('online'); o.textContent = here ? '● ' + partnerName() + ' est là' : 'Seul·e ici'; o.classList.toggle('on', here);
     st.partnerHere = here; dispatch('presence', here);
@@ -144,7 +151,7 @@ function subscribeLive() {
     const { data: { session } } = await sb.auth.getSession();
     if (session) await sb.realtime.setAuth(session.access_token);
     ch.subscribe(async s => {
-      if (s === 'SUBSCRIBED') { liveRetries = 0; st.live = true; dispatch('live', true); await ch.track({ at: Date.now() }); }
+      if (s === 'SUBSCRIBED') { liveRetries = 0; st.live = true; dispatch('live', true); await ch.track(st.pres = { at: Date.now(), ...(st.pres || {}), dev: DEV }); }
       else if ((s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') && liveRetries < 6) { st.live = false; dispatch('live', false); liveRetries++; await sb.removeChannel(ch).catch(() => { }); setTimeout(subscribeLive, 1500 * liveRetries); }
     });
   };

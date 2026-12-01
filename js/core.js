@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=24';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=25';
 
 // Lien « mot de passe oublié » : détecté avant que la bibliothèque ne nettoie l'adresse
 export const recoveryMode = /type=recovery/.test(location.hash);
@@ -102,9 +102,15 @@ export async function uploadPhoto(fileOrBlob, prefix = 'p') {
 const handlers = {};
 export function listen(ev, fn) { (handlers[ev] ||= []).push(fn); }
 export function dispatch(ev, payload) { (handlers[ev] || []).forEach(fn => { try { fn(payload); } catch (e) { console.error(e); } }); }
+// Identifiant de cet appareil (onglet) : on peut être connecté sur le téléphone et le PC à la fois
+export const DEV = uid();
 export function send(ev, payload = {}) {
   if (!st.chan) return;
-  st.chan.send({ type: 'broadcast', event: ev, payload: { ...payload, from: st.me } }).catch(() => {});
+  st.chan.send({ type: 'broadcast', event: ev, payload: { ...payload, from: st.me, dev: DEV } }).catch(() => {});
+}
+export function setPresence(p) {
+  st.pres = { ...(st.pres || { at: Date.now() }), ...p, dev: DEV };
+  if (st.live && st.chan) st.chan.track(st.pres).catch(() => { });
 }
 
 /* --- game_state --- */
