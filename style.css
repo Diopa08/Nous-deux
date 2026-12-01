@@ -407,3 +407,15 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .recapRow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.recapRow:first-child{border-top:0}
 .recapRow>div{display:flex;flex-direction:column}.recapRow>div .mute{font-size:14px}.recapRow button{margin-left:auto}
 .photos figure.arch img{filter:saturate(.9)}
+/* Escape game, la série */
+.sagaEps{display:grid;gap:10px;margin:16px 0}.sagaEp{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px}
+.sagaEp>div{flex:1;display:flex;flex-direction:column}.sagaEp .mute{font-size:13px}.sagaEp.lock{opacity:.55}.sagaEp.done{border-color:#2e7d32}
+.sagaNum{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1a110b;color:#ffc93c;font:700 18px Georgia,serif;flex:none}.sagaEp.done .sagaNum{background:#2e7d32;color:#fff}
+.sagaDone{border:1px solid #2e7d32;border-radius:14px;padding:12px 14px;margin:12px 0;color:var(--ink)}
+.sagaKeys{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}.sagaKeys button{min-width:90px;min-height:56px;font-weight:700}
+.sagaPick{display:grid;gap:8px;margin:12px 0}.sagaPick button{text-align:left}
+.sagaLights{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin:14px 0}.sagaLights button{width:64px;height:64px;border-radius:50%;padding:0;min-height:0;background:#3a1a20;border:3px solid #2a1a10;box-shadow:none}.sagaLights button.on{background:#ffc93c;box-shadow:0 0 18px #ffc93c}
+.sagaMirror{background:#9fc3d6;border:8px solid #d4a64a;border-radius:50%;padding:40px 10px;text-align:center}.sagaMirror span{display:inline-block;transform:scaleX(-1);font:700 30px Georgia,serif;color:#24304f;opacity:.75;letter-spacing:4px}
+.sagaBoard{width:100%;border-collapse:collapse;background:#141414;color:#ffc93c;font:600 18px ui-monospace,Menlo,monospace;border-radius:8px;overflow:hidden}.sagaBoard td{padding:8px 14px;border-bottom:1px solid #333}
+.sagaMorse{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;font:15px ui-monospace,Menlo,monospace}.sagaMorse b{display:inline-block;width:16px}
+.sagaRow{display:flex;gap:10px;justify-content:center;align-items:center;background:#1d3fa5;border-radius:10px;padding:14px}
