@@ -1,15 +1,15 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=27';
-import { initGames } from './games.js?v=27';
-import { initGames2 } from './games2.js?v=27';
-import { initCall } from './call.js?v=27';
-import { initExtras } from './extras.js?v=27';
-import { initDessin } from './dessin.js?v=27';
-import { initJigsaw } from './jigsaw.js?v=27';
-import { initBooth } from './booth.js?v=27';
-import { initCinema } from './cinema.js?v=27';
-import { initEscape } from './escape.js?v=27';
-import { initRecap, isArchived } from './recap.js?v=27';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=28';
+import { initGames } from './games.js?v=28';
+import { initGames2 } from './games2.js?v=28';
+import { initCall } from './call.js?v=28';
+import { initExtras } from './extras.js?v=28';
+import { initDessin } from './dessin.js?v=28';
+import { initJigsaw } from './jigsaw.js?v=28';
+import { initBooth } from './booth.js?v=28';
+import { initCinema } from './cinema.js?v=28';
+import { initEscape } from './escape.js?v=28';
+import { initRecap, isArchived } from './recap.js?v=28';
 
 /* =========================================================
    Connexion
@@ -193,7 +193,7 @@ function applyTheme() {
   $('appTitle').textContent = S.title || 'Nous deux'; document.title = S.title || 'Nous deux';
   $('bookTitle').textContent = S.bookTitle || 'Le livre de notre histoire';
   $('cover').hidden = !S.cover;
-  if (S.cover) signedUrls([S.cover]).then(u => { $('coverImg').src = u[S.cover]; renderBook(); });
+  if (S.cover) signedUrls([S.cover]).then(u => { $('coverImg').src = u[S.cover]; $('cover').style.setProperty('--ph', `url("${u[S.cover]}")`); renderBook(); });
   $('coverText').textContent = S.coverText || '';
   $('pals').innerHTML = Object.entries(PAL).map(([k, v]) => `<button class="pal${(S.pal || 'avion') === k ? ' sel' : ''}" data-pal="${k}"><span class="dots">${['bg', 'a', 'b', 'ink'].map(x => `<i style="background:${v[x][0]}"></i>`).join('')}</span>${esc(v.n)}</button>`).join('');
   $('fonts').innerHTML = Object.entries(FONTS).map(([k, v]) => `<button data-font="${k}" class="${(S.font || 'caveat') === k ? 'sel' : ''}" style="font-family:${v[0].replace(/"/g, "'")}">${esc(v[2])}</button>`).join('');
@@ -308,11 +308,11 @@ async function renderBook() {
   await signedUrls([...ch.map(c => c.photo_path), S.cover || '']);
   $('toc').innerHTML = ch.length ? ch.map((c, i) => `<li data-open="${i}"><div><b>${i + 1}. ${esc(c.title || 'Sans titre')}</b><br><span class="mute">${esc(c.when_text || '')}${c.when_text ? ' · ' : ''}${esc(nameOf(c.author))}${c.edited_by && c.edited_by !== c.author ? ' & ' + esc(nameOf(c.edited_by)) : ''}</span></div><button class="ghost" data-edit="${esc(c.id)}">Modifier</button></li>`).join('') : '<li class="mute">Votre livre est encore vierge. Écrivez le premier chapitre : comment tout a commencé.</li>';
   const cov = cachedUrl(S.cover);
-  $('book').innerHTML = `<article class="page" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><p class="num">${ch.length} chapitre${ch.length > 1 ? 's' : ''}</p><h3 style="font-size:calc(52px*var(--dsz))">${esc(S.bookTitle || 'Le livre de notre histoire')}</h3>${cov ? `<img src="${esc(cov)}" alt="">` : ''}<p class="mute">Faites défiler pour lire →</p></article>` +
+  $('book').innerHTML = `<article class="page" style="display:flex;flex-direction:column;justify-content:center;text-align:center"><p class="num">${ch.length} chapitre${ch.length > 1 ? 's' : ''}</p><h3 style="font-size:calc(52px*var(--dsz))">${esc(S.bookTitle || 'Le livre de notre histoire')}</h3>${cov ? `<div class="ph" style="--ph:url('${esc(cov)}')"><img src="${esc(cov)}" alt=""></div>` : ''}<p class="mute">Faites défiler pour lire →</p></article>` +
     ch.map((c, i) => {
       const paras = String(c.body || '').split(/\n\s*\n/).filter(p => p.trim()).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
       const img = cachedUrl(c.photo_path);
-      return `<article class="page"><p class="num">Chapitre ${i + 1}</p><h3>${esc(c.title || 'Sans titre')}</h3>${c.when_text ? `<span class="when">${esc(c.when_text)}</span>` : ''}${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ''}<div class="body">${paras || '<p class="mute">Page encore blanche…</p>'}</div></article>`;
+      return `<article class="page"><p class="num">Chapitre ${i + 1}</p><h3>${esc(c.title || 'Sans titre')}</h3>${c.when_text ? `<span class="when">${esc(c.when_text)}</span>` : ''}${img ? `<div class="ph" style="--ph:url('${esc(img)}')"><img src="${esc(img)}" alt="" loading="lazy"></div>` : ''}<div class="body">${paras || '<p class="mute">Page encore blanche…</p>'}</div></article>`;
     }).join('');
   bookPos();
 }
