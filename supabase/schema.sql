@@ -232,3 +232,8 @@ create policy suggestions_insert on public.suggestions for insert to authenticat
 create policy suggestions_read on public.suggestions for select to authenticated using (user_id = (select auth.uid()) or (select public.is_admin()));
 create policy suggestions_admin_update on public.suggestions for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 create policy suggestions_admin_delete on public.suggestions for delete to authenticated using ((select public.is_admin()));
+
+-- Alerte nouveaux comptes (fonction signup-alert) et chiffres pour l'administratrice
+create table if not exists public.signup_seen (user_id uuid primary key references auth.users(id) on delete cascade, at timestamptz not null default now());
+alter table public.signup_seen enable row level security;
+-- voir aussi les fonctions pending_signups() (service_role) et admin_stats() (admins)

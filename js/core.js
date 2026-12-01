@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=35';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=36';
 
 // Lien « mot de passe oublié » : détecté avant que la bibliothèque ne nettoie l'adresse
 export const recoveryMode = /type=recovery/.test(location.hash);

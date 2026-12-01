@@ -17,3 +17,5 @@ jobs:
           curl -sf -X POST "$URL/rest/v1/rpc/keepalive" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'
           echo
           curl -sf -X POST "$URL/functions/v1/daily" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'
+          echo
+          curl -sf -X POST "$URL/functions/v1/signup-alert" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'

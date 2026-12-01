@@ -1,4 +1,4 @@
-import { sb, st, $, esc, fmt, toast, nameOf, listen } from './core.js?v=35';
+import { sb, st, $, esc, fmt, toast, nameOf, listen } from './core.js?v=36';
 
 /* =========================================================
    Boîte à suggestions : chacun envoie son avis ;
@@ -18,7 +18,13 @@ async function loadMine() {
   $('sugMine').innerHTML = (data || []).length ? `<p class="mute" style="margin:14px 0 6px">Tes suggestions</p>` + data.map(s => `<div class="sugItem"><div><b>${KINDS[s.kind]}</b> <span class="mute">· ${esc(fmt(s.created_at))} · ${STATUS[s.status] || 'Envoyée'}</span></div><p>${esc(s.body)}</p></div>`).join('') : '';
 }
 
+async function loadUsers() {
+  const { data: s } = await sb.rpc('admin_stats'); if (!s) return;
+  $('sugUsers').innerHTML = `<p><b>${s.users}</b> comptes · <b>${s.couples}</b> espaces · <b>${s.week}</b> nouveaux cette semaine</p>` +
+    `<details><summary>Dernières inscriptions</summary>${(s.recent || []).map(r => `<p class="mute" style="margin:4px 0">${esc(fmt(r.created_at))} · ${r.display_name ? esc(r.display_name) : 'pas encore dans un espace'}</p>`).join('')}</details>`;
+}
 async function loadAdmin() {
+  loadUsers();
   const f = $('sugFilter').value;
   let q = sb.from('suggestions').select('*').order('created_at', { ascending: false }).limit(200);
   if (f) q = q.eq('status', f);

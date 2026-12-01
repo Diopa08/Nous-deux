@@ -1,19 +1,19 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=35';
-import { initGames } from './games.js?v=35';
-import { initGames2 } from './games2.js?v=35';
-import { initCall } from './call.js?v=35';
-import { initExtras } from './extras.js?v=35';
-import { initDessin } from './dessin.js?v=35';
-import { initJigsaw } from './jigsaw.js?v=35';
-import { initBooth } from './booth.js?v=35';
-import { initCinema } from './cinema.js?v=35';
-import { initEscape } from './escape.js?v=35';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=35';
-import { initSuggest } from './suggest.js?v=35';
-import { initSaga } from './saga.js?v=35';
-import { initEnquete } from './enquete.js?v=35';
-import { initRecap, isArchived } from './recap.js?v=35';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=36';
+import { initGames } from './games.js?v=36';
+import { initGames2 } from './games2.js?v=36';
+import { initCall } from './call.js?v=36';
+import { initExtras } from './extras.js?v=36';
+import { initDessin } from './dessin.js?v=36';
+import { initJigsaw } from './jigsaw.js?v=36';
+import { initBooth } from './booth.js?v=36';
+import { initCinema } from './cinema.js?v=36';
+import { initEscape } from './escape.js?v=36';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=36';
+import { initSuggest } from './suggest.js?v=36';
+import { initSaga } from './saga.js?v=36';
+import { initEnquete } from './enquete.js?v=36';
+import { initRecap, isArchived } from './recap.js?v=36';
 
 /* =========================================================
    Connexion
@@ -48,6 +48,7 @@ $('authForm').onsubmit = async e => {
     if (signup) {
       const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname, data: { cgu: CGU_V } } });
       if (error) throw error;
+      sb.functions.invoke('signup-alert', { body: {} }).catch(() => { });
       try { localStorage.setItem('nd-known', '1'); } catch (e) { }
       if (!data.session) { setMode(false); $('aPass').value = ''; msg('Compte créé ! Ouvre l\'email reçu pour le confirmer, puis connecte-toi ici.', true); }
     } else {

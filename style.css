@@ -431,3 +431,4 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .sugRate{display:inline-flex;gap:2px}.sugHeart{background:none;border:0;padding:2px;min-height:0;box-shadow:none}
 .sugItem{border-top:1px solid var(--line);padding:10px 0}.sugItem p{margin:4px 0;white-space:pre-wrap}.sugItem.nouveau{border-left:3px solid var(--a);padding-left:10px}
 .sugCount{font:600 14px "DM Sans",sans-serif;color:#fff;background:var(--a);border-radius:999px;padding:2px 10px;vertical-align:middle}.sugCount:empty{display:none}
+.sugStats{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:8px}.sugStats summary{cursor:pointer;color:var(--b);font-size:14px}
