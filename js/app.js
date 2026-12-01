@@ -1,15 +1,15 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=26';
-import { initGames } from './games.js?v=26';
-import { initGames2 } from './games2.js?v=26';
-import { initCall } from './call.js?v=26';
-import { initExtras } from './extras.js?v=26';
-import { initDessin } from './dessin.js?v=26';
-import { initJigsaw } from './jigsaw.js?v=26';
-import { initBooth } from './booth.js?v=26';
-import { initCinema } from './cinema.js?v=26';
-import { initEscape } from './escape.js?v=26';
-import { initRecap, isArchived } from './recap.js?v=26';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=27';
+import { initGames } from './games.js?v=27';
+import { initGames2 } from './games2.js?v=27';
+import { initCall } from './call.js?v=27';
+import { initExtras } from './extras.js?v=27';
+import { initDessin } from './dessin.js?v=27';
+import { initJigsaw } from './jigsaw.js?v=27';
+import { initBooth } from './booth.js?v=27';
+import { initCinema } from './cinema.js?v=27';
+import { initEscape } from './escape.js?v=27';
+import { initRecap, isArchived } from './recap.js?v=27';
 
 /* =========================================================
    Connexion
@@ -140,6 +140,7 @@ function subscribeLive() {
     if (payload?.to && payload.to !== DEV) return;
     dispatch(ev, payload);
   }));
+  ch.on('presence', { event: 'join' }, ({ key }) => { if (key && key !== st.me) dispatch('peer-join', key); });
   ch.on('presence', { event: 'sync' }, () => {
     const ps = ch.presenceState(), ids = Object.keys(ps);
     const other = (ps[st.me] || []).some(x => x.dev && x.dev !== DEV && x.call);

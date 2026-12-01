@@ -1,5 +1,5 @@
-import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=26';
-import { boothCam, boothRelease, callActive } from './call.js?v=26';
+import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=27';
+import { boothCam, boothRelease, callActive } from './call.js?v=27';
 
 /* =========================================================
    Photobooth : prises synchronisées, mises en page, cadres,

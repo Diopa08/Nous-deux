@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=26';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=27';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -208,8 +208,11 @@ async function startCall() {
   if (!st.live) { toast('Connexion temps réel pas encore prête, réessaie dans quelques secondes.'); local?.getTracks().forEach(t => t.stop()); local = null; vL.srcObject = null; buttons(); return; }
   inCall = true; peerDev = null; info(''); placeVideos();
   stageMsg(here ? 'Ça sonne chez ' + partnerName() + '…' : partnerName() + ' n\'a pas l\'app ouverte : la sonnerie arrivera dès qu\'il l\'ouvre.');
-  send('call-ring', {}); buttons(); notify('call', 'Décroche vite', { force: !here });
-  clearTimeout(startCall.t); startCall.t = setTimeout(() => { if (inCall && !pc) { stageMsg(partnerName() + ' ne répond pas. Réessaie plus tard'); } }, 45000);
+  send('call-ring', {}); buttons();
+  // Notification à chaque fois (son app peut être fermée sur un appareil et ouverte sur un autre), répétée tant qu'il ne décroche pas
+  let tries = 0; const push = () => { if (!inCall || pc) return; notify('call', 'Touche pour décrocher', { force: true }); if (++tries < 4) startCall.p = setTimeout(push, 15000); };
+  clearTimeout(startCall.p); push();
+  clearTimeout(startCall.t); startCall.t = setTimeout(() => { if (inCall && !pc) { stageMsg(partnerName() + ' ne répond pas. Réessaie plus tard'); } }, 60000);
 }
 async function answer() {
   showRing(false); send('call-taken', {});   // mes autres appareils arrêtent de sonner
@@ -322,6 +325,8 @@ export function initCall() {
   listen('mic', p => fromPeer(p) && info(p.silent ? 'Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
   listen('screen', p => { if (!fromPeer(p)) return; remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = false; resume(); } });
   listen('presence', h => { const was = here; here = h; if (h && !was && inCall && !pc) send('call-ring', {}); });
+  // un autre appareil de l'autre vient de s'ouvrir (ex. depuis la notification) : on le fait sonner aussi
+  listen('peer-join', () => { if (inCall && !pc) send('call-ring', {}); });
   listen('presence', here => { if (!here && inCall && pc) info(partnerName() + ' a quitté l\'app.'); });
   addEventListener('beforeunload', () => { if (inCall) csend('call-end', {}); });
 }

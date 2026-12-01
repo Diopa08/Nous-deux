@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=26';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=27';
 
 // Lien « mot de passe oublié » : détecté avant que la bibliothèque ne nettoie l'adresse
 export const recoveryMode = /type=recovery/.test(location.hash);
@@ -50,7 +50,7 @@ export async function q(promise, msg) { const { data, error } = await promise; i
 
 /* --- Notifications au partenaire (via la fonction serveur « notify ») --- */
 const lastNotify = {};
-const NOTIFY_GAP = { chat: 60e3, game: 120e3, mood: 60e3, photo: 60e3, call: 15e3 };
+const NOTIFY_GAP = { chat: 60e3, game: 120e3, mood: 60e3, photo: 60e3, call: 10e3 };
 export function notify(kind, text = '', { force = false } = {}) {
   if (!st.couple) return;
   if (!force && st.partnerHere && kind !== 'letter') return;   // il a déjà l'app ouverte
