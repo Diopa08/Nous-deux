@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, floatEmo, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=21';
+import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=22';
 
 const g = k => st.games[k] || null;
 const clone = o => JSON.parse(JSON.stringify(o || {}));
@@ -9,26 +9,26 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
    Menu des jeux
    ========================================================= */
 const GAMES = [
-  ['puzzle', '🧩', 'Puzzle', 'Vraies pièces, en course ou ensemble'],
-  ['dessin', '🎨', 'Dessin à deux', 'Dessinez et devinez'],
-  ['p4', '🔴', 'Puissance 4', 'Alignez 4 jetons'],
-  ['pendu', '🪢', 'Pendu', 'Trouvez le mot secret'],
-  ['navale', '🚢', 'Bataille navale', 'Coulez sa flotte'],
+  ['puzzle', '', 'Puzzle', 'Vraies pièces, en course ou ensemble'],
+  ['dessin', '', 'Dessin à deux', 'Dessinez et devinez'],
+  ['p4', '', 'Puissance 4', 'Alignez 4 jetons'],
+  ['pendu', '', 'Pendu', 'Trouvez le mot secret'],
+  ['navale', '', 'Bataille navale', 'Coulez sa flotte'],
   ['memory', '🃏', 'Memory', 'Les paires de vos photos'],
-  ['mime', '🎭', 'Mime', 'Pendant l\'appel vidéo'],
-  ['qui', '👫', 'Qui de nous deux ?', 'Votez en secret'],
-  ['roue', '🎡', 'Roue des défis', 'Pendant l\'appel vidéo'],
-  ['quiz', '❓', 'Tu me connais ?', 'Questions sur toi'],
-  ['aov', '🔥', 'Action ou vérité', 'Cartes à tirer'],
-  ['morpion', '⭕', 'Morpion', 'Le classique'],
-  ['question', '💬', 'Question du jour', 'Répondez tous les deux'],
-  ['tuprefs', '⚖️', 'Tu préfères…', 'Choix impossibles'],
+  ['mime', '', 'Mime', 'Pendant l\'appel vidéo'],
+  ['qui', '', 'Qui de nous deux ?', 'Votez en secret'],
+  ['roue', '', 'Roue des défis', 'Pendant l\'appel vidéo'],
+  ['quiz', '', 'Tu me connais ?', 'Questions sur toi'],
+  ['aov', '', 'Action ou vérité', 'Cartes à tirer'],
+  ['morpion', '', 'Morpion', 'Le classique'],
+  ['question', '', 'Question du jour', 'Répondez tous les deux'],
+  ['tuprefs', '', 'Tu préfères…', 'Choix impossibles'],
 ];
 function openGame(k) {
   const def = GAMES.find(x => x[0] === k);
   $('gameMenu').hidden = !!def; $('gameBar').hidden = !def;
   document.querySelectorAll('.game').forEach(el => el.hidden = el.dataset.g !== k);
-  if (def) { $('gameTitle').textContent = def[1] + ' ' + def[2]; scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (def) { $('gameTitle').textContent = def[2]; scrollTo({ top: 0, behavior: 'smooth' }); }
   try { def ? sessionStorage.setItem('nd-game', k) : sessionStorage.removeItem('nd-game'); } catch (e) { }
 }
 
@@ -43,7 +43,7 @@ function p4Init() {
     $('p4').innerHTML = b.map((v, i) => `<button data-c="${i % 7}" class="${v}${(m.line || []).includes(i) ? ' win' : ''}${i === m.last ? ' drop' : ''}" aria-label="Colonne ${i % 7 + 1}"></button>`).join('');
     const mine = m.r === st.me ? 'r' : m.y === st.me ? 'y' : null, dot = c => `<span class="dot" style="background:${c === 'r' ? '#e63946' : '#ffc93c'}"></span>`;
     const who = c => nameOf(c === 'r' ? m.r : m.y) || '?';
-    $('p4Status').innerHTML = m.winner ? (m.winner === 'nul' ? 'Match nul !' : m.winner === mine ? '🎉 Tu as gagné !' : esc(who(m.winner)) + ' a gagné !') :
+    $('p4Status').innerHTML = m.winner ? (m.winner === 'nul' ? 'Match nul !' : m.winner === mine ? 'Tu as gagné !' : esc(who(m.winner)) + ' a gagné !') :
       (!m.r || !m.y) ? 'Joue un jeton pour rejoindre la partie.' : (m.turn === mine ? 'À toi de jouer ' + dot(mine) : 'Au tour de ' + esc(who(m.turn)) + ' ' + dot(m.turn));
   }
   onGame('p4', render); render(); listen('members', render);
@@ -63,7 +63,7 @@ function p4Init() {
     for (const [dr, dc] of DIRS) {
       const line = [idx];
       for (const s of [1, -1]) { let r = r0 + dr * s, cc = c0 + dc * s; while (r >= 0 && r < 6 && cc >= 0 && cc < 7 && m.board[r * 7 + cc] === mine) { line.push(r * 7 + cc); r += dr * s; cc += dc * s; } }
-      if (line.length >= 4) { m.winner = mine; m.line = line; floatEmo('🎉'); break; }
+      if (line.length >= 4) { m.winner = mine; m.line = line; celebrate(); break; }
     }
     if (!m.winner && m.board.every(Boolean)) m.winner = 'nul';
     m.turn = mine === 'r' ? 'y' : 'r';
@@ -89,12 +89,12 @@ function penduInit() {
     const setterMe = s.p.setter === st.me, over = s.won || s.lost;
     $('penduWord').textContent = [...s.word].map(ch => !/[A-Z]/.test(ch) ? ch : (over || setterMe || s.guessed.includes(ch)) ? ch : '_').join(' ');
     $('penduWord').style.opacity = setterMe && !over ? .45 : 1;
-    $('penduInfo').textContent = s.won ? '🎉 Trouvé !' : s.lost ? '💀 Perdu… le mot était « ' + s.word + ' »' :
+    $('penduInfo').textContent = s.won ? 'Trouvé !' : s.lost ? 'Perdu… le mot était « ' + s.word + ' »' :
       setterMe ? 'C\'est ton mot : ' + partnerName() + ' doit le deviner (' + (MAX - errors) + ' essais restants).' :
         (s.p.setter ? 'Mot choisi par ' + nameOf(s.p.setter) + '. ' : 'Mot au hasard, cherchez ensemble. ') + (MAX - errors) + ' erreur' + (MAX - errors > 1 ? 's' : '') + ' possible' + (MAX - errors > 1 ? 's' : '') + '.';
     $('penduKeys').innerHTML = ALPHA.map(l => { const used = s.guessed.includes(l); return `<button data-l="${l}" class="${used ? (s.word.includes(l) ? 'ok' : 'ko') : ''}" ${used || over || setterMe ? 'disabled' : ''}>${l}</button>`; }).join('');
   }
-  onGame('pendu', p => { render(); const s = state(); if (s?.won) floatEmo('🎉'); });
+  onGame('pendu', p => { render(); const s = state(); if (s?.won) celebrate(); });
   render();
   $('penduKeys').onclick = e => { const b = e.target.closest('[data-l]'); const s = state(); if (!b || !s || s.won || s.lost) return; const p = clone(s.p); p.guessed = [...new Set([...(p.guessed || []), b.dataset.l])]; saveGame('pendu', p); };
   $('penduSet').onclick = () => { const w = clean($('penduSecret').value); if (w.replace(/[^A-Z]/g, '').length < 2) return toast('Écris un mot d\'au moins 2 lettres.'); saveGame('pendu', { word: w, setter: st.me, guessed: [], at: Date.now() }); $('penduSecret').value = ''; toast('Mot envoyé ! À ' + partnerName() + ' de deviner.'); };
@@ -148,7 +148,7 @@ function navaleInit() {
     if (!changed) return;
     const sunk = fleet.ships.filter(sh => sh.every(i => res[i] === 'x')).length;
     const last = shots[shots.length - 1];
-    if (res[last] === 'x') { const ship = fleet.ships.find(sh => sh.includes(last)); if (ship && ship.every(i => res[i] === 'x')) toast('💥 ' + partnerName() + ' a coulé un de tes bateaux'); }
+    if (res[last] === 'x') { const ship = fleet.ships.find(sh => sh.includes(last)); if (ship && ship.every(i => res[i] === 'x')) toast('' + partnerName() + ' a coulé un de tes bateaux'); }
     saveGame('nvr' + me, { round: s.round, res, sunk });
   }
   function render() {
@@ -167,10 +167,10 @@ function navaleInit() {
     const imReady = me >= 0 && ready(me);
     $('nvShuffle').hidden = !(me >= 0 && !imReady); $('nvReady').hidden = !(me >= 0 && !imReady);
     $('nvStatus').textContent = !s ? 'Lance une nouvelle partie.' : me < 0 ? 'Partie entre deux autres joueurs.' :
-      winner === 'me' ? '🎉 Tu as coulé toute sa flotte !' : winner === 'them' ? '💥 ' + partnerName() + ' a coulé ta flotte…' :
-        !imReady ? 'Place tes bateaux (🔀 pour les déplacer), puis clique sur Prêt.' : !bothReady ? 'En attente que ' + partnerName() + ' place ses bateaux…' :
+      winner === 'me' ? 'Tu as coulé toute sa flotte !' : winner === 'them' ? '' + partnerName() + ' a coulé ta flotte…' :
+        !imReady ? 'Place tes bateaux (pour les déplacer), puis clique sur Prêt.' : !bothReady ? 'En attente que ' + partnerName() + ' place ses bateaux…' :
           myTurn ? `À toi de tirer ! (${myHits}/${TOTAL} touchés, ${resOf('nvr' + op).sunk || 0} coulé${(resOf('nvr' + op).sunk || 0) > 1 ? 's' : ''})` : 'Au tour de ' + partnerName() + '…' + (myShots.some(i => !(i in myRes)) ? ' (' + partnerName() + ' doit avoir l\'app ouverte pour répondre)' : '');
-    if (winner && !render.done) { render.done = true; floatEmo(winner === 'me' ? '🎉' : '💥'); } if (!winner) render.done = false;
+    if (winner && !render.done) { render.done = true; celebrate(); } if (!winner) render.done = false;
   }
   ['nv', 'nvs0', 'nvs1', 'nvr0', 'nvr1', 'nvk0', 'nvk1'].forEach(k => onGame(k, () => { resolve(); render(); }));
   $('nvNew').onclick = () => { const o = other(); if (!o) return toast('Il faut être deux pour jouer.'); const round = Date.now(); fleet = randomFleet(round); saveGame('nv', { round, players: [st.me, o] }); };
@@ -188,17 +188,32 @@ function navaleInit() {
    Memory (paires de vos photos)
    ========================================================= */
 function memoryInit() {
-  const EMO = ['❤️', '🌹', '✈️', '🍕', '🎬', '🌙', '🎁', '💍', '🍫', '🌴', '🎵', '⭐'];
+  const SHAPES = {
+    coeur: ['#e63946', 'M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4 6.9 4c2.2 0 3.7 1.2 5.1 3 1.4-1.8 2.9-3 5.1-3C21 4 23.2 8.2 21.6 11.8 19.5 16.4 12 21 12 21z'],
+    etoile: ['#ffc93c', 'M12 2l3 7h7l-5.6 4.3 2.1 7.2L12 16.3 5.5 20.5l2.1-7.2L2 9h7z'],
+    lune: ['#8e7ad8', 'M15 3a9 9 0 1 0 6 15A8 8 0 0 1 15 3z'],
+    goutte: ['#1d9bd1', 'M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z'],
+    feuille: ['#2a9d8f', 'M4 20C4 9 10 4 21 3c-1 11-6 17-17 17zM4 20l9-9'],
+    eclair: ['#f4a261', 'M13 2L4 14h7l-2 8 9-12h-7z'],
+    diamant: ['#4fd1c0', 'M6 3h12l4 6-10 12L2 9z'],
+    nuage: ['#8fa8ff', 'M7 18h11a4 4 0 0 0 0-8 6 6 0 0 0-11.5-1.5A4.5 4.5 0 0 0 7 18z'],
+    fleur: ['#ff8fab', 'M12 8a3 3 0 1 1 0 .01M12 3a3 3 0 0 1 0 6 3 3 0 0 1 0-6zm0 12a3 3 0 0 1 0 6 3 3 0 0 1 0-6zM3 12a3 3 0 0 1 6 0 3 3 0 0 1-6 0zm12 0a3 3 0 0 1 6 0 3 3 0 0 1-6 0z'],
+    soleil: ['#ffb703', 'M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zM12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2'],
+    triangle: ['#8e3b5f', 'M12 3l10 18H2z'],
+    cercle: ['#1d3fa5', 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18z'],
+  };
+  const EMO = Object.keys(SHAPES);
+  const shapeSvg = k => { const [c, d] = SHAPES[k] || SHAPES.cercle; const stroke = ['feuille', 'soleil'].includes(k); return `<svg viewBox="0 0 24 24" width="60%" height="60%" aria-hidden="true"><path d="${d}" fill="${stroke ? 'none' : c}" stroke="${c}" stroke-width="${stroke ? 2.2 : 0}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; };
   let busy = false;
   async function render() {
     const m = g('mem');
     if (!m || !Array.isArray(m.cards)) { $('memory').innerHTML = ''; $('memStatus').textContent = 'Lance une partie : les cartes sont faites avec vos photos.'; return; }
     const urls = await signedUrls(m.cards.filter(c => c.t === 'p').map(c => c.v));
     const done = m.done || {}, open = m.open || [];
-    $('memory').innerHTML = m.cards.map((c, i) => { const up = open.includes(i) || done[i]; return `<button data-i="${i}" class="${done[i] ? 'done' : up ? 'up' : ''}" aria-label="Carte ${i + 1}">${up ? (c.t === 'p' ? `<img src="${esc(urls[c.v])}" alt="">` : esc(c.v)) : ''}</button>`; }).join('');
+    $('memory').innerHTML = m.cards.map((c, i) => { const up = open.includes(i) || done[i]; return `<button data-i="${i}" class="${done[i] ? 'done' : up ? 'up' : ''}" aria-label="Carte ${i + 1}">${up ? (c.t === 'p' ? `<img src="${esc(urls[c.v])}" alt="">` : (SHAPES[c.v] ? shapeSvg(c.v) : esc(c.v))) : ''}</button>`; }).join('');
     const sc = m.scores || {}, total = Object.keys(done).length === m.cards.length;
     const scoreTxt = Object.keys(sc).map(id => nameOf(id) + ' ' + sc[id]).join(' · ');
-    $('memStatus').textContent = total ? '🎉 Partie finie ! ' + scoreTxt : (m.turn === st.me ? 'À toi de retourner deux cartes.' : 'Au tour de ' + nameOf(m.turn) + '.') + (scoreTxt ? ' — ' + scoreTxt : '');
+    $('memStatus').textContent = total ? 'Partie finie ! ' + scoreTxt : (m.turn === st.me ? 'À toi de retourner deux cartes.' : 'Au tour de ' + nameOf(m.turn) + '.') + (scoreTxt ? ' — ' + scoreTxt : '');
   }
   onGame('mem', render);
   $('memNew').onclick = () => {
@@ -214,7 +229,7 @@ function memoryInit() {
     n.open.push(i);
     if (n.open.length === 2) {
       const [a, c] = n.open;
-      if (n.cards[a].v === n.cards[c].v) { n.done[a] = n.done[c] = st.me; n.scores[st.me] = (n.scores[st.me] || 0) + 1; n.open = []; floatEmo('💞'); saveGame('mem', n); }
+      if (n.cards[a].v === n.cards[c].v) { n.done[a] = n.done[c] = st.me; n.scores[st.me] = (n.scores[st.me] || 0) + 1; n.open = []; celebrate(); saveGame('mem', n); }
       else { busy = true; saveGame('mem', n); setTimeout(() => { const cur = clone(g('mem')); if (cur.round === n.round) { cur.open = []; cur.turn = other() || st.me; saveGame('mem', cur); } busy = false; }, 1300); }
     } else saveGame('mem', n);
   };
@@ -232,12 +247,12 @@ function mimeInit() {
     if (!m || !m.word) { $('mimeWord').textContent = '—'; $('mimeTime').textContent = ''; $('mimeInfo').textContent = 'Lancez l\'appel vidéo, puis l\'un de vous clique sur « Je mime ».'; $('mimeFound').hidden = $('mimeSkip').hidden = true; return; }
     const mine = m.by === st.me, left = Math.ceil((m.at + (m.dur || 60) * 1000 - Date.now()) / 1000), pre = Math.ceil((m.at - Date.now()) / 1000);
     const over = m.found || left <= 0;
-    $('mimeWord').textContent = over ? m.word : mine ? m.word : '❓';
+    $('mimeWord').textContent = over ? m.word : mine ? m.word : '';
     $('mimeTime').textContent = m.found ? '✓' : pre > 0 ? 'Prêt… ' + pre : left > 0 ? left + ' s' : 'Temps écoulé';
-    $('mimeInfo').textContent = (m.found ? '🎉 Trouvé ! ' : left <= 0 ? '⏰ Raté ! ' : mine ? 'Mime ce mot à ' + partnerName() + ', sans parler ! ' : nameOf(m.by) + ' mime… devine à voix haute ! ') + (m.count ? `(${m.count} mot${m.count > 1 ? 's' : ''} trouvé${m.count > 1 ? 's' : ''} ensemble)` : '');
+    $('mimeInfo').textContent = (m.found ? 'Trouvé ! ' : left <= 0 ? 'Raté ! ' : mine ? 'Mime ce mot à ' + partnerName() + ', sans parler ! ' : nameOf(m.by) + ' mime… devine à voix haute ! ') + (m.count ? `(${m.count} mot${m.count > 1 ? 's' : ''} trouvé${m.count > 1 ? 's' : ''} ensemble)` : '');
     $('mimeFound').hidden = $('mimeSkip').hidden = !(mine && !over && pre <= 0);
   }
-  onGame('mime', m => { render(); if (m?.found) floatEmo('🎉'); });
+  onGame('mime', m => { render(); if (m?.found) celebrate(); });
   setInterval(() => { if (!document.querySelector('.game[data-g="mime"]').hidden) render(); }, 250);
   $('mimeGo').onclick = () => saveGame('mime', { word: pick(), by: st.me, at: Date.now() + 3000, dur: 60, found: false, count: g('mime')?.count || 0 });
   $('mimeFound').onclick = () => { const m = g('mime'); if (m) saveGame('mime', { ...m, found: true, count: (m.count || 0) + 1 }); };
@@ -257,8 +272,8 @@ function quiInit() {
     $('quiBtns').innerHTML = ids.map(id => `<button class="${mineV === id ? '' : 'ghost'}" data-v="${esc(id)}">${esc(id === st.me ? 'Moi' : nameOf(id))}</button>`).join('');
     const both = ids.every(id => votes[id]);
     const real = id => (st.members.find(m => m.user_id === id)?.display_name) || (id === st.me ? 'Moi' : partnerName());
-    $('quiRes').innerHTML = both ? ids.map(id => `${esc(id === st.me ? 'Tu as' : real(id) + ' a')} voté <b>${esc(real(votes[id]))}</b>`).join(' · ') + (votes[ids[0]] === votes[ids[1]] ? ' — <b>Vous êtes d\'accord ♥</b>' : ' — Pas d\'accord !') :
-      mineV ? 'Vote enregistré… en attente de ' + esc(partnerName()) + ' 🔒' : '';
+    $('quiRes').innerHTML = both ? ids.map(id => `${esc(id === st.me ? 'Tu as' : real(id) + ' a')} voté <b>${esc(real(votes[id]))}</b>`).join(' · ') + (votes[ids[0]] === votes[ids[1]] ? ' — <b>Vous êtes d\'accord</b>' : ' — Pas d\'accord !') :
+      mineV ? 'Vote enregistré… en attente de ' + esc(partnerName()) + ' ' : '';
     $('quiRes').insertAdjacentHTML('beforeend', `<br><span class="mute">Score d'accord : ${q.agree || 0} / ${q.total || 0}</span>`);
   }
   onGame('qui', render); render(); listen('members', render);
@@ -287,7 +302,7 @@ function roueInit() {
     if (!animate) G.getBoundingClientRect();
     const wait = Math.max(0, r.at + 4300 - Date.now());
     $('roueRes').textContent = wait > 0 ? '…' : `${r.idx + 1}. ${DEFIS[r.idx]} (pour ${r.by === st.me ? 'toi' : nameOf(r.by)})`;
-    clearTimeout(render.t); if (wait > 0) render.t = setTimeout(() => { $('roueRes').textContent = `${r.idx + 1}. ${DEFIS[r.idx]} (pour ${r.by === st.me ? 'toi' : nameOf(r.by)})`; floatEmo('🎉'); }, wait);
+    clearTimeout(render.t); if (wait > 0) render.t = setTimeout(() => { $('roueRes').textContent = `${r.idx + 1}. ${DEFIS[r.idx]} (pour ${r.by === st.me ? 'toi' : nameOf(r.by)})`; celebrate(); }, wait);
   }
   onGame('roue', r => { const fresh = r && r.at !== shownAt && Date.now() - r.at < 4000; shownAt = r?.at; render(fresh); });
   render(false);
@@ -300,7 +315,7 @@ function roueInit() {
 
 /* ========================================================= */
 export function initGames2() {
-  $('gameMenu').innerHTML = GAMES.map(([k, i, t, d]) => `<button class="gtile" data-open="${k}"><span class="gi">${i}</span><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
+  $('gameMenu').innerHTML = GAMES.map(([k, i, t, d]) => `<button class="gtile" data-open="${k}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
   $('gameMenu').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openGame(b.dataset.open); };
   $('gameBack').onclick = () => openGame(null);
   try { const k = sessionStorage.getItem('nd-game'); if (k) openGame(k); } catch (e) { }

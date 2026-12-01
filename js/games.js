@@ -1,4 +1,4 @@
-import { sb, st, $, esc, norm, uid, toast, floatEmo, nameOf, partnerName, q, signedUrls, cachedUrl, listen, send, onGame, saveGame, onTable, loadTable } from './core.js?v=21';
+import { sb, st, $, esc, norm, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, signedUrls, cachedUrl, listen, send, onGame, saveGame, onTable, loadTable } from './core.js?v=22';
 
 const QUESTIONS = ["Quel moment avec moi revivrais-tu encore et encore ?", "Qu'est-ce qui te manque le plus chez moi cette semaine ?", "Où est-ce qu'on vivra dans 5 ans ?", "Quelle petite habitude à moi te fait sourire ?", "Quel serait notre voyage de rêve ?", "Quelle chanson te fait penser à nous ?", "Que veux-tu qu'on fasse en premier quand on se revoit ?", "Ton souvenir préféré de notre premier rendez-vous ?", "Qu'est-ce que je fais qui te fait te sentir aimé·e ?", "Un rêve que tu n'as jamais dit à personne ?", "Une journée entière sans contrainte : on fait quoi ?", "Qu'as-tu appris sur toi depuis qu'on est ensemble ?"];
 const TP = [["Un appel vidéo de 3 h", "10 vocaux surprises dans la journée"], ["Un week-end à la plage", "Un week-end à la montagne"], ["Cuisiner ensemble", "Aller au resto"], ["Une lettre écrite à la main", "Une playlist faite pour toi"], ["Un film d'horreur", "Une comédie romantique"], ["Le lever du soleil", "Les étoiles tard le soir"], ["Un voyage surprise", "Un voyage planifié ensemble"], ["Danser toute la nuit", "Une soirée canapé"]];
@@ -14,8 +14,8 @@ export function initGames() {
     $('quiz').innerHTML = rows.length ? rows.map(x => {
       const gs = x.guesses || {}, mine = x.author === st.me, guessed = gs[st.me] != null;
       let inner = `<b>${esc(x.question)}</b><br><span class="mute">de ${esc(nameOf(x.author))}</span>`;
-      if (mine) inner += `<br>Ta réponse : <b>${esc(x.answer)}</b>` + Object.keys(gs).map(id => `<br>${esc(nameOf(id))} a dit : « ${esc(gs[id])} » ${norm(gs[id]) === norm(x.answer) ? '✅' : ''}`).join('');
-      else if (guessed) inner += `<br>Tu as dit : « ${esc(gs[st.me])} »<br>La réponse : <b>${esc(x.answer)}</b> ${norm(gs[st.me]) === norm(x.answer) ? '✅ Bravo !' : ''}`;
+      if (mine) inner += `<br>Ta réponse : <b>${esc(x.answer)}</b>` + Object.keys(gs).map(id => `<br>${esc(nameOf(id))} a dit : « ${esc(gs[id])} » ${norm(gs[id]) === norm(x.answer) ? '' : ''}`).join('');
+      else if (guessed) inner += `<br>Tu as dit : « ${esc(gs[st.me])} »<br>La réponse : <b>${esc(x.answer)}</b> ${norm(gs[st.me]) === norm(x.answer) ? 'Bravo !' : ''}`;
       else inner += `<div class="row"><input data-gin="${esc(x.id)}" maxlength="200" placeholder="Ta réponse…"><button data-gq="${esc(x.id)}">Deviner</button></div>`;
       return `<li><div>${inner}</div>${mine ? `<button class="x" data-del="quiz:${esc(x.id)}" aria-label="Supprimer">✕</button>` : ''}</li>`;
     }).join('') : '<li class="mute">Aucune question. Lance-toi !</li>';
@@ -65,7 +65,7 @@ export function initGames() {
       el.innerHTML = b.map((v, i) => `<button data-c="${i}" class="${v === 'O' ? 'o' : ''}${line.includes(i) ? ' win' : ''}${i === m.last ? ' last' : ''}" aria-label="Case ${i + 1}">${sym(v)}</button>`).join('');
     }
     const rule = m.mode === 'g10' ? 'Aligne 5 symboles. ' : m.mode === 'u' ? 'Gagne 3 petites grilles alignées. La case que tu joues envoie l\'autre dans la grille correspondante. ' : '';
-    $('mStatus').textContent = rule + (m.winner ? (m.winner === 'nul' ? 'Match nul !' : (m.winner === mine ? '🎉 Tu as gagné !' : 'Gagné par ' + nameOf(m.winner === 'X' ? m.x : m.o))) :
+    $('mStatus').textContent = rule + (m.winner ? (m.winner === 'nul' ? 'Match nul !' : (m.winner === mine ? 'Tu as gagné !' : 'Gagné par ' + nameOf(m.winner === 'X' ? m.x : m.o))) :
       (!m.x || !m.o) ? 'Joue une case pour rejoindre la partie.' : (m.turn === mine ? 'À toi de jouer (' + sym(mine) + ')' : 'Au tour de ' + nameOf(m.turn === 'X' ? m.x : m.o)));
   }
   renderMorp(); onGame('morpion', renderMorp);
@@ -94,7 +94,7 @@ export function initGames() {
       if (l) { m.winner = mine; m.line = l; } else if (m.board.every(Boolean)) m.winner = 'nul';
     }
     m.last = i; m.turn = mine === 'X' ? 'O' : 'X';
-    if (m.winner && m.winner !== 'nul') floatEmo('🎉');
+    if (m.winner && m.winner !== 'nul') celebrate();
     saveGame('morpion', m);
   };
   const newGame = mode => { const m = g('morpion'); saveGame('morpion', mfresh(mode, m?.o || '', m?.x || '')); };
@@ -105,7 +105,7 @@ export function initGames() {
   function renderQ() {
     const qd = g('question') || { i: 0, answers: {} }; $('qText').textContent = QUESTIONS[(qd.i || 0) % QUESTIONS.length];
     const a = qd.answers || {}, answered = a[st.me] != null;
-    $('qAnswers').innerHTML = Object.keys(a).map(id => `<li><div><b>${esc(nameOf(id))}</b><br>${answered || id === st.me ? esc(a[id]) : '<span class="mute">Réponds pour voir sa réponse 🔒</span>'}</div></li>`).join('');
+    $('qAnswers').innerHTML = Object.keys(a).map(id => `<li><div><b>${esc(nameOf(id))}</b><br>${answered || id === st.me ? esc(a[id]) : '<span class="mute">Réponds pour voir sa réponse </span>'}</div></li>`).join('');
   }
   renderQ(); onGame('question', renderQ);
   $('qBtn').onclick = () => { const t = $('qAns').value.trim(); if (!t) return; const qd = clone(g('question') || { i: 0, answers: {} }); qd.answers ||= {}; qd.answers[st.me] = t.slice(0, 400); saveGame('question', qd); $('qAns').value = ''; };
@@ -116,7 +116,7 @@ export function initGames() {
     const t = g('tuprefs') || { i: 0, votes: {} }, p = TP[(t.i || 0) % TP.length]; $('tpA').textContent = p[0]; $('tpB').textContent = p[1];
     const v = t.votes || {}, ids = Object.keys(v), voted = v[st.me] != null;
     $('tpA').classList.toggle('sel', voted && v[st.me] === 0); $('tpB').classList.toggle('sel', voted && v[st.me] === 1);
-    $('tpRes').textContent = !ids.length ? '' : (voted ? ids.map(id => nameOf(id) + ' : ' + p[v[id] === 1 ? 1 : 0]).join(' · ') + (ids.length > 1 && new Set(ids.map(id => v[id])).size === 1 ? ' — Même choix ♥' : '') : partnerName() + ' a déjà choisi… vote pour voir.');
+    $('tpRes').textContent = !ids.length ? '' : (voted ? ids.map(id => nameOf(id) + ' : ' + p[v[id] === 1 ? 1 : 0]).join(' · ') + (ids.length > 1 && new Set(ids.map(id => v[id])).size === 1 ? ' — Même choix' : '') : partnerName() + ' a déjà choisi… vote pour voir.');
   }
   renderTP(); onGame('tuprefs', renderTP);
   const vote = k => { const t = clone(g('tuprefs') || { i: 0, votes: {} }); t.votes ||= {}; t.votes[st.me] = k; saveGame('tuprefs', t); };

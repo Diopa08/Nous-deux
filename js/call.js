@@ -1,4 +1,4 @@
-import { sb, st, $, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=21';
+import { sb, st, $, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=22';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -21,15 +21,15 @@ const polite = () => { const p = partner(); return !p || st.me < p.user_id; };
 function info(t) { $('callInfo').textContent = t; }
 function stageMsg(t) { $('stageMsg').textContent = t; $('stageMsg').hidden = !t; }
 function buttons() {
-  $('callBtn').textContent = inCall ? '📕 Raccrocher' : (ringing ? '📞 Décrocher' : '📞 Appeler');
+  $('callBtn').textContent = inCall ? 'Raccrocher' : (ringing ? 'Décrocher' : 'Appeler');
   $('callBtn').classList.toggle('danger', inCall);
   $('micBtn').disabled = $('camBtn').disabled = !local;
   $('shareBtn').disabled = !pc || !canShare;
-  $('shareBtn').textContent = screen ? '⏹️ Arrêter le partage' : '🖥️ Partager l\'écran';
+  $('shareBtn').textContent = screen ? 'Arrêter le partage' : 'Partager l\'écran';
   if (!canShare) $('shareBtn').title = 'Le partage d\'écran marche depuis un ordinateur (Chrome, Edge, Firefox).';
   const a = local?.getAudioTracks()[0], v = local?.getVideoTracks()[0];
-  $('micBtn').textContent = a && !a.enabled ? '🔇 Micro coupé' : '🎙️ Micro';
-  $('camBtn').textContent = v && !v.enabled ? '🚫 Caméra coupée' : '📷 Caméra';
+  $('micBtn').textContent = a && !a.enabled ? 'Micro coupé' : 'Micro';
+  $('camBtn').textContent = v && !v.enabled ? 'Caméra coupée' : 'Caméra';
 }
 
 async function getCam(audio = true) {
@@ -70,7 +70,7 @@ function makePC() {
   };
   pc.onconnectionstatechange = () => {
     const s = pc?.connectionState;
-    if (s === 'connected') { info('Connecté ♥'); stageMsg(''); }
+    if (s === 'connected') { info('Connecté'); stageMsg(''); }
     else if (s === 'connecting') info('Connexion…');
     else if (s === 'disconnected') info('Connexion instable…');
     else if (s === 'failed') { info('La connexion a échoué. Nouvel essai… (si ça persiste, ajoute un relais TURN dans Réglages)'); try { pc.restartIce(); } catch (e) { } }
@@ -133,7 +133,7 @@ function meterLoop() {
     if (m.mine && inCall && local?.getAudioTracks()[0]?.enabled) {
       if (rms > 0.002) { silentSince = 0; if (silentWarned) { silentWarned = false; info(''); send('mic', { silent: false }); } }
       else if (!silentSince) silentSince = Date.now();
-      else if (!silentWarned && Date.now() - silentSince > 12000) { silentWarned = true; info('⚠️ Ton micro n\'envoie aucun son. Vérifie qu\'il est autorisé pour ton navigateur (Mac : Réglages Système → Confidentialité et sécurité → Microphone), puis recharge la page.'); send('mic', { silent: true }); }
+      else if (!silentWarned && Date.now() - silentSince > 12000) { silentWarned = true; info('Ton micro n\'envoie aucun son. Vérifie qu\'il est autorisé pour ton navigateur (Mac : Réglages Système → Confidentialité et sécurité → Microphone), puis recharge la page.'); send('mic', { silent: true }); }
     }
   }
   requestAnimationFrame(meterLoop);
@@ -196,15 +196,15 @@ function ringSound(on) {
   const beep = () => { try { audioCtx ||= new AudioContext(); const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 660; g.gain.setValueAtTime(.08, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + .6); o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + .6); } catch (e) { } navigator.vibrate?.([200, 100, 200]); };
   beep(); ringTimer = setInterval(beep, 1800);
 }
-function showRing(on) { ringing = on; $('ring').hidden = !on; $('ringText').textContent = '📞 ' + partnerName() + ' t\'appelle'; ringSound(on); buttons(); }
+function showRing(on) { ringing = on; $('ring').hidden = !on; $('ringText').textContent = '' + partnerName() + ' t\'appelle'; ringSound(on); buttons(); }
 
 async function startCall() {
   try { await getCam(); } catch (e) { return; }
   if (!st.live) { toast('Connexion temps réel pas encore prête, réessaie dans quelques secondes.'); local?.getTracks().forEach(t => t.stop()); local = null; vL.srcObject = null; buttons(); return; }
   inCall = true; info(''); placeVideos();
   stageMsg(here ? 'Ça sonne chez ' + partnerName() + '…' : partnerName() + ' n\'a pas l\'app ouverte : la sonnerie arrivera dès qu\'il l\'ouvre.');
-  send('call-ring', {}); buttons(); notify('call', 'Décroche vite ♥', { force: !here });
-  clearTimeout(startCall.t); startCall.t = setTimeout(() => { if (inCall && !pc) { stageMsg(partnerName() + ' ne répond pas. Réessaie plus tard ♥'); } }, 45000);
+  send('call-ring', {}); buttons(); notify('call', 'Décroche vite', { force: !here });
+  clearTimeout(startCall.t); startCall.t = setTimeout(() => { if (inCall && !pc) { stageMsg(partnerName() + ' ne répond pas. Réessaie plus tard'); } }, 45000);
 }
 async function answer() {
   showRing(false);
@@ -271,7 +271,7 @@ function placeVideos() {
 export function initCall() {
   listen('view', v => { view = v; placeVideos(); });
   $('miniEnd').onclick = () => hangup();
-  $('miniMic').onclick = () => { $('micBtn').click(); const a = local?.getAudioTracks()[0]; $('miniMic').textContent = a && !a.enabled ? '🔇' : '🎙️'; };
+  $('miniMic').onclick = () => { $('micBtn').click(); const a = local?.getAudioTracks()[0]; $('miniMic').classList.toggle('sel', !!(a && !a.enabled)); $('miniMic').title = a && !a.enabled ? 'Micro coupé' : 'Micro'; };
   $('miniMove').onclick = () => $('mini').classList.toggle('left');
   buttons(); stageMsg('Lance un appel : ton chéri reçoit une sonnerie dans l\'app.');
   $('callBtn').onclick = () => inCall ? hangup() : ringing ? answer() : startCall();
@@ -294,7 +294,7 @@ export function initCall() {
   listen('call-join', () => { if (inCall && !pc) { stageMsg('Connexion…'); makePC(); } });
   listen('call-end', p => { if (ringing) showRing(false); if (inCall) { hangup(false); toast(p.declined ? partnerName() + ' ne peut pas maintenant' : partnerName() + ' a raccroché'); } });
   listen('sig', onSig);
-  listen('mic', p => info(p.silent ? '⚠️ Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
+  listen('mic', p => info(p.silent ? 'Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
   listen('screen', p => { remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = false; resume(); } });
   listen('presence', h => { const was = here; here = h; if (h && !was && inCall && !pc) send('call-ring', {}); });
   listen('presence', here => { if (!here && inCall && pc) info(partnerName() + ' a quitté l\'app.'); });

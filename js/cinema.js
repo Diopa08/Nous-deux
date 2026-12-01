@@ -1,4 +1,4 @@
-import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partnerName, q, listen, send, onTable, loadTable, notify } from './core.js?v=21';
+import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partnerName, q, listen, send, onTable, loadTable, notify } from './core.js?v=22';
 
 /* =========================================================
    Mode ciné : film en grand, visages en bulles, chat et réactions
@@ -12,7 +12,7 @@ function setCine(on) {
   [vR, vL].forEach(v => v.srcObject && v.play().catch(() => { }));
   $('cinema').classList.toggle('on', on);
   $('cineBtn').classList.toggle('sel', on);
-  $('cineBtn').textContent = on ? '🍿 Quitter le mode ciné' : '🍿 Mode ciné';
+  $('cineBtn').textContent = on ? 'Quitter le mode ciné' : 'Mode ciné';
   if (on) scrollChat();
 }
 const scrollChat = () => { const l = $('chatList'); l.scrollTop = l.scrollHeight; };

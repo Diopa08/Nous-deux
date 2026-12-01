@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 <body>
 <div class="stripe"></div>
@@ -57,8 +57,8 @@
     <p class="gsub">Choisis un nouveau mot de passe pour ton compte.</p>
     <div class="card gatecard">
       <form id="recForm" novalidate>
-        <div class="field"><label for="rPass">Nouveau mot de passe</label><div class="pw"><input type="password" id="rPass" autocomplete="new-password" minlength="6" placeholder="6 caractères minimum"><button type="button" class="eye" data-eye="rPass" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></div>
-        <div class="field"><label for="rPass2">Confirme le mot de passe</label><div class="pw"><input type="password" id="rPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="rPass2" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></div>
+        <div class="field"><label for="rPass">Nouveau mot de passe</label><div class="pw"><input type="password" id="rPass" autocomplete="new-password" minlength="6" placeholder="6 caractères minimum"><button type="button" class="eye" data-eye="rPass" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
+        <div class="field"><label for="rPass2">Confirme le mot de passe</label><div class="pw"><input type="password" id="rPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="rPass2" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
         <button type="submit" class="wide" id="rBtn">Enregistrer</button>
         <p class="formmsg" id="rMsg" role="alert"></p>
       </form>
@@ -77,7 +77,7 @@
         <path d="M6 58h8l-6-6M22 58h8M38 58h8M54 58h8M70 58h8" stroke="var(--a)" stroke-width="3"/>
         <path d="M42 40c-6-6-14-1-10 6l10 9 10-9c4-7-4-12-10-6Z" fill="var(--a)"/></g>
     </svg>
-    <h1 class="gtitle">Bienvenue ♥</h1>
+    <h1 class="gtitle">Bienvenue</h1>
     <p class="gsub">Dernière étape : réunir vos deux comptes dans le même espace.</p>
     <div class="card gatecard">
       <div class="field"><label for="oName">Ton prénom</label><input id="oName" maxlength="40" placeholder="DIOPA" autocomplete="given-name"></div>
@@ -106,7 +106,7 @@
     <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#lettres">Lettres</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#cine">Ciné</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
   </nav>
 </header>
-<div id="ring" class="ring" hidden><span id="ringText">📞 Appel entrant</span><button id="ringJoin">Décrocher</button><button class="ghost" id="ringNo">Plus tard</button></div>
+<div id="ring" class="ring" hidden><span id="ringText">Appel entrant</span><button id="ringJoin">Décrocher</button><button class="ghost" id="ringNo">Plus tard</button></div>
 <main>
 
 <section data-v="nous">
@@ -127,7 +127,7 @@
   <div class="grid">
     <div class="card"><h2>Mot du jour</h2><p class="hand" id="lastNote">Pas encore de mot doux.</p><p class="mute" id="lastNoteBy"></p></div>
     <div class="card"><h2>Un signe</h2><p class="mute" id="pingInfo">Envoie un petit signe à l'autre.</p>
-      <div class="row"><button id="pingBtn">Je pense à toi ♥</button><a class="btn ghost" href="#appel">Appel vidéo</a></div></div>
+      <div class="row"><button id="pingBtn">Je pense à toi</button><a class="btn ghost" href="#appel">Appel vidéo</a></div></div>
   </div>
 </section>
 
@@ -137,10 +137,10 @@
     <video id="vScreen" class="vscreen" playsinline autoplay hidden></video>
     <video id="vRemote" class="vremote" playsinline autoplay muted></video>
     <audio id="aRemote" autoplay></audio>
-    <button class="unmute" id="unmuteBtn" hidden>🔊 Activer le son</button>
+    <button class="unmute" id="unmuteBtn" hidden>Activer le son</button>
     <video id="vLocal" class="vlocal" playsinline autoplay muted></video>
     <div class="stageMsg" id="stageMsg">Lance un appel : ton chéri reçoit une sonnerie dans l'app.</div>
-    <div class="cineHint" id="cineHint">🍿 Partagez un onglet avec le film pour lancer la séance</div>
+    <div class="cineHint" id="cineHint">Partagez un onglet avec le film pour lancer la séance</div>
     <div class="pops" id="pops" aria-live="polite"></div>
     <div class="boothCount" id="boothCount" hidden></div>
     <div class="flash" id="flash"></div>
@@ -154,18 +154,18 @@
   </aside>
   </div>
   <div class="row center">
-    <button id="callBtn">📞 Appeler</button>
-    <button class="ghost" id="micBtn" disabled>🎙️ Micro</button>
-    <button class="ghost" id="camBtn" disabled>📷 Caméra</button>
-    <button class="ghost" id="shareBtn" disabled>🖥️ Partager l'écran</button>
-    <button class="ghost" id="cineBtn">🍿 Mode ciné</button>
-    <button class="ghost" id="boothBtn">📸 Photobooth</button>
-    <button class="ghost" id="fullBtn">⛶ Plein écran</button>
-    <a class="btn ghost" href="#jeux" id="playBtn">🎮 Jouer pendant l'appel</a>
+    <button id="callBtn">Appeler</button>
+    <button class="ghost" id="micBtn" disabled>Micro</button>
+    <button class="ghost" id="camBtn" disabled>Caméra</button>
+    <button class="ghost" id="shareBtn" disabled>Partager l'écran</button>
+    <button class="ghost" id="cineBtn">Mode ciné</button>
+    <button class="ghost" id="boothBtn">Photobooth</button>
+    <button class="ghost" id="fullBtn">Plein écran</button>
+    <a class="btn ghost" href="#jeux" id="playBtn">Jouer pendant l'appel</a>
   </div>
   <div class="audioBar" id="audioBar">
-    <label>🎙️ Mon micro<select id="micSel"><option value="">Micro par défaut</option></select></label>
-    <label>🔈 Sortie<select id="outSel"><option value="">Haut-parleur par défaut</option></select></label>
+    <label>Mon micro<select id="micSel"><option value="">Micro par défaut</option></select></label>
+    <label>Sortie<select id="outSel"><option value="">Haut-parleur par défaut</option></select></label>
     <label>Volume de sa voix <b id="volVal">100 %</b><input type="range" id="volIn" min="0" max="400" step="10" value="100"></label>
   </div>
   <p class="mute center" id="callInfo"></p>
@@ -177,9 +177,9 @@
       <label>Filtre<select id="bFilter"></select></label>
       <label>Mise en page<select id="bLayout"><option value="strip">Bande verticale</option><option value="grid">Grille</option><option value="polaroid">Polaroïds</option><option value="postcard">Carte postale</option></select></label>
       <label>Cadre<select id="bFrame"><option value="avion">Par avion</option><option value="coeurs">Cœurs</option><option value="film">Pellicule</option><option value="nuit">Nuit étoilée</option><option value="simple">Simple</option></select></label>
-      <label>Légende<input id="boothText" maxlength="40" placeholder="Nous deux ♥"></label>
+      <label>Légende<input id="boothText" maxlength="40" placeholder="Nous deux"></label>
     </div>
-    <div class="row"><button id="boothGo">📸 Lancer</button><span class="mute">Pendant un appel, vous êtes pris en photo tous les deux en même temps.</span></div>
+    <div class="row"><button id="boothGo">Lancer</button><span class="mute">Pendant un appel, vous êtes pris en photo tous les deux en même temps.</span></div>
     <div id="boothResult" hidden>
       <p class="mute">Touche une miniature pour reprendre cette photo. Tu peux changer filtre, mise en page et cadre sans reprendre les photos.</p>
       <div class="thumbs" id="bThumbs"></div>
@@ -200,7 +200,7 @@
           <p class="mute">Fais glisser un sticker ou un texte sur la photo pour le déplacer.</p>
         </div>
       </div>
-      <div class="row center"><button id="boothSave">Garder dans les souvenirs</button><a class="btn ghost" id="boothDl" download="nous-deux-photobooth.jpg">Télécharger</a><button class="ghost" id="bGif">🎞️ Créer un GIF animé</button></div>
+      <div class="row center"><button id="boothSave">Garder dans les souvenirs</button><a class="btn ghost" id="boothDl" download="nous-deux-photobooth.jpg">Télécharger</a><button class="ghost" id="bGif">Créer un GIF animé</button></div>
       <div id="gifBox" hidden class="center"><img id="gifImg" alt="GIF animé" class="strip"><div class="row center"><button id="gifSave">Garder le GIF</button><a class="btn ghost" id="gifDl" download="nous-deux.gif">Télécharger le GIF</a></div></div>
     </div>
   </div>
@@ -209,7 +209,7 @@
 <section data-v="livre">
   <div class="card">
     <div class="top"><h2 id="bookTitle" style="margin:0">Le livre de notre histoire</h2>
-      <div class="row" style="margin:0"><button class="ghost" id="bkRead">Lire</button><button class="ghost" id="bkToc">Sommaire</button><button class="ghost" id="bkPdf">📄 PDF</button><button id="bkNew">Nouveau chapitre</button></div></div>
+      <div class="row" style="margin:0"><button class="ghost" id="bkRead">Lire</button><button class="ghost" id="bkToc">Sommaire</button><button class="ghost" id="bkPdf">PDF</button><button id="bkNew">Nouveau chapitre</button></div></div>
   </div>
   <div id="bkTocView" class="card"><ul class="list toc" id="toc"></ul></div>
   <div id="bkReadView" hidden>
@@ -246,7 +246,7 @@
     <textarea id="lBody" class="reading" maxlength="20000" placeholder="Mon cœur…"></textarea>
     <div class="row"><label style="flex:1 1 220px">À ouvrir le<input type="datetime-local" id="lWhen"></label>
       <span class="lpresets" id="lPresets"></span></div>
-    <div class="row"><button id="lSend">✉️ Sceller la lettre</button><span class="mute" id="lMsg"></span></div>
+    <div class="row"><button id="lSend">Sceller la lettre</button><span class="mute" id="lMsg"></span></div>
   </div>
   <div class="card"><h2>Pour toi</h2><div class="letters" id="lForMe"></div></div>
   <div class="card" id="lReadCard" hidden><div class="letterRead" id="lRead"></div><div class="row center"><button class="ghost" id="lClose">Refermer</button></div></div>
@@ -273,7 +273,7 @@
         <label>Niveau<select id="jLevel"></select></label>
         <label>Image<select id="jImg"></select></label>
       </div>
-      <div class="row"><button id="jNew">🧩 Lancer le puzzle</button><span class="mute" id="jHint"></span></div>
+      <div class="row"><button id="jNew">Lancer le puzzle</button><span class="mute" id="jHint"></span></div>
       <div class="jRecords" id="jRecords"></div>
     </div>
     <div id="jigGame" hidden>
@@ -281,7 +281,7 @@
         <span class="jTime" id="jTime">00:00</span>
         <span id="jProg"></span>
         <span id="jOpp"></span>
-        <span class="jigBtns"><button class="ghost" id="jPeek" title="Voir le modèle">👁️</button><button class="ghost" id="jZoomOut" title="Dézoomer">−</button><button class="ghost" id="jZoomIn" title="Zoomer">+</button><button class="ghost" id="jQuit">Nouveau puzzle</button></span>
+        <span class="jigBtns"><button class="ghost" id="jPeek" title="Voir le modèle">Modèle</button><button class="ghost" id="jZoomOut" title="Dézoomer">−</button><button class="ghost" id="jZoomIn" title="Zoomer">+</button><button class="ghost" id="jQuit">Nouveau puzzle</button></span>
       </div>
       <div class="jigWrap" id="jigWrap"><div class="jigTable" id="jigTable"><div class="jigFrame" id="jigFrame"></div></div></div>
       <p class="mute center" id="jMsg"></p>
@@ -289,7 +289,7 @@
   </div>
 
   <div class="card game" data-g="dessin" hidden>
-    <div class="dtabs" id="dTabs"><button data-dm="libre">✏️ Libre</button><button data-dm="pictio">🎯 Devinettes</button><button data-dm="repro">🖼️ Reproduire</button></div>
+    <div class="dtabs" id="dTabs"><button data-dm="libre">Libre</button><button data-dm="pictio">Devinettes</button><button data-dm="repro">Reproduire</button></div>
 
     <div class="dpanel" data-p="libre">
       <div class="row"><label class="inl">Fond <input type="color" id="dBg" value="#ffffff"></label><select id="dPhoto" style="flex:1 1 220px"></select><button class="ghost" id="dNoPhoto">Sans photo</button></div>
@@ -307,7 +307,7 @@
         <canvas id="rModel" class="rmodel" width="300" height="225" aria-label="Modèle à reproduire"></canvas>
         <div style="flex:1;min-width:0">
           <div class="row" style="margin-top:0"><select id="rTpl" style="flex:1 1 160px"></select><select id="rMode" style="flex:1 1 160px"><option value="defi">Défi : reproduire à main levée</option><option value="calque">Calque : repasser sur le modèle</option></select></div>
-          <div class="row"><button id="rCheck">✅ Valider mon dessin</button><button class="ghost" id="rRand">🎲 Modèle au hasard</button></div>
+          <div class="row"><button id="rCheck">Valider mon dessin</button><button class="ghost" id="rRand">Modèle au hasard</button></div>
           <div class="mute" id="rRes"></div>
         </div>
       </div>
@@ -317,8 +317,8 @@
       <div class="dcols" id="dCols"></div>
       <label class="inl">Taille <input type="range" id="dSize" min="2" max="60" value="6"></label>
       <div class="dtoolbtns" id="dTools">
-        <button data-t="pen" class="sel" title="Pinceau">✏️</button><button data-t="erase" title="Gomme">🧽</button><button data-t="line" title="Ligne">／</button><button data-t="rect" title="Rectangle">▭</button><button data-t="circle" title="Cercle">◯</button><button data-t="fill" title="Remplir">🪣</button>
-        <button id="dUndo" title="Annuler mon dernier trait">↶</button><button id="dClear" title="Effacer la feuille">🗑️</button><button id="dSave" title="Enregistrer dans la galerie">💾</button>
+        <button data-t="pen" class="sel" title="Pinceau" aria-label="Pinceau"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg></button><button data-t="erase" title="Gomme" aria-label="Gomme"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h12"/><path d="M5 15l9-9 5 5-7 7H8z"/><path d="M10 10l5 5"/></svg></button><button data-t="line" title="Ligne" aria-label="Ligne"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/></svg></button><button data-t="rect" title="Rectangle" aria-label="Rectangle"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button><button data-t="circle" title="Cercle" aria-label="Cercle"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></button><button data-t="fill" title="Remplir" aria-label="Remplir"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 15c0 1.5 1 2.3 1 3.3a1 1 0 0 1-2 0c0-1 1-1.8 1-3.3z" fill="currentColor"/></svg></button>
+        <button id="dUndo" title="Annuler mon dernier trait" aria-label="Annuler"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="dClear" title="Effacer la feuille" aria-label="Effacer la feuille"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button><button id="dSave" title="Enregistrer dans la galerie" aria-label="Enregistrer"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4"/><rect x="8" y="13" width="8" height="5"/></svg></button>
       </div>
     </div>
     <div class="canvasWrap"><canvas id="cv"></canvas></div>
@@ -346,7 +346,7 @@
       <div><h3 class="nvh">Ma flotte</h3><div class="nvgrid" id="nvMine"></div></div>
       <div><h3 class="nvh">Sa flotte</h3><div class="nvgrid" id="nvTheirs"></div></div>
     </div>
-    <div class="row center"><button class="ghost" id="nvShuffle">🔀 Replacer mes bateaux</button><button id="nvReady">Prêt !</button><button class="ghost" id="nvNew">Nouvelle partie</button></div>
+    <div class="row center"><button class="ghost" id="nvShuffle">Replacer mes bateaux</button><button id="nvReady">Prêt !</button><button class="ghost" id="nvNew">Nouvelle partie</button></div>
   </div>
 
   <div class="card game" data-g="memory" hidden>
@@ -359,7 +359,7 @@
     <p class="mute">Pendant l'appel vidéo : l'un mime le mot (sans parler !), l'autre devine à voix haute avant la fin du chrono.</p>
     <div class="mimeBox"><div class="mimeWord" id="mimeWord">—</div><div class="mimeTime" id="mimeTime"></div></div>
     <p class="mute center" id="mimeInfo"></p>
-    <div class="row center"><button id="mimeGo">🎭 Je mime</button><button class="ghost" id="mimeFound" hidden>✓ Trouvé !</button><button class="ghost" id="mimeSkip" hidden>Passer</button></div>
+    <div class="row center"><button id="mimeGo">Je mime</button><button class="ghost" id="mimeFound" hidden>✓ Trouvé !</button><button class="ghost" id="mimeSkip" hidden>Passer</button></div>
   </div>
 
   <div class="card game" data-g="qui" hidden>
@@ -373,7 +373,7 @@
   <div class="card game" data-g="roue" hidden>
     <div class="roueWrap"><svg id="roue" viewBox="-110 -110 220 220" class="roue" aria-label="Roue des défis"></svg><div class="roueArrow">▼</div></div>
     <p class="hand center" id="roueRes"></p>
-    <div class="row center"><button id="roueGo">🎡 Tourner la roue</button></div>
+    <div class="row center"><button id="roueGo">Tourner la roue</button></div>
   </div>
 
   <div class="card game" data-g="quiz" hidden>
@@ -413,7 +413,7 @@
     <div class="big" id="cineBig">—</div>
     <div class="tc" id="cineTc">00:00:00</div>
     <p class="mute center" id="cineInfo"></p>
-    <div class="row center"><input id="cineFilm" maxlength="100" placeholder="Titre du film" style="flex:0 1 260px"><button id="cinePlay">▶ Lecture (décompte 5 s)</button><button class="ghost" id="cinePause">⏸ Pause</button></div>
+    <div class="row center"><input id="cineFilm" maxlength="100" placeholder="Titre du film" style="flex:0 1 260px"><button id="cinePlay">▶ Lecture (décompte 5 s)</button><button class="ghost" id="cinePause">Pause</button></div>
     <div class="row center"><input id="cineAt" placeholder="Recaler à 00:42:10" style="flex:0 1 200px"><button class="ghost" id="cineSeek">Recaler</button></div>
     <div class="reacts" id="reacts"></div>
   </div>
@@ -472,12 +472,12 @@
   <div class="card">
     <h2>Notifications</h2>
     <p class="mute" id="pushInfo">Recevez les appels, mots doux, lettres et rappels même quand l'app est fermée.</p>
-    <div class="row"><button id="pushBtn">🔔 Activer les notifications</button><button class="ghost" id="pushTest" hidden>Envoyer un test</button></div>
+    <div class="row"><button id="pushBtn">Activer les notifications</button><button class="ghost" id="pushTest" hidden>Envoyer un test</button></div>
   </div>
   <div class="card" id="installCard">
     <h2>Installer l'app</h2>
     <p class="mute" id="installInfo"></p>
-    <div class="row"><button id="installBtn" hidden>📲 Installer « Nous deux »</button></div>
+    <div class="row"><button id="installBtn" hidden>Installer « Nous deux »</button></div>
   </div>
   <div class="card">
     <h2>Apparence et données</h2>
@@ -487,8 +487,8 @@
   <div class="card">
     <h2>Mon compte</h2>
     <div class="grid">
-      <label>Nouveau mot de passe<div class="pw"><input type="password" id="cPass" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></label>
-      <label>Confirme le mot de passe<div class="pw"><input type="password" id="cPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass2" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></label>
+      <label>Nouveau mot de passe<div class="pw"><input type="password" id="cPass" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></label>
+      <label>Confirme le mot de passe<div class="pw"><input type="password" id="cPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass2" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="e-open" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle class="e-open" cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="e-shut" d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></label>
     </div>
     <div class="row"><button class="ghost" id="cPassBtn">Changer mon mot de passe</button><span class="mute" id="cMsg2"></span></div>
     <details class="danger-zone"><summary>Supprimer mon compte</summary>
@@ -506,11 +506,11 @@
 </div>
 <div class="mini" id="mini" hidden>
   <div class="miniVids" id="miniVids"></div>
-  <div class="miniBar"><a href="#appel" class="btn" title="Revenir à l'appel">📞<span class="lbl"> Appel</span></a><button class="ghost" id="miniMic" title="Micro">🎙️</button><button class="danger" id="miniEnd" title="Raccrocher">✕</button><button class="ghost" id="miniMove" title="Déplacer">⇄</button></div>
+  <div class="miniBar"><a href="#appel" class="btn" title="Revenir à l'appel">Appel</a><button class="ghost" id="miniMic" title="Micro" aria-label="Micro"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button><button class="danger" id="miniEnd" title="Raccrocher">✕</button><button class="ghost" id="miniMove" title="Déplacer"></button></div>
 </div>
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=21"></script>
+<script type="module" src="js/app.js?v=22"></script>
 </body>
 </html>

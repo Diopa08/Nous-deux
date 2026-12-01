@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=21';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=22';
 
 // Lien « mot de passe oublié » : détecté avant que la bibliothèque ne nettoie l'adresse
 export const recoveryMode = /type=recovery/.test(location.hash);
@@ -24,6 +24,15 @@ export const fmt = v => { const t = typeof v === 'number' ? v : Date.parse(v); r
 export const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 export function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3000); }
+// Petite animation de cœurs (célébrations de l'app, sans emoji)
+export function celebrate(n = 6) {
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const d = document.createElement('div'); d.className = 'float'; d.style.left = (10 + Math.random() * 80) + 'vw';
+    const c = ['var(--a)', 'var(--b)', '#ffc93c', '#ff8fab'][i % 4], sz = 22 + Math.random() * 22;
+    d.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path fill="${c}" d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4 6.9 4c2.2 0 3.7 1.2 5.1 3 1.4-1.8 2.9-3 5.1-3C21 4 23.2 8.2 21.6 11.8 19.5 16.4 12 21 12 21z"/></svg>`;
+    (document.fullscreenElement || document.body).append(d); setTimeout(() => d.remove(), 2500);
+  }, i * 120);
+}
 export function floatEmo(e) { const d = document.createElement('div'); d.className = 'float'; d.textContent = e; d.style.left = (10 + Math.random() * 80) + 'vw'; (document.fullscreenElement || document.body).append(d); setTimeout(() => d.remove(), 2500); }
 
 export function nameOf(id) {

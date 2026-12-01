@@ -24,13 +24,13 @@ Deno.serve(async () => {
     const due = ev.yearly ? String(ev.day).slice(5) === md : String(ev.day) === today;
     if (!due) continue;
     const years = ev.yearly ? Number(today.slice(0, 4)) - Number(String(ev.day).slice(0, 4)) : 0;
-    await push(ev.couple_id, null, `${ev.emoji} Aujourd'hui : ${ev.title}`, years > 0 ? `Déjà ${years} an${years > 1 ? "s" : ""} ♥` : "Une journée spéciale pour vous deux ♥", "nous");
+    await push(ev.couple_id, null, `${ev.emoji} Aujourd'hui : ${ev.title}`, years > 0 ? `Déjà ${years} an${years > 1 ? "s" : ""}` : "Une journée spéciale pour vous deux", "nous");
     await admin.from("events").update({ notified_on: today }).eq("id", ev.id); reminders++;
   }
   const { data: ls } = await admin.from("letters").select("id, couple_id, author, title").lte("open_at", new Date().toISOString()).eq("notified", false);
   for (const l of ls || []) {
     const { data: m } = await admin.from("members").select("display_name").eq("user_id", l.author).maybeSingle();
-    await push(l.couple_id, l.author, `✉️ Une lettre de ${m?.display_name || "ton cœur"} peut être ouverte`, l.title, "lettres");
+    await push(l.couple_id, l.author, `Une lettre de ${m?.display_name || "ton cœur"} peut être ouverte`, l.title, "lettres");
     await admin.from("letters").update({ notified: true }).eq("id", l.id); letters++;
   }
   return new Response(JSON.stringify({ ok: true, today, reminders, letters }), { headers: { "Content-Type": "application/json" } });

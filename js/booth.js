@@ -1,5 +1,5 @@
-import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=21';
-import { boothCam, boothRelease, callActive } from './call.js?v=21';
+import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=22';
+import { boothCam, boothRelease, callActive } from './call.js?v=22';
 
 /* =========================================================
    Photobooth : prises synchronisées, mises en page, cadres,
@@ -57,7 +57,7 @@ function shotImage(s, fkey, seed) {
     x.putImageData(d, 0, 0);
   }
   if (fx.includes('vignette')) { const g = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000a'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  if (fx.includes('hearts')) { x.save(); x.textAlign = 'center'; for (let i = 0; i < 14; i++) { x.globalAlpha = .55 + R() * .4; x.font = `${18 + R() * 34}px serif`; x.fillText(['❤️', '💕', '💗'][Math.floor(R() * 3)], R() * W, R() * H); } x.restore(); }
+  if (fx.includes('hearts')) { x.save(); x.textAlign = 'center'; for (let i = 0; i < 14; i++) { x.globalAlpha = .55 + R() * .4; x.font = `${18 + R() * 34}px Georgia, serif`; x.fillStyle = ['#ff4d6d', '#ff8fab', '#ffffff'][Math.floor(R() * 3)]; x.fillText('\u2665\uFE0E', R() * W, R() * H); } x.restore(); }
   return c;
 }
 
@@ -71,7 +71,7 @@ function decorate(x, W, H, frame, seed) {
     x.restore();
   } else if (frame === 'coeurs') {
     x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
-    for (let i = 0; i < 70; i++) { const edge = R() < .5; const px = edge ? (R() < .5 ? R() * 40 : W - R() * 40) : R() * W, py = edge ? R() * H : (R() < .5 ? R() * 40 : H - R() * 40); x.globalAlpha = .35 + R() * .5; x.font = `${14 + R() * 22}px serif`; x.fillText(['❤', '♥', '💕'][Math.floor(R() * 3)], px, py); }
+    for (let i = 0; i < 70; i++) { const edge = R() < .5; const px = edge ? (R() < .5 ? R() * 40 : W - R() * 40) : R() * W, py = edge ? R() * H : (R() < .5 ? R() * 40 : H - R() * 40); x.globalAlpha = .35 + R() * .5; x.font = `${14 + R() * 22}px Georgia, serif`; x.fillStyle = ['#e63962', '#ff8fab', '#c2185b'][Math.floor(R() * 3)]; x.fillText('\u2665\uFE0E', px, py); }
     x.restore();
   } else if (frame === 'film') {
     x.fillStyle = '#f4efe1'; for (let y = 14; y < H - 10; y += 34) { x.beginPath(); x.roundRect(8, y, 16, 20, 4); x.roundRect(W - 24, y, 16, 20, 4); x.fill(); }
@@ -87,7 +87,7 @@ function compose() {
   if (!n) return;
   const imgs = shots.map((s, i) => shotImage(s, cfg.filter, 1000 + i * 77));
   const ar = imgs[0].width / imgs[0].height, layout = cfg.layout, frame = cfg.frame, seed = 4242;
-  const text = cfg.text || 'Nous deux ♥', date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const text = cfg.text || 'Nous deux', date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   let W, H, cells = [];
   const side = frame === 'film' ? 44 : 34;
   if (layout === 'strip') {
@@ -125,7 +125,7 @@ function compose() {
   x.textAlign = 'center'; x.textBaseline = 'alphabetic';
   if (layout === 'postcard') {
     x.strokeStyle = F.sub; x.globalAlpha = .5; x.lineWidth = 2; x.beginPath(); x.moveTo(940, 120); x.lineTo(940, H - 120); x.stroke(); x.globalAlpha = 1;
-    x.save(); x.translate(1330, 110); x.fillStyle = '#fff'; x.strokeStyle = '#d32f45'; x.lineWidth = 3; x.setLineDash([6, 5]); x.fillRect(-70, -60, 140, 150); x.strokeRect(-70, -60, 140, 150); x.setLineDash([]); x.font = '64px serif'; x.fillText('💌', 0, 40); x.restore();
+    x.save(); x.translate(1330, 110); x.fillStyle = '#fff'; x.strokeStyle = '#d32f45'; x.lineWidth = 3; x.setLineDash([6, 5]); x.fillRect(-70, -60, 140, 150); x.strokeRect(-70, -60, 140, 150); x.setLineDash([]); x.font = '72px Georgia, serif'; x.fillStyle = '#d32f45'; x.fillText('\u2665\uFE0E', 0, 40); x.restore();
     x.fillStyle = F.ink; x.font = '700 64px Caveat, cursive'; x.textAlign = 'left'; wrap(x, text, 990, 400, 440, 70);
     x.strokeStyle = F.sub; x.globalAlpha = .45; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(990, 640 + i * 70); x.lineTo(1440, 640 + i * 70); x.stroke(); } x.globalAlpha = 1;
     x.fillStyle = F.sub; x.font = '500 26px "DM Sans", sans-serif'; x.fillText('PAR AVION · ' + date, 990, H - 70);
@@ -201,7 +201,7 @@ async function makeGif() {
     for (const im of frames) {
       x.fillStyle = F.bg; x.fillRect(0, 0, W, H);
       x.drawImage(im, 0, 0, W, H - 70);
-      x.fillStyle = F.ink; x.font = '700 40px Caveat, cursive'; x.textAlign = 'center'; x.fillText(cfg.text || 'Nous deux ♥', W / 2, H - 22);
+      x.fillStyle = F.ink; x.font = '700 40px Caveat, cursive'; x.textAlign = 'center'; x.fillText(cfg.text || 'Nous deux', W / 2, H - 22);
       const { data } = x.getImageData(0, 0, W, H), pal = quantize(data, 256), idx = applyPalette(data, pal);
       enc.writeFrame(idx, W, H, { palette: pal, delay: 450 });
     }
@@ -211,13 +211,13 @@ async function makeGif() {
     $('gifImg').src = url; $('gifDl').href = url; $('gifBox').hidden = false;
     $('gifBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch (e) { console.error(e); toast('Impossible de créer le GIF.'); }
-  $('bGif').disabled = false; $('bGif').textContent = '🎞️ Créer un GIF animé';
+  $('bGif').disabled = false; $('bGif').textContent = 'Créer un GIF animé';
 }
 
 async function saveBlob(blob, caption) {
   const path = await uploadPhoto(blob, 'booth');
   await q(sb.from('memories').insert({ couple_id: st.couple.id, path, caption: caption.slice(0, 200), kind: 'strip' }));
-  toast('Ajouté aux souvenirs ♥'); loadTable('memories');
+  toast('Ajouté aux souvenirs'); loadTable('memories');
 }
 
 export function initBooth() {
@@ -251,7 +251,7 @@ export function initBooth() {
   const end = () => { if (drag) { drag = null; cv.style.cursor = ''; refresh(); } };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 
-  $('boothSave').onclick = async () => { if (!shots.length) return; $('boothSave').disabled = true; const s = sel; sel = -1; compose(); try { const blob = await new Promise(r => $('strip').toBlob(r, 'image/jpeg', .92)); await saveBlob(blob, cfg.text || 'Photobooth ♥'); } catch (e) { toast('Envoi impossible.'); } sel = s; refresh(); $('boothSave').disabled = false; };
+  $('boothSave').onclick = async () => { if (!shots.length) return; $('boothSave').disabled = true; const s = sel; sel = -1; compose(); try { const blob = await new Promise(r => $('strip').toBlob(r, 'image/jpeg', .92)); await saveBlob(blob, cfg.text || 'Photobooth'); } catch (e) { toast('Envoi impossible.'); } sel = s; refresh(); $('boothSave').disabled = false; };
   $('bGif').onclick = makeGif;
   $('gifSave').onclick = async () => { if (!gifBlob) return; $('gifSave').disabled = true; try { await saveBlob(gifBlob, (cfg.text || 'Photobooth') + ' (GIF)'); } catch (e) { toast('Envoi impossible.'); } $('gifSave').disabled = false; };
 

@@ -1,5 +1,5 @@
-import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partner, partnerName, q, notify, listen, send, onTable, loadTable, signedUrls, localDay, recoveryMode } from './core.js?v=21';
-import { VAPID_PUBLIC } from './config.js?v=21';
+import { sb, st, $, esc, fmt, toast, floatEmo, celebrate, nameOf, partner, partnerName, q, notify, listen, send, onTable, loadTable, signedUrls, localDay, recoveryMode } from './core.js?v=22';
+import { VAPID_PUBLIC } from './config.js?v=22';
 
 /* =========================================================
    Accueil : heures, humeurs, compteurs ; dates importantes ;
@@ -10,6 +10,7 @@ const myTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZo
 const me = () => st.members.find(m => m.user_id === st.me) || {};
 const him = () => partner() || null;
 const DAY = 86400000;
+const LOCK = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const ago = t => { const m = Math.round((Date.now() - Date.parse(t)) / 60000); if (!t || isNaN(m)) return ''; if (m < 1) return 'à l\'instant'; if (m < 60) return `il y a ${m} min`; const h = Math.round(m / 60); if (h < 24) return `il y a ${h} h`; return `il y a ${Math.round(h / 24)} j`; };
 
 /* ---------- Nos heures ---------- */
@@ -18,14 +19,14 @@ function clockOf(tz) {
   const time = d.toLocaleTimeString('fr-FR', { ...o, hour: '2-digit', minute: '2-digit' });
   const h = +d.toLocaleString('en-GB', { ...o, hour: '2-digit', hour12: false }) % 24;
   const off = (() => { try { const s = d.toLocaleString('en-US', { ...o, timeZoneName: 'shortOffset' }).split('GMT')[1] || '0'; const [hh, mm] = s.split(':'); return (+hh || 0) * 60 + Math.sign(+hh || 1) * (+mm || 0); } catch (e) { return 0; } })();
-  const mood = h < 6 ? '😴 dort sûrement' : h < 9 ? '☀️ se réveille' : h < 12 ? '🌤️ matinée' : h < 14 ? '🍽️ pause de midi' : h < 18 ? '📚 après-midi' : h < 21 ? '🌆 soirée' : '🌙 bientôt la nuit';
+  const mood = h < 6 ? 'dort sûrement' : h < 9 ? 'se réveille' : h < 12 ? 'matinée' : h < 14 ? 'pause de midi' : h < 18 ? 'après-midi' : h < 21 ? 'soirée' : 'bientôt la nuit';
   return { time, h, off, mood };
 }
 function renderClocks() {
   const m = me(), p = him(), mine = clockOf(m.tz || myTz()), his = p ? clockOf(p.tz) : null;
   const card = (name, city, c, known) => `<div class="clock"><div class="n">${esc(name)}</div><div class="t">${c.time}</div><div class="s">${esc(city || '')}${city ? ' · ' : ''}${known ? c.mood : 'fuseau inconnu'}</div></div>`;
   $('clocks').innerHTML = card('Chez moi', m.city, mine, true) + (p ? card('Chez ' + (p.display_name || 'lui'), p.city, his, !!p.tz) : '<div class="clock"><div class="n">Chez ton cœur</div><div class="s">Il apparaîtra ici quand il aura rejoint votre espace.</div></div>');
-  if (p && p.tz) { const d = (his.off - mine.off) / 60; $('clockNote').textContent = d === 0 ? 'Vous vivez à la même heure ♥' : `Décalage de ${Math.abs(d)} h (${d > 0 ? 'il est en avance sur toi' : 'il est en retard sur toi'})`; }
+  if (p && p.tz) { const d = (his.off - mine.off) / 60; $('clockNote').textContent = d === 0 ? 'Vous vivez à la même heure' : `Décalage de ${Math.abs(d)} h (${d > 0 ? 'il est en avance sur toi' : 'il est en retard sur toi'})`; }
   else $('clockNote').textContent = p ? 'Son heure s\'affichera dès qu\'il aura ouvert la nouvelle version de l\'app.' : '';
 }
 
@@ -62,9 +63,9 @@ function nextOf(ev) {
 }
 function renderStats() {
   const S = st.settings, out = [];
-  if (S.together) { const n = Math.floor((Date.now() - Date.parse(S.together + 'T00:00:00')) / DAY) + 1; if (n > 0) out.push(`<div class="stat"><b>${n.toLocaleString('fr-FR')}</b><span>jours ensemble ♥</span></div>`); }
+  if (S.together) { const n = Math.floor((Date.now() - Date.parse(S.together + 'T00:00:00')) / DAY) + 1; if (n > 0) out.push(`<div class="stat"><b>${n.toLocaleString('fr-FR')}</b><span>jours ensemble</span></div>`); }
   const { cur, best } = streaks();
-  out.push(`<div class="stat"><b>🔥 ${cur}</b><span>jour${cur > 1 ? 's' : ''} d'affilée à se parler ou jouer${best > cur ? ` · record ${best}` : ''}</span></div>`);
+  out.push(`<div class="stat"><b>${cur}</b><span>jour${cur > 1 ? 's' : ''} d'affilée à se parler ou jouer${best > cur ? ` · record ${best}` : ''}</span></div>`);
   const evs = (st.rows.events || []).map(e => ({ e, n: nextOf(e) })).filter(x => x.n.inDays >= 0).sort((a, b) => a.n.inDays - b.n.inDays);
   if (evs[0]) { const { e, n } = evs[0]; out.push(`<div class="stat${n.inDays === 0 ? ' today' : ''}"><b>${n.inDays === 0 ? esc(e.emoji) + ' Aujourd\'hui' : 'J-' + n.inDays}</b><span>${esc(e.title)}${n.years > 0 ? ` · ${n.years} an${n.years > 1 ? 's' : ''}` : ''}</span></div>`); }
   $('stats').innerHTML = out.join('');
@@ -93,9 +94,9 @@ async function loadLetters() {
 const until = t => { const ms = Date.parse(t) - Date.now(); if (ms <= 0) return 'maintenant'; const d = Math.floor(ms / DAY), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60; return d ? `dans ${d} j ${h} h` : h ? `dans ${h} h ${m} min` : `dans ${m} min`; };
 function env(l, kind) {
   const date = new Date(l.open_at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  const sub = kind === 'sealed' ? `🔒 S'ouvre ${until(l.open_at)}` : kind === 'open' ? (l.opened_at ? 'Lue le ' + new Date(l.opened_at).toLocaleDateString('fr-FR') : '💌 Prête à être ouverte !') : (Date.parse(l.open_at) > Date.now() ? '🔒 Scellée jusqu\'au ' + date : l.opened_at ? '✓ Lue le ' + new Date(l.opened_at).toLocaleDateString('fr-FR') : 'Peut être ouverte depuis le ' + date);
+  const sub = kind === 'sealed' ? `S'ouvre ${until(l.open_at)}` : kind === 'open' ? (l.opened_at ? 'Lue le ' + new Date(l.opened_at).toLocaleDateString('fr-FR') : 'Prête à être ouverte !') : (Date.parse(l.open_at) > Date.now() ? 'Scellée jusqu\'au ' + date : l.opened_at ? '✓ Lue le ' + new Date(l.opened_at).toLocaleDateString('fr-FR') : 'Peut être ouverte depuis le ' + date);
   const locked = kind === 'sealed' || (kind === 'mine' && Date.parse(l.open_at) > Date.now());
-  return `<button class="env ${locked ? 'locked' : 'open'}" data-l="${esc(l.id)}" data-k="${kind}"><span class="seal">${locked ? '🔒' : '♥'}</span><span class="cap"><b>${esc(l.title)}</b>${esc(sub)}</span></button>`;
+  return `<button class="env ${locked ? 'locked' : 'open'}" data-l="${esc(l.id)}" data-k="${kind}"><span class="seal">${locked ? LOCK : '♥'}</span><span class="cap"><b>${esc(l.title)}</b>${esc(sub)}</span></button>`;
 }
 function renderLetters() {
   const { mine, open, sealed } = letters;
@@ -123,9 +124,9 @@ async function exportBook() {
   $('printBook').innerHTML = `<section class="pcover"><h1>${esc(S.bookTitle || 'Le livre de notre histoire')}</h1>${S.cover && urls[S.cover] ? `<img src="${esc(urls[S.cover])}" alt="">` : ''}<div>${esc(names)}</div><div style="font-size:10pt;color:#777;margin-top:4mm">${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</div></section>
     <section class="ptoc"><h2>Sommaire</h2><ol>${ch.map(c => `<li>${esc(c.title || 'Sans titre')}${c.when_text ? ` — <i>${esc(c.when_text)}</i>` : ''}</li>`).join('')}</ol></section>
     ${ch.map((c, i) => `<section class="pch"><div class="w">Chapitre ${i + 1}${c.when_text ? ' · ' + esc(c.when_text) : ''}</div><h2>${esc(c.title || 'Sans titre')}</h2>${c.photo_path && urls[c.photo_path] ? `<img src="${esc(urls[c.photo_path])}" alt="">` : ''}${paras(c.body)}</section>`).join('')}
-    <section class="pend">… à suivre ♥</section>`;
+    <section class="pend">… à suivre</section>`;
   await Promise.all([...$('printBook').querySelectorAll('img')].map(im => im.decode().catch(() => { })));
-  $('bkPdf').disabled = false; $('bkPdf').textContent = '📄 PDF';
+  $('bkPdf').disabled = false; $('bkPdf').textContent = 'PDF';
   toast('Choisis « Enregistrer en PDF » comme imprimante');
   setTimeout(() => window.print(), 300);
 }
@@ -140,7 +141,7 @@ async function saveSub(sub) {
   if (error) throw error;
 }
 async function pushStatus() {
-  if (!pushSupported()) { $('pushBtn').hidden = true; $('pushInfo').textContent = isIOS && !standalone ? 'Sur iPhone, installe d\'abord l\'app (bouton Partager ⬆️ → « Sur l\'écran d\'accueil »), puis ouvre-la depuis l\'icône pour activer les notifications.' : 'Ce navigateur ne gère pas les notifications. Essaie avec Chrome, Edge ou Firefox.'; return; }
+  if (!pushSupported()) { $('pushBtn').hidden = true; $('pushInfo').textContent = isIOS && !standalone ? 'Sur iPhone, installe d\'abord l\'app (bouton Partager → « Sur l\'écran d\'accueil »), puis ouvre-la depuis l\'icône pour activer les notifications.' : 'Ce navigateur ne gère pas les notifications. Essaie avec Chrome, Edge ou Firefox.'; return; }
   const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
   if (Notification.permission === 'denied') { $('pushInfo').textContent = 'Les notifications sont bloquées pour ce site. Autorise-les dans les réglages du navigateur (cadenas à côté de l\'adresse).'; $('pushBtn').hidden = true; return; }
   if (sub && Notification.permission === 'granted') { try { await saveSub(sub); } catch (e) { } $('pushInfo').textContent = '✓ Notifications activées sur cet appareil. Tu seras prévenu·e des appels, mots doux, lettres, jeux et dates importantes.'; $('pushBtn').hidden = true; $('pushTest').hidden = false; return; }
@@ -151,7 +152,7 @@ async function enablePush() {
     const perm = await Notification.requestPermission(); if (perm !== 'granted') return pushStatus();
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(VAPID_PUBLIC) });
-    await saveSub(sub); toast('🔔 Notifications activées'); pushStatus();
+    await saveSub(sub); toast('Notifications activées'); pushStatus();
   } catch (e) { console.error(e); toast('Impossible d\'activer les notifications sur cet appareil.'); }
 }
 
@@ -161,7 +162,7 @@ function installStatus() {
   if (standalone) { $('installInfo').textContent = '✓ L\'app est installée sur cet appareil.'; $('installBtn').hidden = true; return; }
   if (installEvt) { $('installInfo').textContent = 'Ajoute « Nous deux » sur ton écran d\'accueil : elle s\'ouvrira en plein écran, comme une vraie app.'; $('installBtn').hidden = false; return; }
   $('installBtn').hidden = true;
-  $('installInfo').textContent = isIOS ? 'Sur iPhone (Safari) : touche le bouton Partager ⬆️ puis « Sur l\'écran d\'accueil ».' : 'Dans le menu du navigateur (⋮), choisis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».';
+  $('installInfo').textContent = isIOS ? 'Sur iPhone (Safari) : touche le bouton Partager puis « Sur l\'écran d\'accueil ».' : 'Dans le menu du navigateur (⋮), choisis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».';
 }
 
 /* ---------- Apparence ---------- */
@@ -218,7 +219,7 @@ export function initExtras() {
   // apparence et économie de données
   try { $('themeSel').value = localStorage.getItem('nd-theme') || ''; $('ecoChk').checked = localStorage.getItem('nd-eco') === '1'; } catch (e) { }
   $('themeSel').onchange = () => { try { localStorage.setItem('nd-theme', $('themeSel').value); } catch (e) { } applyTheme(); };
-  $('ecoChk').onchange = () => { try { localStorage.setItem('nd-eco', $('ecoChk').checked ? '1' : '0'); } catch (e) { } import('./call.js?v=21').then(m => m.applyEco?.()); toast($('ecoChk').checked ? 'Économie de données activée' : 'Qualité normale'); };
+  $('ecoChk').onchange = () => { try { localStorage.setItem('nd-eco', $('ecoChk').checked ? '1' : '0'); } catch (e) { } import('./call.js?v=22').then(m => m.applyEco?.()); toast($('ecoChk').checked ? 'Économie de données activée' : 'Qualité normale'); };
 
   // installation
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installStatus(); });
@@ -228,7 +229,7 @@ export function initExtras() {
 
   // notifications
   $('pushBtn').onclick = enablePush;
-  $('pushTest').onclick = async () => { const reg = await navigator.serviceWorker.ready; reg.showNotification('💌 Nous deux', { body: 'Les notifications marchent sur cet appareil ♥', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png' }); };
+  $('pushTest').onclick = async () => { const reg = await navigator.serviceWorker.ready; reg.showNotification('Nous deux', { body: 'Les notifications marchent sur cet appareil', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png' }); };
 
   // humeurs
   $('moodPick').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; moodSel = b.dataset.m; renderMoods(); };
@@ -253,18 +254,18 @@ export function initExtras() {
     const title = $('lTitle').value.trim(), body = $('lBody').value.trim(), w = $('lWhen').value;
     if (!title || !body) return $('lMsg').textContent = 'Écris un titre et ta lettre.'; if (!w || Date.parse(w) <= Date.now()) return $('lMsg').textContent = 'Choisis une date dans le futur.';
     $('lSend').disabled = true;
-    try { await q(sb.from('letters').insert({ couple_id: st.couple.id, title, body, open_at: new Date(w).toISOString() })); $('lTitle').value = $('lBody').value = $('lWhen').value = ''; $('lMsg').textContent = '✉️ Lettre scellée !'; floatEmo('💌'); notify('letter', `« ${title} » — à ouvrir le ${new Date(w).toLocaleDateString('fr-FR')}`, { force: true }); send('letter-new', {}); loadLetters(); } catch (e) { }
+    try { await q(sb.from('letters').insert({ couple_id: st.couple.id, title, body, open_at: new Date(w).toISOString() })); $('lTitle').value = $('lBody').value = $('lWhen').value = ''; $('lMsg').textContent = 'Lettre scellée !'; celebrate(); notify('letter', `« ${title} » — à ouvrir le ${new Date(w).toLocaleDateString('fr-FR')}`, { force: true }); send('letter-new', {}); loadLetters(); } catch (e) { }
     $('lSend').disabled = false;
   };
   const openLetter = async id => {
     const l = [...letters.open, ...letters.mine].find(x => x.id === id); if (!l) return;
     $('lRead').innerHTML = `<h3>${esc(l.title)}</h3><div class="mute" style="font:14px 'DM Sans'">${l.author === st.me ? 'Ta lettre' : 'De ' + esc(nameOf(l.author))} · écrite le ${new Date(l.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</div><div style="margin-top:14px">${esc(l.body)}</div>`;
     $('lReadCard').hidden = false; $('lReadCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    if (l.author !== st.me && !l.opened_at) { floatEmo('💌'); await sb.from('letters').update({ opened_at: new Date().toISOString() }).eq('id', l.id); loadLetters(); }
+    if (l.author !== st.me && !l.opened_at) { celebrate(); await sb.from('letters').update({ opened_at: new Date().toISOString() }).eq('id', l.id); loadLetters(); }
   };
   document.addEventListener('click', e => {
     const b = e.target.closest('.env[data-l]'); if (!b) return;
-    if (b.dataset.k === 'sealed') { const l = letters.sealed.find(x => x.id === b.dataset.l); return toast('🔒 Encore un peu de patience : elle s\'ouvre ' + until(l?.open_at)); }
+    if (b.dataset.k === 'sealed') { const l = letters.sealed.find(x => x.id === b.dataset.l); return toast('Encore un peu de patience : elle s\'ouvre ' + until(l?.open_at)); }
     if (b.dataset.k === 'mine') { const l = letters.mine.find(x => x.id === b.dataset.l); if (l && Date.parse(l.open_at) > Date.now()) { if (confirm('Relire ta lettre ? (OK)\nPour la supprimer, choisis Annuler puis confirme.')) return openLetter(l.id); if (confirm('Supprimer définitivement cette lettre ?')) { sb.from('letters').delete().eq('id', l.id).then(loadLetters); } return; } }
     openLetter(b.dataset.l);
   });

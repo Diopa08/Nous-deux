@@ -1,13 +1,13 @@
-import { sb, st, $, esc, fmt, uid, toast, floatEmo, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=21';
-import { initGames } from './games.js?v=21';
-import { initGames2 } from './games2.js?v=21';
-import { initCall } from './call.js?v=21';
-import { initExtras } from './extras.js?v=21';
-import { initDessin } from './dessin.js?v=21';
-import { initJigsaw } from './jigsaw.js?v=21';
-import { initBooth } from './booth.js?v=21';
-import { initCinema } from './cinema.js?v=21';
+import { sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=22';
+import { initGames } from './games.js?v=22';
+import { initGames2 } from './games2.js?v=22';
+import { initCall } from './call.js?v=22';
+import { initExtras } from './extras.js?v=22';
+import { initDessin } from './dessin.js?v=22';
+import { initJigsaw } from './jigsaw.js?v=22';
+import { initBooth } from './booth.js?v=22';
+import { initCinema } from './cinema.js?v=22';
 
 /* =========================================================
    Connexion
@@ -208,7 +208,7 @@ $('saveSettings').onclick = async () => {
   if (f) { $('sMsg').textContent = 'Envoi de la photo…'; try { patch.cover = await uploadPhoto(f, 'cover'); $('tPhoto').value = ''; } catch (e) { $('sMsg').textContent = 'Photo non envoyée.'; } }
   const name = $('tName').value.trim().slice(0, 40);
   await sb.from('members').update({ ...(name ? { display_name: name } : {}), city: $('sA').value.trim().slice(0, 40) }).eq('user_id', st.me);
-  if (await saveSettings(patch)) { $('sMsg').textContent = ''; toast('Enregistré ♥'); loadMembers(); }
+  if (await saveSettings(patch)) { $('sMsg').textContent = ''; toast('Enregistré'); loadMembers(); }
 };
 $('rmCover').onclick = () => saveSettings({ cover: '' });
 $('saveTurn').onclick = () => saveSettings({ turn: { urls: $('turnUrl').value.trim(), username: $('turnUser').value.trim(), credential: $('turnPass').value } }).then(ok => ok && toast('Relais enregistré'));
@@ -239,15 +239,15 @@ function tick() {
   else {
     let d = Math.max(0, r - Date.now());
     c.innerHTML = [[86400000, 'jours'], [3600000, 'heures'], [60000, 'min'], [1000, 's']].map(([m, l]) => { const v = Math.floor(d / m); d -= v * m; return `<div><b>${v}</b><span>${l}</span></div>`; }).join('');
-    $('countNote').textContent = r <= Date.now() ? 'C\'est le jour J ♥' : 'avant de se retrouver, le ' + new Date(r).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('countNote').textContent = r <= Date.now() ? 'C\'est le jour J' : 'avant de se retrouver, le ' + new Date(r).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   }
   renderCine();
 }
 setInterval(tick, 500); setInterval(drawArc, 60000);
 
-$('pingBtn').onclick = async () => { await saveGame('ping', { by: st.me, at: Date.now() }); send('ping', {}); toast('♥ envoyé'); notify('ping', 'Un petit cœur pour toi ♥'); };
-listen('ping', () => { floatEmo('❤️'); toast(partnerName() + ' pense à toi ♥'); });
-onGame('ping', p => { $('pingInfo').textContent = p.by === st.me ? 'Tu as envoyé un ♥ ' + fmt(p.at) : nameOf(p.by) + ' pense à toi ♥ ' + fmt(p.at); });
+$('pingBtn').onclick = async () => { await saveGame('ping', { by: st.me, at: Date.now() }); send('ping', {}); toast('Petit signe envoyé'); notify('ping', 'Un petit cœur pour toi'); };
+listen('ping', () => { celebrate(); toast(partnerName() + ' pense à toi'); });
+onGame('ping', p => { $('pingInfo').textContent = p.by === st.me ? 'Tu as envoyé un signe, ' + fmt(p.at) : nameOf(p.by) + ' pense à toi, ' + fmt(p.at); });
 
 /* =========================================================
    Mots doux
@@ -274,7 +274,7 @@ $('photoBtn').onclick = async () => {
     try { const path = await uploadPhoto(f); await q(sb.from('memories').insert({ couple_id: st.couple.id, path, caption: cap })); }
     catch (e) { $('photoMsg').textContent = 'Échec de l\'envoi d\'une photo (15 Mo max).'; }
   }
-  $('photo').value = ''; $('caption').value = ''; $('photoMsg').textContent = 'Ajouté ♥'; loadTable('memories'); notify('photo', cap || (files.length > 1 ? files.length + ' nouvelles photos' : 'Une nouvelle photo'));
+  $('photo').value = ''; $('caption').value = ''; $('photoMsg').textContent = 'Ajouté'; loadTable('memories'); notify('photo', cap || (files.length > 1 ? files.length + ' nouvelles photos' : 'Une nouvelle photo'));
 };
 
 /* Suppression générique */
@@ -386,7 +386,7 @@ function renderCine() {
   const c = cine(), b = $('cineBig'), i = $('cineInfo');
   if (!c) { b.textContent = '—'; $('cineTc').textContent = '00:00:00'; i.textContent = ''; return; }
   $('cineTc').textContent = hms(cinePos()); const film = c.film ? '« ' + c.film + ' »' : '';
-  if (c.state !== 'play') { b.textContent = '⏸'; i.textContent = (film ? film + ' · ' : '') + 'en pause (' + nameOf(c.by) + ')'; return; }
+  if (c.state !== 'play') { b.textContent = ''; i.textContent = (film ? film + ' · ' : '') + 'en pause (' + nameOf(c.by) + ')'; return; }
   const left = Math.ceil((c.anchor - Date.now()) / 1000);
   if (left > 0) { b.textContent = left; i.textContent = 'Prêts… appuyez sur Play à zéro. ' + film; }
   else if (left > -4) { b.textContent = 'PLAY ▶'; i.textContent = 'Maintenant !'; }

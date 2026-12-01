@@ -1,4 +1,4 @@
-import { sb, st, $, esc, norm, toast, floatEmo, nameOf, partner, partnerName, q, onGame, saveGame, onTable, loadTable, listen, send, signedUrls, uploadPhoto, uid, notify } from './core.js?v=21';
+import { sb, st, $, esc, norm, toast, floatEmo, celebrate, nameOf, partner, partnerName, q, onGame, saveGame, onTable, loadTable, listen, send, signedUrls, uploadPhoto, uid, notify } from './core.js?v=22';
 
 /* =========================================================
    Dessin à deux : outils, fond / photo, galerie,
@@ -133,7 +133,7 @@ function initInput() {
 function renderGallery() {
   const rows = (st.rows.memories || []).filter(m => m.kind === 'dessin');
   signedUrls(rows.map(r => r.path)).then(u => {
-    $('dGallery').innerHTML = rows.length ? rows.map(r => `<figure><img src="${esc(u[r.path])}" alt="${esc(r.caption)}" loading="lazy"><div>${esc(r.caption)}</div><a href="${esc(u[r.path])}" download="dessin.png" target="_blank" rel="noopener">Télécharger</a></figure>`).join('') : '<p class="mute">Vos dessins enregistrés avec 💾 apparaîtront ici (et dans Souvenirs).</p>';
+    $('dGallery').innerHTML = rows.length ? rows.map(r => `<figure><img src="${esc(u[r.path])}" alt="${esc(r.caption)}" loading="lazy"><div>${esc(r.caption)}</div><a href="${esc(u[r.path])}" download="dessin.png" target="_blank" rel="noopener">Télécharger</a></figure>`).join('') : '<p class="mute">Vos dessins enregistrés avec le bouton Enregistrer apparaîtront ici (et dans Souvenirs).</p>';
   });
 }
 async function saveDrawing() {
@@ -144,7 +144,7 @@ async function saveDrawing() {
     const blob = await new Promise(r => out.toBlob(r, 'image/png'));
     const path = await uploadPhoto(new Blob([blob], { type: 'image/png' }), 'dessin');
     await q(sb.from('memories').insert({ couple_id: st.couple.id, path, caption: title + ' · ' + new Date().toLocaleDateString('fr-FR'), kind: 'dessin' }));
-    toast('Dessin ajouté à la galerie ♥'); loadTable('memories');
+    toast('Dessin ajouté à la galerie'); loadTable('memories');
   } catch (e) { toast('Enregistrement impossible.'); }
   $('dSave').disabled = false;
 }
@@ -176,7 +176,7 @@ function renderPictio() {
   const left = Math.ceil((p.start + p.dur * 1000 - Date.now()) / 1000), pre = Math.ceil((p.start - Date.now()) / 1000), over = p.found || left <= 0, mine = p.drawer === st.me;
   $('pTime').textContent = p.found ? '✓' : pre > 0 ? pre : left > 0 ? left + ' s' : '0 s';
   $('pWord').textContent = over || mine ? p.word.toUpperCase() : hint(p);
-  $('pInfo').textContent = `Manche ${p.round} · ` + (p.found ? `🎉 ${nameOf(p.foundBy)} a trouvé !` : left <= 0 ? '⏰ Temps écoulé !' : mine ? 'À toi de dessiner ce mot (sans écrire de lettres !)' : nameOf(p.drawer) + ' dessine… devine !');
+  $('pInfo').textContent = `Manche ${p.round} · ` + (p.found ? `${nameOf(p.foundBy)} a trouvé !` : left <= 0 ? 'Temps écoulé !' : mine ? 'À toi de dessiner ce mot (sans écrire de lettres !)' : nameOf(p.drawer) + ' dessine… devine !');
   $('pGuessRow').hidden = over || mine || pre > 0;
   $('pNext').hidden = !over;
   $('pGuesses').innerHTML = (p.guesses || []).slice(-10).map(g => `<span>${esc(g)}</span>`).join('');
@@ -194,7 +194,7 @@ function guess() {
   if (norm(g) === norm(p.word)) {
     const left = Math.max(0, Math.ceil((p.start + p.dur * 1000 - Date.now()) / 1000)), sc = { ...(p.scores || {}) };
     sc[st.me] = (sc[st.me] || 0) + Math.max(1, Math.ceil(left / 10)); sc[p.drawer] = (sc[p.drawer] || 0) + 2;
-    saveGame('pictio', { ...p, found: true, foundBy: st.me, scores: sc }); floatEmo('🎉');
+    saveGame('pictio', { ...p, found: true, foundBy: st.me, scores: sc }); celebrate();
   } else { saveGame('pictio', { ...p, guesses: [...(p.guesses || []), g.slice(0, 30)].slice(-20) }); toast('Non… essaie encore !'); }
 }
 
@@ -205,7 +205,7 @@ function renderRepro() {
   const m = $('rModel'), x = m.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, m.width, m.height);
   x.save(); x.scale(m.width / W, m.height / H); drawTpl(x, k, 12, 1, '#1b1b1b'); x.restore();
   const res = (st.games.repro?.tpl === k && st.games.repro.results) || [];
-  $('rRes').innerHTML = res.length ? res.map(r => `${esc(nameOf(r.by))} : <b>${r.score} %</b>`).join(' · ') + (res.length > 1 ? ` — ${esc(nameOf([...res].sort((a, b) => b.score - a.score)[0].by))} gagne 🏆` : '') : 'Dessinez le modèle sur la feuille, puis « Valider » pour voir votre score de ressemblance. Chacun son tour !';
+  $('rRes').innerHTML = res.length ? res.map(r => `${esc(nameOf(r.by))} : <b>${r.score} %</b>`).join(' · ') + (res.length > 1 ? ` — ${esc(nameOf([...res].sort((a, b) => b.score - a.score)[0].by))} gagne ` : '') : 'Dessinez le modèle sur la feuille, puis « Valider » pour voir votre score de ressemblance. Chacun son tour !';
 }
 function similarity() {
   const G = 10, gw = W / G, gh = H / G;
@@ -226,7 +226,7 @@ export function initDessin() {
   const selTool = t => { tool = t; document.querySelectorAll('#dTools [data-t]').forEach(b => b.classList.toggle('sel', b.dataset.t === t)); };
   $('dTools').onclick = e => { const b = e.target.closest('[data-t]'); if (b) selTool(b.dataset.t); };
   $('dUndo').onclick = async () => { const mine = [...ops].reverse().find(o => o.author === st.me); if (!mine) return toast('Rien à annuler'); ops = ops.filter(o => o !== mine); replay(); await sb.from('strokes').delete().eq('id', mine.id); send('draw', { id: mine.id, done: 1 }); loadTable('strokes'); };
-  $('dClear').onclick = () => { if ($('dClear').dataset.sure !== '1') { $('dClear').dataset.sure = '1'; $('dClear').textContent = '❓'; setTimeout(() => { $('dClear').dataset.sure = ''; $('dClear').textContent = '🗑️'; }, 2500); return; } $('dClear').dataset.sure = ''; $('dClear').textContent = '🗑️'; clearAll(); };
+  $('dClear').onclick = () => { const btn = $('dClear'); btn._html ||= btn.innerHTML; if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Sûr ?'; btn.style.width = 'auto'; setTimeout(() => { btn.dataset.sure = ''; btn.innerHTML = btn._html; btn.style.width = ''; }, 2500); return; } btn.dataset.sure = ''; btn.innerHTML = btn._html; btn.style.width = ''; clearAll(); };
   $('dSave').onclick = saveDrawing;
   $('dTabs').onclick = e => { const b = e.target.closest('[data-dm]'); if (b) setMode(b.dataset.dm); };
   $('dBg').onchange = () => saveGame('canvas', { ...cfg(), bg: $('dBg').value });
@@ -240,7 +240,7 @@ export function initDessin() {
     if (!ops.some(o => o.author === st.me) && !ops.length) return toast('Dessine d\'abord le modèle !');
     const score = similarity(), k = cfg().tpl in TPL ? cfg().tpl : 'coeur', r = st.games.repro?.tpl === k ? st.games.repro : { tpl: k, results: [] };
     const results = [...r.results.filter(x => x.by !== st.me), { by: st.me, score }];
-    saveGame('repro', { tpl: k, results }); toast(`Ressemblance : ${score} %`); if (score >= 70) floatEmo('🏆');
+    saveGame('repro', { tpl: k, results }); toast(`Ressemblance : ${score} %`); if (score >= 70) celebrate();
     clearAll();
   };
   $('pNew').onclick = () => newRound(false);
@@ -249,7 +249,7 @@ export function initDessin() {
   setInterval(() => { if (mode() === 'pictio' && !document.querySelector('.game[data-g="dessin"]').hidden) renderPictio(); }, 300);
 
   onGame('canvas', renderMode);
-  onGame('pictio', p => { if (mode() === 'pictio') renderPictio(); if (p?.found) floatEmo('🎉'); });
+  onGame('pictio', p => { if (mode() === 'pictio') renderPictio(); if (p?.found) celebrate(); });
   onGame('repro', () => { if (mode() === 'repro') renderRepro(); });
   onTable('strokes', rows => {
     ops = rows.map(r => { const pt_ = r.points; return Array.isArray(pt_) ? { id: r.id, t: 'pen', w: 5, c: r.color, p: pt_, author: r.author } : { id: r.id, t: pt_?.t || 'pen', w: pt_?.w || 5, c: r.color, p: pt_?.p || [], author: r.author }; });
@@ -259,7 +259,7 @@ export function initDessin() {
   onTable('memories', rows => {
     const photos = rows.filter(m => m.kind === 'photo' || !m.kind);
     const cur_ = cfg().photo || '';
-    $('dPhoto').innerHTML = '<option value="">📷 Dessiner sur une de nos photos…</option>' + photos.map((m, i) => `<option value="${esc(m.path)}">${esc(m.caption || 'Photo ' + (photos.length - i))}</option>`).join('');
+    $('dPhoto').innerHTML = '<option value="">Dessiner sur une de nos photos…</option>' + photos.map((m, i) => `<option value="${esc(m.path)}">${esc(m.caption || 'Photo ' + (photos.length - i))}</option>`).join('');
     $('dPhoto').value = cur_;
     renderGallery();
   });

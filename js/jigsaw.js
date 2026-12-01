@@ -1,4 +1,4 @@
-import { st, $, esc, toast, floatEmo, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=21';
+import { st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=22';
 
 /* =========================================================
    Vrai puzzle : pièces à encoches, glisser-déposer, mode
@@ -111,12 +111,12 @@ function place(only) {
 }
 function progress() {
   const n = game.pos.filter(p => p[2]).length, total = game.pos.length;
-  $('jProg').textContent = `🧩 ${n} / ${total}`;
+  $('jProg').textContent = `${n} / ${total}`;
   const m = meta();
   if (m.mode === 'race') {
     const o = st.games[otherKey()]; const on = o && o.id === m.id ? Object.values(o.m || {}).filter(v => v[2]).length : 0;
     $('jOpp').textContent = partner() ? `${partnerName()} : ${on} / ${total}` : '';
-  } else $('jOpp').textContent = 'Ensemble ♥';
+  } else $('jOpp').textContent = 'Ensemble';
   return n === total;
 }
 function tick() {
@@ -127,10 +127,10 @@ function tick() {
   $('jTime').textContent = fmt(finished ? (m.mode === 'coop' ? (doneMine || doneOther) : doneMine) : Date.now() - m.start);
   let msg = '';
   if (m.mode === 'race') {
-    if (doneMine && doneOther) msg = doneMine <= doneOther ? `🏆 Tu as gagné la course en ${fmt(doneMine)} ! (${partnerName()} : ${fmt(doneOther)})` : `${partnerName()} a gagné en ${fmt(doneOther)}. Ton temps : ${fmt(doneMine)}.`;
+    if (doneMine && doneOther) msg = doneMine <= doneOther ? `Tu as gagné la course en ${fmt(doneMine)} ! (${partnerName()} : ${fmt(doneOther)})` : `${partnerName()} a gagné en ${fmt(doneOther)}. Ton temps : ${fmt(doneMine)}.`;
     else if (doneMine) msg = `Terminé en ${fmt(doneMine)} ! On attend ${partnerName()}…`;
-    else if (doneOther) msg = `⚡ ${partnerName()} a fini en ${fmt(doneOther)} ! Termine le tien.`;
-  } else if (finished) msg = `🎉 Puzzle terminé ensemble en ${fmt(finished)} !`;
+    else if (doneOther) msg = `${partnerName()} a fini en ${fmt(doneOther)} ! Termine le tien.`;
+  } else if (finished) msg = `Puzzle terminé ensemble en ${fmt(finished)} !`;
   $('jMsg').textContent = msg;
 }
 
@@ -168,13 +168,13 @@ function persist() {
     const mm = { ...prev.m }; game.dirty?.forEach(i => { const p = game.pos[i]; mm[i] = [+p[0].toFixed(3), +p[1].toFixed(3), p[2], p[3]]; }); game.dirty = new Set();
     const complete = progress();
     let done = prev.done || 0;
-    if (complete && !done) { done = Date.now() - m.start; floatEmo('🎉'); saveRecord(m, done); }
+    if (complete && !done) { done = Date.now() - m.start; celebrate(); saveRecord(m, done); }
     saveGame(key, { id: m.id, m: mm, done });
   }, 400);
 }
 function saveRecord(m, ms) {
   const rec = { ...(st.games.jigrec || {}) }, k = m.cols + 'x' + m.rows + '-' + m.mode, cur = rec[k];
-  if (!cur || ms < cur.ms) { rec[k] = { ms, by: m.mode === 'coop' ? 'nous' : st.me, at: Date.now() }; saveGame('jigrec', rec); toast('🏅 Nouveau record pour ce niveau !'); }
+  if (!cur || ms < cur.ms) { rec[k] = { ms, by: m.mode === 'coop' ? 'nous' : st.me, at: Date.now() }; saveGame('jigrec', rec); toast('Nouveau record pour ce niveau !'); }
 }
 function initDrag() {
   const T = $('jigTable');
@@ -208,10 +208,10 @@ function initDrag() {
 function renderSetup() {
   const photos = (st.rows.memories || []).filter(m => m.kind !== 'strip');
   const cur = $('jImg').value;
-  $('jImg').innerHTML = '<option value="web:">🌄 Belle image du web (au hasard)</option>' + photos.map((m, i) => `<option value="p:${esc(m.path)}">📷 ${esc(m.caption || 'Photo ' + (photos.length - i))}</option>`).join('');
+  $('jImg').innerHTML = '<option value="web:">Belle image du web (au hasard)</option>' + photos.map((m, i) => `<option value="p:${esc(m.path)}">${esc(m.caption || 'Photo ' + (photos.length - i))}</option>`).join('');
   if (cur && [...$('jImg').options].some(o => o.value === cur)) $('jImg').value = cur;
   const rec = st.games.jigrec || {};
-  $('jRecords').innerHTML = '<b style="grid-column:1/-1;font-family:var(--disp);font-size:calc(22px*var(--dsz));color:var(--b)">🏅 Records</b>' + LEVELS.map(([c, r]) => {
+  $('jRecords').innerHTML = '<b style="grid-column:1/-1;font-family:var(--disp);font-size:calc(22px*var(--dsz));color:var(--b)">Records</b>' + LEVELS.map(([c, r]) => {
     const a = rec[c + 'x' + r + '-coop'], b = rec[c + 'x' + r + '-race'];
     return `<div><b>${c * r} pièces</b>Ensemble : ${a ? fmt(a.ms) : '—'}<br>Course : ${b ? fmt(b.ms) + ' (' + esc(nameOf(b.by)) + ')' : '—'}</div>`;
   }).join('');
@@ -241,7 +241,7 @@ export function initJigsaw() {
     $('jigFrame').style.backgroundImage = peek ? `url(${game.ghost})` : 'none';
   };
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(layout, 150); }).observe($('jigWrap'));
-  onGame('jig', () => { const m = meta(); if (!m) return; if (!game || game.id !== m.id) { if (m.by !== st.me && Date.now() - m.start < 60000) toast('🧩 ' + nameOf(m.by) + ' a lancé un puzzle (' + (m.cols * m.rows) + ' pièces, ' + (m.mode === 'race' ? 'course' : 'ensemble') + ')'); start(); } });
+  onGame('jig', () => { const m = meta(); if (!m) return; if (!game || game.id !== m.id) { if (m.by !== st.me && Date.now() - m.start < 60000) toast('' + nameOf(m.by) + ' a lancé un puzzle (' + (m.cols * m.rows) + ' pièces, ' + (m.mode === 'race' ? 'course' : 'ensemble') + ')'); start(); } });
   ['jig0', 'jig1'].forEach(k => onGame(k, () => { if (!game || meta()?.mode !== 'coop' || k === ownKey()) { if (game) { progress(); tick(); } return; } game.pos = mergedPositions(); place(); progress(); tick(); }));
   listen('jig-mv', d => {
     if (!game || d.id !== game.id || meta()?.mode !== 'coop') return; const i = +d.i; if (!game.els[i] || drag?.i === i) return;

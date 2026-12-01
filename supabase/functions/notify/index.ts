@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.1";
 import webpush from "npm:web-push@3.6.7";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
-const KINDS: Record<string, string> = { call: "📞", note: "💌", ping: "❤️", chat: "💬", game: "🎮", book: "📖", letter: "✉️", mood: "🌤️", photo: "📷" };
+const KINDS = ["call", "note", "ping", "chat", "game", "book", "letter", "mood", "photo"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await admin.auth.getUser(jwt);
     if (!user) return new Response("unauthorized", { status: 401, headers: cors });
     const { kind = "ping", text = "", tag = "" } = await req.json().catch(() => ({}));
-    const k = KINDS[kind] ? kind : "ping";
+    const k = KINDS.includes(kind) ? kind : "ping";
     const { data: me } = await admin.from("members").select("couple_id, display_name").eq("user_id", user.id).maybeSingle();
     if (!me) return new Response("no couple", { status: 400, headers: cors });
     const { data: subs } = await admin.from("push_subscriptions").select("*").eq("couple_id", me.couple_id).neq("user_id", user.id);
@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
     const name = me.display_name || "Ton cœur";
     const titles: Record<string, string> = { call: `${name} t'appelle`, note: `Mot doux de ${name}`, ping: `${name} pense à toi`, chat: `${name}`, game: `${name} t'attend pour jouer`, book: `${name} a écrit dans votre livre`, letter: `${name} t'a écrit une lettre`, mood: `Humeur de ${name}`, photo: `${name} a ajouté un souvenir` };
     const views: Record<string, string> = { call: "appel", note: "mots", ping: "nous", chat: "appel", game: "jeux", book: "livre", letter: "lettres", mood: "nous", photo: "souvenirs" };
-    const payload = JSON.stringify({ title: `${KINDS[k]} ${titles[k]}`, body: String(text).slice(0, 160), view: views[k], tag: tag || k, urgent: k === "call" });
+    const payload = JSON.stringify({ title: titles[k], body: String(text).slice(0, 160), view: views[k], tag: tag || k, urgent: k === "call" });
     let sent = 0;
     await Promise.all(subs.map(async (s) => {
       try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: k === "call" ? 60 : 86400, urgency: k === "call" ? "high" : "normal" }); sent++; }
