@@ -1,4 +1,4 @@
-import { st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=25';
+import { st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=26';
 
 /* =========================================================
    Vrai puzzle : pièces à encoches, glisser-déposer, mode
@@ -206,7 +206,7 @@ function initDrag() {
 
 /* ---------- Accueil : réglages et records ---------- */
 function renderSetup() {
-  const photos = (st.rows.memories || []).filter(m => m.kind !== 'strip');
+  const photos = (st.rows.memories || []).filter(m => m.kind !== 'strip' && !/\/t-[^/]+$/.test(m.path));
   const cur = $('jImg').value;
   $('jImg').innerHTML = '<option value="web:">Belle image du web (au hasard)</option>' + photos.map((m, i) => `<option value="p:${esc(m.path)}">${esc(m.caption || 'Photo ' + (photos.length - i))}</option>`).join('');
   if (cur && [...$('jImg').options].some(o => o.value === cur)) $('jImg').value = cur;

@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=25">
+<link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <div class="stripe"></div>
@@ -258,6 +258,11 @@
     <h2>Ajouter un souvenir</h2>
     <div class="row"><input type="file" id="photo" accept="image/*" multiple><input id="caption" maxlength="200" placeholder="Légende (ex. notre premier date)"></div>
     <div class="row"><button id="photoBtn">Ajouter</button><span class="mute" id="photoMsg"></span></div>
+  </div>
+  <div class="card" id="recapCard" hidden>
+    <h2>Récap du mois</h2>
+    <p class="mute">Téléchargez les photos des mois terminés. Quand vous l'avez fait tous les deux, les originaux sont supprimés pour libérer de la place : une miniature reste ici.</p>
+    <div id="recapList"></div>
   </div>
   <div class="photos" id="photos"></div>
 </section>
@@ -516,6 +521,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=25"></script>
+<script type="module" src="js/app.js?v=26"></script>
 </body>
 </html>

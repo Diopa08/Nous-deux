@@ -1,14 +1,15 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=25';
-import { initGames } from './games.js?v=25';
-import { initGames2 } from './games2.js?v=25';
-import { initCall } from './call.js?v=25';
-import { initExtras } from './extras.js?v=25';
-import { initDessin } from './dessin.js?v=25';
-import { initJigsaw } from './jigsaw.js?v=25';
-import { initBooth } from './booth.js?v=25';
-import { initCinema } from './cinema.js?v=25';
-import { initEscape } from './escape.js?v=25';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=26';
+import { initGames } from './games.js?v=26';
+import { initGames2 } from './games2.js?v=26';
+import { initCall } from './call.js?v=26';
+import { initExtras } from './extras.js?v=26';
+import { initDessin } from './dessin.js?v=26';
+import { initJigsaw } from './jigsaw.js?v=26';
+import { initBooth } from './booth.js?v=26';
+import { initCinema } from './cinema.js?v=26';
+import { initEscape } from './escape.js?v=26';
+import { initRecap, isArchived } from './recap.js?v=26';
 
 /* =========================================================
    Connexion
@@ -271,7 +272,7 @@ $('noteBtn').onclick = async () => { const t = $('noteText').value.trim(); if (!
    ========================================================= */
 onTable('memories', async rows => {
   const urls = await signedUrls(rows.map(m => m.path));
-  $('photos').innerHTML = rows.length ? rows.map((m, i) => `<figure class="${m.kind === 'strip' ? 'strip-k' : ''}" style="--r:${(i % 3 - 1) * 1.5}deg"><img src="${esc(urls[m.path])}" alt="${esc(m.caption || 'Souvenir')}" loading="lazy"><figcaption>${esc(m.caption || '')}</figcaption><span class="mute">${esc(fmt(m.created_at))}</span>${m.author === st.me ? ` <button class="x" data-del="memories:${esc(m.id)}" aria-label="Supprimer">✕</button>` : ''}</figure>`).join('') : '<p class="mute">Ajoutez vos premières photos ensemble.</p>';
+  $('photos').innerHTML = rows.length ? rows.map((m, i) => `<figure class="${m.kind === 'strip' ? 'strip-k' : ''}${isArchived(m.path) ? ' arch' : ''}" style="--r:${(i % 3 - 1) * 1.5}deg"><img src="${esc(urls[m.path])}" alt="${esc(m.caption || 'Souvenir')}" loading="lazy"><figcaption>${esc(m.caption || '')}</figcaption><span class="mute">${esc(fmt(m.created_at))}${isArchived(m.path) ? ' · miniature' : ''}</span>${m.author === st.me ? ` <button class="x" data-del="memories:${esc(m.id)}" aria-label="Supprimer">✕</button>` : ''}</figure>`).join('') : '<p class="mute">Ajoutez vos premières photos ensemble.</p>';
   dispatch('memories', rows);
 });
 $('photoBtn').onclick = async () => {
@@ -425,6 +426,7 @@ initBooth();
 initJigsaw();
 initDessin();
 initEscape();
+initRecap();
 initExtras();
 route();
 boot();

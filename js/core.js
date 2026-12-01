@@ -1,5 +1,5 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=25';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=26';
 
 // Lien « mot de passe oublié » : détecté avant que la bibliothèque ne nettoie l'adresse
 export const recoveryMode = /type=recovery/.test(location.hash);
@@ -116,7 +116,7 @@ export function setPresence(p) {
 /* --- game_state --- */
 const gameHandlers = {};
 export function onGame(key, fn) { (gameHandlers[key] ||= []).push(fn); }
-export function setGameLocal(key, data) { st.games[key] = data; (gameHandlers[key] || []).forEach(fn => fn(data)); }
+export function setGameLocal(key, data) { st.games[key] = data; (gameHandlers[key] || []).forEach(fn => fn(data)); (gameHandlers['*'] || []).forEach(fn => fn(data, key)); }
 export async function saveGame(key, data) {
   setGameLocal(key, data);
   const { error } = await sb.from('game_state').upsert({ couple_id: st.couple.id, key, data, updated_by: st.me, updated_at: new Date().toISOString() });

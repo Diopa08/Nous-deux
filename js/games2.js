@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=25';
+import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=26';
 
 const g = k => st.games[k] || null;
 const clone = o => JSON.parse(JSON.stringify(o || {}));
@@ -218,7 +218,7 @@ function memoryInit() {
   }
   onGame('mem', render);
   $('memNew').onclick = () => {
-    const photos = shuffle([...(st.rows.memories || []).filter(x => x.kind !== 'strip').map(x => x.path)]).slice(0, 8);
+    const photos = shuffle([...(st.rows.memories || []).filter(x => x.kind !== 'strip' && !/\/t-[^/]+$/.test(x.path)).map(x => x.path)]).slice(0, 8);
     const faces = [...photos.map(v => ({ t: 'p', v })), ...shuffle([...EMO]).slice(0, 8 - photos.length).map(v => ({ t: 'e', v }))];
     saveGame('mem', { round: Date.now(), cards: shuffle([...faces, ...faces.map(f => ({ ...f }))]), open: [], done: {}, turn: st.me, scores: {} });
   };

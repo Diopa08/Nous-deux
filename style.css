@@ -400,3 +400,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .escWin h3{color:var(--a)}
 @media (max-width:600px){.escRoles{grid-template-columns:1fr}.escWheel b,.escWheel button{width:40px}.escTime{font-size:18px}}
 button.small{min-height:36px;padding:6px 14px;font-size:14px}
+.recapRow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.recapRow:first-child{border-top:0}
+.recapRow>div{display:flex;flex-direction:column}.recapRow>div .mute{font-size:14px}.recapRow button{margin-left:auto}
+.photos figure.arch img{filter:saturate(.9)}
