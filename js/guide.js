@@ -1,4 +1,4 @@
-import { sb, $ } from './core.js?v=37';
+import { sb, $ } from './core.js?v=38';
 
 /* =========================================================
    Conditions d'utilisation (à accepter) + visite guidée au premier lancement

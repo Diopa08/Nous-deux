@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=37';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=38';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -274,7 +274,7 @@ async function startShare() {
   if (!pc) return toast('Lance d\'abord l\'appel.');
   try {
     screen = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: 30 },
+      video: { frameRate: eco() ? 30 : { ideal: 60, max: 60 } },
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false },
       systemAudio: 'include', selfBrowserSurface: 'exclude', surfaceSwitching: 'include',
     });
@@ -286,7 +286,7 @@ async function startShare() {
   screen.getVideoTracks().forEach(t => { try { t.contentHint = 'motion'; } catch (e) { } });
   screen.getAudioTracks().forEach(t => { try { t.contentHint = 'music'; } catch (e) { } });
   screenSenders = screen.getTracks().map(t => pc.addTrack(t, screen));
-  for (const s of screenSenders) if (s.track?.kind === 'video') { try { const p = s.getParameters(); p.degradationPreference = 'maintain-framerate'; p.encodings ||= [{}]; if (!p.encodings.length) p.encodings = [{}]; p.encodings[0].maxFramerate = 30; s.setParameters(p).catch(() => { }); } catch (e) { } }
+  for (const s of screenSenders) if (s.track?.kind === 'video') { try { const p = s.getParameters(); p.degradationPreference = 'maintain-framerate'; p.encodings ||= [{}]; if (!p.encodings.length) p.encodings = [{}]; p.encodings[0].maxFramerate = eco() ? 30 : 60; s.setParameters(p).catch(() => { }); } catch (e) { } }
   applyEco();
   routeStreams(); dispatch('cine-auto', true);
   screen.getVideoTracks()[0].addEventListener('ended', () => stopShare());
