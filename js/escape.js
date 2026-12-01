@@ -1,4 +1,4 @@
-import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=29';
+import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=30';
 
 /* =========================================================
    Escape game — Le manoir mystère
@@ -158,7 +158,8 @@ function sceneAttic(m) {
 
 /* ---------- logique ---------- */
 let local = { room: -1, mine: {}, hints: {}, press: {}, lastTurn: {}, open: null };
-const fresh = () => ({ phase: 'lobby', a: st.me, b: other() });
+// Même répartition des rôles sur les deux appareils tant que personne n'a rien choisi
+const fresh = () => { const ids = [st.me, other()].filter(Boolean).sort(); return { phase: 'lobby', a: ids[0], b: ids[1] || null }; };
 const side = m => m.a === st.me ? 'a' : m.b === st.me ? 'b' : null;
 function roomName(m, r = m.room) { const R = ROOMS[r]; return R.mode === 'together' ? R.name : R[side(m) || 'a']; }
 function penalty(m) { return Object.values(m.hints || {}).reduce((s, n) => s + n, 0) * PENALTY; }
@@ -319,6 +320,7 @@ function checkTurn() {
 
 function lobby(m) {
   const r = g(REC), p = other();
+  if (!m.a || !m.b || ![m.a, m.b].includes(st.me)) { const f = fresh(); m = { ...m, a: f.a, b: f.b }; }
   $('escWrap').innerHTML = `<div class="escIntro"><svg viewBox="0 0 240 120" class="escLogo" aria-hidden="true"><path d="M30 110V50L120 10l90 40v60z" fill="#24304f" stroke="#d4a64a" stroke-width="3"/><rect x="104" y="64" width="32" height="46" rx="16" fill="#d4a64a"/><rect x="50" y="60" width="26" height="22" fill="#ffc93c"/><rect x="164" y="60" width="26" height="22" fill="#2a1a10"/><circle cx="120" cy="38" r="9" fill="#ffc93c"/></svg>
     <h3>Le manoir mystère</h3>
     <p>Edmond et Rose se sont aimés à distance, il y a longtemps. On dit que la dernière lettre d'Edmond est cachée quelque part dans leur manoir. À vous deux de la retrouver.</p>
@@ -327,9 +329,9 @@ function lobby(m) {
     <button class="wide" id="escStart">Entrer dans le manoir</button>` : '<p class="mute">Il faut que ton cœur ait rejoint votre espace pour jouer.</p>'}
     ${r?.best ? `<p class="mute escRec">Votre record : ${clock(r.best)}</p>` : ''}</div>`;
   if (!p) return;
-  $('escSwap').onclick = () => save(x => { const a = x.a || st.me, b = x.b || p; x.a = b; x.b = a; });
+  $('escSwap').onclick = () => save(x => { const a = m.a, b = m.b; x.a = b; x.b = a; });
   $('escStart').onclick = () => {
-    save(x => Object.assign(x, { phase: 'play', a: x.a || st.me, b: x.b || p, room: 0, start: Date.now(), end: 0, solved: {}, hints: {}, seen: {}, turn: {} }));
+    save(x => Object.assign(x, { phase: 'play', a: m.a, b: m.b, room: 0, start: Date.now(), end: 0, solved: {}, hints: {}, seen: {}, turn: {} }));
     saveGame(NOTE, { text: '' });
     notify('game', 'Escape game : le manoir mystère vous attend', { force: true });
   };

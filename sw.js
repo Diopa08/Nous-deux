@@ -1,5 +1,5 @@
 /* Service worker de « Nous deux » : app installable, hors ligne, notifications */
-const CACHE = 'nous-deux-v29';
+const CACHE = 'nous-deux-v30';
 const SHELL = ['./', './index.html', './style.css', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => { })); self.skipWaiting(); });
