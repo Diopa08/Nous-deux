@@ -1,13 +1,13 @@
 import { sb, st, $, esc, fmt, uid, toast, floatEmo, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=20';
-import { initGames } from './games.js?v=20';
-import { initGames2 } from './games2.js?v=20';
-import { initCall } from './call.js?v=20';
-import { initExtras } from './extras.js?v=20';
-import { initDessin } from './dessin.js?v=20';
-import { initJigsaw } from './jigsaw.js?v=20';
-import { initBooth } from './booth.js?v=20';
-import { initCinema } from './cinema.js?v=20';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=21';
+import { initGames } from './games.js?v=21';
+import { initGames2 } from './games2.js?v=21';
+import { initCall } from './call.js?v=21';
+import { initExtras } from './extras.js?v=21';
+import { initDessin } from './dessin.js?v=21';
+import { initJigsaw } from './jigsaw.js?v=21';
+import { initBooth } from './booth.js?v=21';
+import { initCinema } from './cinema.js?v=21';
 
 /* =========================================================
    Connexion

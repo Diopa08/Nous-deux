@@ -1,4 +1,4 @@
-import { st, $, esc, toast, floatEmo, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=20';
+import { st, $, esc, toast, floatEmo, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=21';
 
 /* =========================================================
    Vrai puzzle : pièces à encoches, glisser-déposer, mode
@@ -10,7 +10,7 @@ const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Mat
 const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
 let game = null;   // { meta, img, cols, rows, TW, TH, ox, oy, edges, pos[], lock[], els[], scale }
-let zoom = 1, timer = null, persistT = null, lastMove = 0;
+let zoom = 1, timer = null, persistT = null, lastMove = 0, loading = null;
 
 const meta = () => st.games.jig || null;
 const myIdx = () => (meta()?.players || []).indexOf(st.me);
@@ -87,7 +87,7 @@ function layout() {
 }
 function renderPieces() {
   const { cols, rows, img, edges } = game, dpr = Math.min(2, devicePixelRatio || 1), S = game.scale * dpr, p = PAD * S;
-  game.els.forEach(el => el.remove()); game.els = [];
+  clearTable(); game.els = [];
   const T = $('jigTable');
   for (let i = 0; i < cols * rows; i++) {
     const r = Math.floor(i / cols), c = i % cols, cv = document.createElement('canvas');
@@ -139,10 +139,15 @@ async function start() {
   const m = meta();
   if (!m || !m.id) { show(false); return; }
   if (game && game.id === m.id) { game.pos = mergedPositions(); place(); progress(); return; }
+  if (loading === m.id) return;            // déjà en préparation (évite deux plateaux superposés)
+  loading = m.id;
+  clearTable(); game = null; drag = null;   // retire les pièces de l'ancien puzzle
   show(true); $('jMsg').textContent = 'Préparation du puzzle…';
   let img;
-  try { img = await imageFor(m); } catch (e) { $('jMsg').textContent = 'Impossible de charger l\'image. Choisissez-en une autre.'; return; }
+  try { img = await imageFor(m); } catch (e) { loading = null; $('jMsg').textContent = 'Impossible de charger l\'image. Choisissez-en une autre.'; return; }
+  loading = null;
   if (meta()?.id !== m.id) return;
+  clearTable();
   const TW = Math.ceil(m.cols * 1.9), TH = Math.ceil(m.rows * 1.75 + 1), ox = (TW - m.cols) / 2, oy = (TH - m.rows) / 2;
   game = { id: m.id, cols: m.cols, rows: m.rows, img, TW, TH, ox, oy, edges: makeEdges(m.cols, m.rows, m.seed), els: [], pos: [], scale: 1 };
   game.pos = mergedPositions();
@@ -150,7 +155,8 @@ async function start() {
   layout(); progress(); $('jMsg').textContent = '';
   clearInterval(timer); timer = setInterval(tick, 500); tick();
 }
-function show(on) { $('jigSetup').hidden = on; $('jigGame').hidden = !on; if (!on) { clearInterval(timer); game?.els.forEach(el => el.remove()); game = null; renderSetup(); } }
+function clearTable() { $('jigTable').querySelectorAll('canvas').forEach(el => el.remove()); }
+function show(on) { $('jigSetup').hidden = on; $('jigGame').hidden = !on; if (!on) { clearInterval(timer); clearTable(); game = null; loading = null; renderSetup(); } }
 
 /* ---------- Glisser-déposer ---------- */
 let drag = null, zTop = 10, peek = false;

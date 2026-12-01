@@ -1,4 +1,4 @@
-import { sb, st, $, esc, norm, toast, floatEmo, nameOf, partner, partnerName, q, onGame, saveGame, onTable, loadTable, listen, send, signedUrls, uploadPhoto, uid, notify } from './core.js?v=20';
+import { sb, st, $, esc, norm, toast, floatEmo, nameOf, partner, partnerName, q, onGame, saveGame, onTable, loadTable, listen, send, signedUrls, uploadPhoto, uid, notify } from './core.js?v=21';
 
 /* =========================================================
    Dessin à deux : outils, fond / photo, galerie,
