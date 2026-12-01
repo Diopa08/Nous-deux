@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=22';
+import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=23';
 
 const g = k => st.games[k] || null;
 const clone = o => JSON.parse(JSON.stringify(o || {}));
@@ -9,26 +9,26 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
    Menu des jeux
    ========================================================= */
 const GAMES = [
-  ['puzzle', '', 'Puzzle', 'Vraies pièces, en course ou ensemble'],
-  ['dessin', '', 'Dessin à deux', 'Dessinez et devinez'],
-  ['p4', '', 'Puissance 4', 'Alignez 4 jetons'],
-  ['pendu', '', 'Pendu', 'Trouvez le mot secret'],
-  ['navale', '', 'Bataille navale', 'Coulez sa flotte'],
+  ['puzzle', '🧩', 'Puzzle', 'Vraies pièces, en course ou ensemble'],
+  ['dessin', '🎨', 'Dessin à deux', 'Dessinez et devinez'],
+  ['p4', '🔴', 'Puissance 4', 'Alignez 4 jetons'],
+  ['pendu', '🪢', 'Pendu', 'Trouvez le mot secret'],
+  ['navale', '🚢', 'Bataille navale', 'Coulez sa flotte'],
   ['memory', '🃏', 'Memory', 'Les paires de vos photos'],
   ['mime', '', 'Mime', 'Pendant l\'appel vidéo'],
-  ['qui', '', 'Qui de nous deux ?', 'Votez en secret'],
+  ['qui', '👫', 'Qui de nous deux ?', 'Votez en secret'],
   ['roue', '', 'Roue des défis', 'Pendant l\'appel vidéo'],
-  ['quiz', '', 'Tu me connais ?', 'Questions sur toi'],
-  ['aov', '', 'Action ou vérité', 'Cartes à tirer'],
-  ['morpion', '', 'Morpion', 'Le classique'],
-  ['question', '', 'Question du jour', 'Répondez tous les deux'],
-  ['tuprefs', '', 'Tu préfères…', 'Choix impossibles'],
+  ['quiz', '❓', 'Tu me connais ?', 'Questions sur toi'],
+  ['aov', '🔥', 'Action ou vérité', 'Cartes à tirer'],
+  ['morpion', '⭕', 'Morpion', 'Le classique'],
+  ['question', '💬', 'Question du jour', 'Répondez tous les deux'],
+  ['tuprefs', '⚖️', 'Tu préfères…', 'Choix impossibles'],
 ];
 function openGame(k) {
   const def = GAMES.find(x => x[0] === k);
   $('gameMenu').hidden = !!def; $('gameBar').hidden = !def;
   document.querySelectorAll('.game').forEach(el => el.hidden = el.dataset.g !== k);
-  if (def) { $('gameTitle').textContent = def[2]; scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (def) { $('gameTitle').textContent = def[1] + ' ' + def[2]; scrollTo({ top: 0, behavior: 'smooth' }); }
   try { def ? sessionStorage.setItem('nd-game', k) : sessionStorage.removeItem('nd-game'); } catch (e) { }
 }
 
@@ -315,7 +315,7 @@ function roueInit() {
 
 /* ========================================================= */
 export function initGames2() {
-  $('gameMenu').innerHTML = GAMES.map(([k, i, t, d]) => `<button class="gtile" data-open="${k}"><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
+  $('gameMenu').innerHTML = GAMES.map(([k, i, t, d]) => `<button class="gtile" data-open="${k}"><span class="gi">${i}</span><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
   $('gameMenu').onclick = e => { const b = e.target.closest('[data-open]'); if (b) openGame(b.dataset.open); };
   $('gameBack').onclick = () => openGame(null);
   try { const k = sessionStorage.getItem('nd-game'); if (k) openGame(k); } catch (e) { }
