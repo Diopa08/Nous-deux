@@ -8,7 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9D%A4%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Fredoka:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nous deux">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div class="stripe"></div>
@@ -38,6 +44,23 @@
         <p class="match" id="aMatch" aria-live="polite"></p>
         <button type="submit" id="aBtn" class="wide">Se connecter</button>
         <p class="formmsg" id="aMsg" role="alert"></p>
+        <button type="button" class="x linkbtn" id="aForgot">Mot de passe oublié ?</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Nouveau mot de passe (après le lien reçu par email) -->
+<div id="recover" class="gate" hidden>
+  <div class="gatebox">
+    <h1 class="gtitle">Nouveau mot de passe</h1>
+    <p class="gsub">Choisis un nouveau mot de passe pour ton compte.</p>
+    <div class="card gatecard">
+      <form id="recForm" novalidate>
+        <div class="field"><label for="rPass">Nouveau mot de passe</label><div class="pw"><input type="password" id="rPass" autocomplete="new-password" minlength="6" placeholder="6 caractères minimum"><button type="button" class="eye" data-eye="rPass" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></div>
+        <div class="field"><label for="rPass2">Confirme le mot de passe</label><div class="pw"><input type="password" id="rPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="rPass2" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></div>
+        <button type="submit" class="wide" id="rBtn">Enregistrer</button>
+        <p class="formmsg" id="rMsg" role="alert"></p>
       </form>
     </div>
   </div>
@@ -80,7 +103,7 @@
 <header>
   <div class="top"><h1 id="appTitle">Nous deux</h1><span class="online" id="online">Hors ligne</span></div>
   <nav id="nav">
-    <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#cine">Ciné</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
+    <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#lettres">Lettres</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#cine">Ciné</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
   </nav>
 </header>
 <div id="ring" class="ring" hidden><span id="ringText">📞 Appel entrant</span><button id="ringJoin">Décrocher</button><button class="ghost" id="ringNo">Plus tard</button></div>
@@ -92,6 +115,14 @@
     <div class="fig"><svg id="arc" aria-label="Trajet jusqu'aux retrouvailles"></svg></div>
     <div class="count" id="count"></div>
     <p class="mute center" id="countNote"></p>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="card"><h2>Nos heures</h2><div class="clocks" id="clocks"></div><p class="mute center" id="clockNote"></p></div>
+  <div class="card">
+    <h2>Nos humeurs</h2>
+    <div class="moods" id="moods"></div>
+    <div class="moodPick" id="moodPick"></div>
+    <div class="row"><input id="moodText" maxlength="60" placeholder="Un petit mot sur ton humeur (facultatif)"><button class="ghost" id="moodSave">Partager</button></div>
   </div>
   <div class="grid">
     <div class="card"><h2>Mot du jour</h2><p class="hand" id="lastNote">Pas encore de mot doux.</p><p class="mute" id="lastNoteBy"></p></div>
@@ -178,7 +209,7 @@
 <section data-v="livre">
   <div class="card">
     <div class="top"><h2 id="bookTitle" style="margin:0">Le livre de notre histoire</h2>
-      <div class="row" style="margin:0"><button class="ghost" id="bkRead">Lire</button><button class="ghost" id="bkToc">Sommaire</button><button id="bkNew">Nouveau chapitre</button></div></div>
+      <div class="row" style="margin:0"><button class="ghost" id="bkRead">Lire</button><button class="ghost" id="bkToc">Sommaire</button><button class="ghost" id="bkPdf">📄 PDF</button><button id="bkNew">Nouveau chapitre</button></div></div>
   </div>
   <div id="bkTocView" class="card"><ul class="list toc" id="toc"></ul></div>
   <div id="bkReadView" hidden>
@@ -205,6 +236,21 @@
     <div class="row"><button id="noteBtn">Envoyer</button></div>
   </div>
   <div class="card"><ul class="list" id="notes"></ul></div>
+</section>
+
+<section data-v="lettres">
+  <div class="card">
+    <h2>Écrire une lettre à ouvrir plus tard</h2>
+    <p class="mute">Elle reste scellée : l'autre voit l'enveloppe, mais ne peut la lire qu'à la date choisie.</p>
+    <input id="lTitle" maxlength="120" placeholder="Titre (ex. Pour le jour de nos retrouvailles)">
+    <textarea id="lBody" class="reading" maxlength="20000" placeholder="Mon cœur…"></textarea>
+    <div class="row"><label style="flex:1 1 220px">À ouvrir le<input type="datetime-local" id="lWhen"></label>
+      <span class="lpresets" id="lPresets"></span></div>
+    <div class="row"><button id="lSend">✉️ Sceller la lettre</button><span class="mute" id="lMsg"></span></div>
+  </div>
+  <div class="card"><h2>Pour toi</h2><div class="letters" id="lForMe"></div></div>
+  <div class="card" id="lReadCard" hidden><div class="letterRead" id="lRead"></div><div class="row center"><button class="ghost" id="lClose">Refermer</button></div></div>
+  <div class="card"><h2>Mes lettres envoyées</h2><div class="letters" id="lMine"></div></div>
 </section>
 
 <section data-v="souvenirs">
@@ -380,6 +426,13 @@
 
 <section data-v="dates">
   <div class="card">
+    <h2>Nos dates importantes</h2>
+    <div class="events" id="events"></div>
+    <div class="row"><select id="eEmoji" style="flex:0 0 80px" aria-label="Emoji"><option>💖</option><option>💍</option><option>🎂</option><option>✈️</option><option>🎉</option><option>🌹</option><option>⭐</option><option>📅</option></select><input id="eTitle" maxlength="120" placeholder="Ex. Notre anniversaire"><input type="date" id="eDay" style="flex:0 1 180px"></div>
+    <div class="row"><label class="inl"><input type="checkbox" id="eYearly" checked style="width:auto;margin:0"> Tous les ans</label><button id="eAdd">Ajouter</button></div>
+    <p class="mute">Le jour J, vous recevez tous les deux une notification (si elles sont activées).</p>
+  </div>
+  <div class="card">
     <h2>Planifier un date à distance</h2>
     <div class="row"><select id="dIdea"></select></div>
     <div class="row"><input id="dTitle" maxlength="200" placeholder="Ou ton idée à toi"><input type="datetime-local" id="dWhen" style="flex:0 1 230px"></div>
@@ -400,8 +453,8 @@
       <label>Phrase sur la photo<input id="tCover" maxlength="80" placeholder="Depuis le premier jour"></label>
       <label>Date des retrouvailles<input type="datetime-local" id="sReunion"></label>
       <label>Loin l'un de l'autre depuis<input type="date" id="sSince"></label>
+      <label>Ensemble depuis<input type="date" id="sTogether"></label>
       <label>Ma ville<input id="sA" maxlength="40" placeholder="Cotonou"></label>
-      <label>Sa ville<input id="sB" maxlength="40" placeholder="Paris"></label>
       <label>Photo de couverture<input type="file" id="tPhoto" accept="image/*"></label>
     </div>
     <div class="row"><button id="saveSettings">Enregistrer</button><button class="ghost" id="rmCover">Retirer la photo</button><span class="mute" id="sMsg"></span></div>
@@ -417,6 +470,33 @@
     <div class="row"><button class="ghost" id="saveTurn">Enregistrer le relais</button></div>
   </div>
   <div class="card">
+    <h2>Notifications</h2>
+    <p class="mute" id="pushInfo">Recevez les appels, mots doux, lettres et rappels même quand l'app est fermée.</p>
+    <div class="row"><button id="pushBtn">🔔 Activer les notifications</button><button class="ghost" id="pushTest" hidden>Envoyer un test</button></div>
+  </div>
+  <div class="card" id="installCard">
+    <h2>Installer l'app</h2>
+    <p class="mute" id="installInfo"></p>
+    <div class="row"><button id="installBtn" hidden>📲 Installer « Nous deux »</button></div>
+  </div>
+  <div class="card">
+    <h2>Apparence et données</h2>
+    <div class="row"><label class="inl">Thème <select id="themeSel" style="width:auto;margin:0"><option value="">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label></div>
+    <div class="row"><label class="inl"><input type="checkbox" id="ecoChk" style="width:auto;margin:0"> Économie de données pour les appels (image plus légère, idéal en 4G)</label></div>
+  </div>
+  <div class="card">
+    <h2>Mon compte</h2>
+    <div class="grid">
+      <label>Nouveau mot de passe<div class="pw"><input type="password" id="cPass" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></label>
+      <label>Confirme le mot de passe<div class="pw"><input type="password" id="cPass2" autocomplete="new-password" minlength="6"><button type="button" class="eye" data-eye="cPass2" aria-label="Afficher le mot de passe" aria-pressed="false">👁️</button></div></label>
+    </div>
+    <div class="row"><button class="ghost" id="cPassBtn">Changer mon mot de passe</button><span class="mute" id="cMsg2"></span></div>
+    <details class="danger-zone"><summary>Supprimer mon compte</summary>
+      <p class="mute">Ton compte est supprimé définitivement. Si tu es la dernière personne de votre espace, tous vos contenus (livre, photos, lettres, jeux…) sont aussi supprimés. Cette action est irréversible.</p>
+      <div class="row"><input id="delConfirm" placeholder="Écris SUPPRIMER" autocomplete="off"><button class="danger" id="delBtn">Supprimer définitivement</button></div>
+    </details>
+  </div>
+  <div class="card">
     <h2>Notre espace</h2>
     <p>Code d'invitation : <b id="coupleCode" class="code"></b> <span class="mute" id="coupleMembers"></span></p>
     <div class="row"><button class="ghost" id="logout">Se déconnecter</button></div>
@@ -428,8 +508,9 @@
   <div class="miniVids" id="miniVids"></div>
   <div class="miniBar"><a href="#appel" class="btn" title="Revenir à l'appel">📞<span class="lbl"> Appel</span></a><button class="ghost" id="miniMic" title="Micro">🎙️</button><button class="danger" id="miniEnd" title="Raccrocher">✕</button><button class="ghost" id="miniMove" title="Déplacer">⇄</button></div>
 </div>
+<div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=19"></script>
+<script type="module" src="js/app.js?v=20"></script>
 </body>
 </html>

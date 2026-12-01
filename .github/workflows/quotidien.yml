@@ -1,0 +1,19 @@
+# Chaque jour : garde le projet Supabase éveillé (sinon il se met en pause après
+# une semaine sans activité) et envoie les rappels des dates importantes / lettres.
+name: Tâche quotidienne
+on:
+  schedule:
+    - cron: '17 6 * * *'   # 7 h 17 au Bénin
+  workflow_dispatch:
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Réveil + rappels
+        env:
+          URL: https://kpcgrggzdtzhpqemintg.supabase.co
+          KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwY2dyZ2d6ZHR6aHBxZW1pbnRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA2NTk3NzYsImV4cCI6MjA3NjIzNTc3Nn0.PFnFCVAGVMkH_Kohhu34D7kBWFJPgMJXZWMC1W7-Rkw
+        run: |
+          curl -sf -X POST "$URL/rest/v1/rpc/keepalive" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'
+          echo
+          curl -sf -X POST "$URL/functions/v1/daily" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{}'

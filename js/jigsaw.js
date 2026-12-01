@@ -1,4 +1,4 @@
-import { st, $, esc, toast, floatEmo, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send } from './core.js?v=19';
+import { st, $, esc, toast, floatEmo, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=20';
 
 /* =========================================================
    Vrai puzzle : pièces à encoches, glisser-déposer, mode
@@ -224,6 +224,7 @@ export function initJigsaw() {
     const o = partner()?.user_id;
     const id = Date.now().toString(36);
     saveGame('jig', { id, mode: $('jMode').value, cols, rows, seed: Math.floor(Math.random() * 1e9), img: t === 'p' ? { t: 'p', v } : { t: 'w', v: id }, start: Date.now() + 1500, players: o ? [st.me, o] : [st.me], by: st.me });
+    notify('game', `Un puzzle de ${cols * rows} pièces (${$('jMode').value === 'race' ? 'course' : 'ensemble'})`, { force: true });
   };
   $('jQuit').onclick = () => { show(false); };
   $('jZoomIn').onclick = () => { zoom = Math.min(4, zoom * 1.25); layout(); };

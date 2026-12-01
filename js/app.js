@@ -1,12 +1,13 @@
 import { sb, st, $, esc, fmt, uid, toast, floatEmo, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES } from './core.js?v=19';
-import { initGames } from './games.js?v=19';
-import { initGames2 } from './games2.js?v=19';
-import { initCall } from './call.js?v=19';
-import { initDessin } from './dessin.js?v=19';
-import { initJigsaw } from './jigsaw.js?v=19';
-import { initBooth } from './booth.js?v=19';
-import { initCinema } from './cinema.js?v=19';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=20';
+import { initGames } from './games.js?v=20';
+import { initGames2 } from './games2.js?v=20';
+import { initCall } from './call.js?v=20';
+import { initExtras } from './extras.js?v=20';
+import { initDessin } from './dessin.js?v=20';
+import { initJigsaw } from './jigsaw.js?v=20';
+import { initBooth } from './booth.js?v=20';
+import { initCinema } from './cinema.js?v=20';
 
 /* =========================================================
    Connexion
@@ -55,7 +56,7 @@ $('authForm').onsubmit = async e => {
 const logout = async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); };
 $('logout').onclick = logout; $('oLogout').onclick = logout;
 
-function show(which) { ['auth', 'onboard', 'app'].forEach(id => $(id).hidden = id !== which); }
+function show(which) { if (recoveryMode && which !== 'recover') return; ['auth', 'onboard', 'app', 'recover'].forEach(id => $(id).hidden = id !== which); }
 
 /* =========================================================
    Espace du couple
@@ -94,16 +95,16 @@ async function boot() {
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !booted) boot(); if (ev === 'SIGNED_OUT') show('auth'); });
 
 async function loadMembers() {
-  const { data } = await sb.from('members').select('user_id,display_name').eq('couple_id', st.couple.id);
+  const { data } = await sb.from('members').select('user_id,display_name,tz,city,mood,mood_at').eq('couple_id', st.couple.id);
   st.members = data || [];
   $('coupleCode').textContent = st.couple.code;
   $('coupleMembers').textContent = st.members.length < 2 ? '— donne ce code à ton chéri pour qu\'il te rejoigne' : '— ' + st.members.map(m => m.display_name || '?').join(' & ');
   const me = st.members.find(m => m.user_id === st.me); $('tName').value = me?.display_name || '';
-  dispatch('members');
+  dispatch('members'); drawArc();
 }
 async function loadSettings() {
   const { data } = await sb.from('settings').select('data').eq('couple_id', st.couple.id).maybeSingle();
-  st.settings = data?.data || {}; applyTheme(); fillSettings();
+  st.settings = data?.data || {}; applyTheme(); fillSettings(); dispatch('settings');
 }
 async function loadGames() {
   const { data } = await sb.from('game_state').select('key,data').eq('couple_id', st.couple.id);
@@ -118,7 +119,7 @@ function subscribe() {
   const later = (k, fn) => { clearTimeout(timers[k]); timers[k] = setTimeout(fn, 150); };
   TABLES.forEach(t => dbc.on('postgres_changes', { event: '*', schema: 'public', table: t, filter: f }, () => later(t, () => loadTable(t))));
   dbc.on('postgres_changes', { event: '*', schema: 'public', table: 'game_state', filter: f }, p => { const r = p.new; if (r && r.key) setGameLocal(r.key, r.data); });
-  dbc.on('postgres_changes', { event: '*', schema: 'public', table: 'settings', filter: f }, p => { if (p.new?.data) { st.settings = p.new.data; applyTheme(); fillSettings(); } });
+  dbc.on('postgres_changes', { event: '*', schema: 'public', table: 'settings', filter: f }, p => { if (p.new?.data) { st.settings = p.new.data; applyTheme(); fillSettings(); dispatch('settings'); } });
   dbc.on('postgres_changes', { event: '*', schema: 'public', table: 'members', filter: f }, () => later('members', loadMembers));
   dbc.subscribe();
 
@@ -131,12 +132,12 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => dispatch(ev, payload)));
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => dispatch(ev, payload)));
   ch.on('presence', { event: 'sync' }, () => {
     const ids = Object.keys(ch.presenceState());
     const here = ids.some(id => id !== st.me);
     const o = $('online'); o.textContent = here ? '● ' + partnerName() + ' est là' : 'Seul·e ici'; o.classList.toggle('on', here);
-    dispatch('presence', here);
+    st.partnerHere = here; dispatch('presence', here);
   });
   const join = async () => {
     const { data: { session } } = await sb.auth.getSession();
@@ -153,7 +154,7 @@ sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'TOKEN_REFRESHED' && sess) 
 /* =========================================================
    Navigation
    ========================================================= */
-const views = ['nous', 'appel', 'livre', 'mots', 'souvenirs', 'jeux', 'cine', 'dates', 'style'];
+const views = ['nous', 'appel', 'livre', 'mots', 'lettres', 'souvenirs', 'jeux', 'cine', 'dates', 'style'];
 function route() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nous';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v));
@@ -190,23 +191,23 @@ function applyTheme() {
 }
 function fillSettings() {
   const S = st.settings;
-  $('sReunion').value = S.reunion || ''; $('sSince').value = S.since || ''; $('sA').value = S.cityA || ''; $('sB').value = S.cityB || '';
+  $('sReunion').value = S.reunion || ''; $('sSince').value = S.since || ''; $('sA').value = (st.members.find(m => m.user_id === st.me) || {}).city || ''; $('sTogether').value = S.together || '';
   $('tTitle').value = S.title || ''; $('tBook').value = S.bookTitle || ''; $('tCover').value = S.coverText || '';
   $('turnUrl').value = S.turn?.urls || ''; $('turnUser').value = S.turn?.username || ''; $('turnPass').value = S.turn?.credential || '';
 }
 async function saveSettings(patch) {
-  st.settings = { ...st.settings, ...patch }; applyTheme();
+  st.settings = { ...st.settings, ...patch }; applyTheme(); dispatch('settings');
   const { error } = await sb.from('settings').upsert({ couple_id: st.couple.id, data: st.settings, updated_at: new Date().toISOString() });
   if (error) { oops(error); return false; } return true;
 }
 $('pals').onclick = e => { const b = e.target.closest('[data-pal]'); if (b) saveSettings({ pal: b.dataset.pal }); };
 $('fonts').onclick = e => { const b = e.target.closest('[data-font]'); if (b) saveSettings({ font: b.dataset.font }); };
 $('saveSettings').onclick = async () => {
-  const patch = { reunion: $('sReunion').value, since: $('sSince').value, cityA: $('sA').value.trim(), cityB: $('sB').value.trim(), title: $('tTitle').value.trim(), bookTitle: $('tBook').value.trim(), coverText: $('tCover').value.trim() };
+  const patch = { reunion: $('sReunion').value, since: $('sSince').value, together: $('sTogether').value, title: $('tTitle').value.trim(), bookTitle: $('tBook').value.trim(), coverText: $('tCover').value.trim() };
   const f = $('tPhoto').files[0];
   if (f) { $('sMsg').textContent = 'Envoi de la photo…'; try { patch.cover = await uploadPhoto(f, 'cover'); $('tPhoto').value = ''; } catch (e) { $('sMsg').textContent = 'Photo non envoyée.'; } }
   const name = $('tName').value.trim().slice(0, 40);
-  if (name) await sb.from('members').update({ display_name: name }).eq('user_id', st.me);
+  await sb.from('members').update({ ...(name ? { display_name: name } : {}), city: $('sA').value.trim().slice(0, 40) }).eq('user_id', st.me);
   if (await saveSettings(patch)) { $('sMsg').textContent = ''; toast('Enregistré ♥'); loadMembers(); }
 };
 $('rmCover').onclick = () => saveSettings({ cover: '' });
@@ -215,6 +216,8 @@ $('saveTurn').onclick = () => saveSettings({ turn: { urls: $('turnUrl').value.tr
 /* =========================================================
    Accueil : compte à rebours, signe
    ========================================================= */
+const myCity = () => (st.members.find(m => m.user_id === st.me) || {}).city || '';
+const hisCity = () => (st.members.find(m => m.user_id !== st.me) || {}).city || '';
 function drawArc() {
   const s = $('arc'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
   const S = st.settings, r = Date.parse(S.reunion || ''), sn = Date.parse(S.since || ''); let p = 0.5;
@@ -225,8 +228,8 @@ function drawArc() {
   s.innerHTML = `<path d="M${x1} ${y} Q${cx} ${cy} ${x2} ${y}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
   <path d="M${x1} ${y} Q${cx} ${cy} ${x2} ${y}" fill="none" stroke="var(--a)" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="${p} 1"/>
   <circle cx="${x1}" cy="${y}" r="9" fill="var(--b)"/><circle cx="${x2}" cy="${y}" r="9" fill="var(--a)"/>
-  <text x="${x1}" y="${y + 32}" text-anchor="middle" fill="var(--ink)" style="font-family:var(--disp)" font-size="${fs}" font-weight="700">${esc(S.cityA || 'Moi')}</text>
-  <text x="${x2}" y="${y + 32}" text-anchor="middle" fill="var(--ink)" style="font-family:var(--disp)" font-size="${fs}" font-weight="700">${esc(S.cityB || 'Toi')}</text>
+  <text x="${x1}" y="${y + 32}" text-anchor="middle" fill="var(--ink)" style="font-family:var(--disp)" font-size="${fs}" font-weight="700">${esc(myCity() || S.cityA || 'Moi')}</text>
+  <text x="${x2}" y="${y + 32}" text-anchor="middle" fill="var(--ink)" style="font-family:var(--disp)" font-size="${fs}" font-weight="700">${esc(hisCity() || S.cityB || partnerName())}</text>
   <g transform="translate(${bx} ${by}) rotate(${ang})"><path d="M-14 0 L14 0 M2 0 L-6 -11 M2 0 L-6 11 M-12 0 L-16 -6 M-12 0 L-16 6" stroke="var(--b)" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>`;
 }
 new ResizeObserver(drawArc).observe($('arc'));
@@ -242,7 +245,7 @@ function tick() {
 }
 setInterval(tick, 500); setInterval(drawArc, 60000);
 
-$('pingBtn').onclick = async () => { await saveGame('ping', { by: st.me, at: Date.now() }); send('ping', {}); toast('♥ envoyé'); };
+$('pingBtn').onclick = async () => { await saveGame('ping', { by: st.me, at: Date.now() }); send('ping', {}); toast('♥ envoyé'); notify('ping', 'Un petit cœur pour toi ♥'); };
 listen('ping', () => { floatEmo('❤️'); toast(partnerName() + ' pense à toi ♥'); });
 onGame('ping', p => { $('pingInfo').textContent = p.by === st.me ? 'Tu as envoyé un ♥ ' + fmt(p.at) : nameOf(p.by) + ' pense à toi ♥ ' + fmt(p.at); });
 
@@ -253,7 +256,7 @@ onTable('notes', rows => {
   $('notes').innerHTML = rows.length ? rows.map(n => `<li><div><p class="hand" style="margin:0">${esc(n.body)}</p><span class="mute">${esc(nameOf(n.author))} · ${esc(fmt(n.created_at))}</span></div>${n.author === st.me ? `<button class="x" data-del="notes:${esc(n.id)}" aria-label="Supprimer">✕</button>` : ''}</li>`).join('') : '<li class="mute">Aucun mot doux pour l\'instant. Écris le premier.</li>';
   const last = rows[0]; $('lastNote').textContent = last ? last.body : 'Pas encore de mot doux.'; $('lastNoteBy').textContent = last ? '— ' + nameOf(last.author) + ', ' + fmt(last.created_at) : '';
 });
-$('noteBtn').onclick = async () => { const t = $('noteText').value.trim(); if (!t) return; await q(sb.from('notes').insert({ couple_id: st.couple.id, body: t })); $('noteText').value = ''; toast('Mot doux envoyé'); loadTable('notes'); };
+$('noteBtn').onclick = async () => { const t = $('noteText').value.trim(); if (!t) return; await q(sb.from('notes').insert({ couple_id: st.couple.id, body: t })); $('noteText').value = ''; toast('Mot doux envoyé'); loadTable('notes'); notify('note', t); };
 
 /* =========================================================
    Souvenirs
@@ -271,7 +274,7 @@ $('photoBtn').onclick = async () => {
     try { const path = await uploadPhoto(f); await q(sb.from('memories').insert({ couple_id: st.couple.id, path, caption: cap })); }
     catch (e) { $('photoMsg').textContent = 'Échec de l\'envoi d\'une photo (15 Mo max).'; }
   }
-  $('photo').value = ''; $('caption').value = ''; $('photoMsg').textContent = 'Ajouté ♥'; loadTable('memories');
+  $('photo').value = ''; $('caption').value = ''; $('photoMsg').textContent = 'Ajouté ♥'; loadTable('memories'); notify('photo', cap || (files.length > 1 ? files.length + ' nouvelles photos' : 'Une nouvelle photo'));
 };
 
 /* Suppression générique */
@@ -342,7 +345,7 @@ $('cSave').onclick = async () => {
   if (f) { $('cMsg').textContent = 'Envoi de la photo…'; try { row.photo_path = await uploadPhoto(f, 'chap'); } catch (e) { $('cMsg').textContent = 'Photo non envoyée.'; return; } }
   try {
     if (old) await q(sb.from('chapters').update(row).eq('id', old.id));
-    else await q(sb.from('chapters').insert(row));
+    else { await q(sb.from('chapters').insert(row)); notify('book', row.title || 'Un nouveau chapitre'); }
   } catch (e) { return; }
   if (!old) try { localStorage.removeItem('nd-draft'); } catch (e) { }
   toast('Chapitre enregistré'); bookMode('toc'); loadTable('chapters');
@@ -413,5 +416,6 @@ initCinema();
 initBooth();
 initJigsaw();
 initDessin();
+initExtras();
 route();
 boot();

@@ -1,4 +1,4 @@
-import { sb, st, $, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q } from './core.js?v=19';
+import { sb, st, $, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=20';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -35,12 +35,23 @@ function buttons() {
 async function getCam(audio = true) {
   if (local) return local;
   try {
-    local = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: audio ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(micId() ? { deviceId: { exact: micId() } } : {}) } : false });
+    local = await navigator.mediaDevices.getUserMedia({ video: eco() ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 15, max: 20 } } : { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: audio ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(micId() ? { deviceId: { exact: micId() } } : {}) } : false });
   } catch (e) {
     toast('Autorise la caméra et le micro dans ton navigateur.'); throw e;
   }
   vL.srcObject = local; vL.hidden = false; buttons(); meter(local, vL, true); silentSince = 0; silentWarned = false; listDevices();
   return local;
+}
+
+/* --- Économie de données : débit vidéo réduit (4G) --- */
+const eco = () => { try { return localStorage.getItem('nd-eco') === '1'; } catch (e) { return false; } };
+export function applyEco() {
+  if (!pc) return;
+  for (const s of pc.getSenders()) {
+    if (s.track?.kind !== 'video') continue;
+    const isScreen = screen && screen.getVideoTracks().includes(s.track);
+    try { const p = s.getParameters(); p.encodings ||= [{}]; if (!p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = eco() ? (isScreen ? 900000 : 300000) : undefined; if (!eco()) delete p.encodings[0].maxBitrate; s.setParameters(p).catch(() => { }); } catch (e) { }
+  }
 }
 
 function makePC() {
@@ -65,6 +76,7 @@ function makePC() {
     else if (s === 'failed') { info('La connexion a échoué. Nouvel essai… (si ça persiste, ajoute un relais TURN dans Réglages)'); try { pc.restartIce(); } catch (e) { } }
   };
   local?.getTracks().forEach(t => pc.addTrack(t, local));
+  applyEco();
   buttons();
   return pc;
 }
@@ -191,7 +203,7 @@ async function startCall() {
   if (!st.live) { toast('Connexion temps réel pas encore prête, réessaie dans quelques secondes.'); local?.getTracks().forEach(t => t.stop()); local = null; vL.srcObject = null; buttons(); return; }
   inCall = true; info(''); placeVideos();
   stageMsg(here ? 'Ça sonne chez ' + partnerName() + '…' : partnerName() + ' n\'a pas l\'app ouverte : la sonnerie arrivera dès qu\'il l\'ouvre.');
-  send('call-ring', {}); buttons();
+  send('call-ring', {}); buttons(); notify('call', 'Décroche vite ♥', { force: !here });
   clearTimeout(startCall.t); startCall.t = setTimeout(() => { if (inCall && !pc) { stageMsg(partnerName() + ' ne répond pas. Réessaie plus tard ♥'); } }, 45000);
 }
 async function answer() {
@@ -223,6 +235,7 @@ async function startShare() {
   const hasAudio = screen.getAudioTracks().length > 0;
   send('screen', { on: true, id: screen.id, audio: hasAudio });
   screenSenders = screen.getTracks().map(t => pc.addTrack(t, screen));
+  applyEco();
   routeStreams(); dispatch('cine-auto', true);
   screen.getVideoTracks()[0].addEventListener('ended', () => stopShare());
   const safari = /^((?!chrome|android|crios|edg).)*safari/i.test(navigator.userAgent);

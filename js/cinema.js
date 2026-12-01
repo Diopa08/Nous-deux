@@ -1,4 +1,4 @@
-import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partnerName, q, listen, send, onTable, loadTable } from './core.js?v=19';
+import { sb, st, $, esc, fmt, toast, floatEmo, nameOf, partnerName, q, listen, send, onTable, loadTable, notify } from './core.js?v=20';
 
 /* =========================================================
    Mode ciné : film en grand, visages en bulles, chat et réactions
@@ -53,7 +53,7 @@ export function initCinema() {
     pop(st.me, body);
     try { await q(sb.from('chat').insert({ couple_id: st.couple.id, body: body.slice(0, 500) }), 'Message non envoyé.'); }
     catch (err) { $('chatIn').value = body; return; }
-    send('chat-new', {});
+    send('chat-new', {}); notify('chat', body);
     loadTable('chat');
   };
   listen('chat-new', () => loadTable('chat'));

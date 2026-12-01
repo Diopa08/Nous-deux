@@ -1,4 +1,4 @@
-import { sb, st, $, esc, norm, toast, floatEmo, nameOf, partner, partnerName, q, onGame, saveGame, onTable, loadTable, listen, send, signedUrls, uploadPhoto, uid } from './core.js?v=19';
+import { sb, st, $, esc, norm, toast, floatEmo, nameOf, partner, partnerName, q, onGame, saveGame, onTable, loadTable, listen, send, signedUrls, uploadPhoto, uid, notify } from './core.js?v=20';
 
 /* =========================================================
    Dessin à deux : outils, fond / photo, galerie,
@@ -182,6 +182,7 @@ function renderPictio() {
   $('pGuesses').innerHTML = (p.guesses || []).slice(-10).map(g => `<span>${esc(g)}</span>`).join('');
 }
 function newRound(next) {
+  if (!next) notify('game', 'Une partie de devinettes en dessin', { force: true });
   const p = pic(), o = partner()?.user_id;
   const drawer = next && p ? (p.drawer === st.me ? (o || st.me) : st.me) : st.me;
   const word = WORDS[Math.floor(Math.random() * WORDS.length)];
