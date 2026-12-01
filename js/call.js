@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=36';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=37';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -97,7 +97,8 @@ function routeStreams() {
     if (!scr) for (const [id, s] of remoteStreams) if (id !== remoteCamId) { scr = s; break; }
   }
   vS.hidden = !scr;
-  if (scr && vS.srcObject !== scr) { vS.srcObject = scr; vS.muted = false; resume(); }
+  if (scr && vS.srcObject !== scr) { vS.srcObject = scr; resume(); }
+  screenAudio(scr);
   if (!scr) vS.srcObject = null;
   stage.classList.toggle('sharing', !!scr);
   if (scr) stageMsg('');
@@ -148,6 +149,27 @@ requestAnimationFrame(meterLoop);
 /* --- Voix de l'autre : passe par un amplificateur (volume jusqu'à 400 %) --- */
 let voiceGain = null, voiceSrc = null, voiceDest = null;
 const micId = () => { try { return localStorage.getItem('nd-mic') || ''; } catch (e) { return ''; } };
+/* --- Son du partage d'écran reçu : retard réglable pour le caler sur l'image --- */
+const aS = $('aScreen');
+let scrSrc = null, scrDelay = null, scrDest = null, syncMs = 0, scrNow = null;
+try { syncMs = +localStorage.getItem('nd-sync') || 0; } catch (e) { }
+function screenAudio(scr) {
+  const has = !!(scr && scr.getAudioTracks().length);
+  $('syncWrap').hidden = !has;
+  try { scrSrc?.disconnect(); } catch (e) { } scrSrc = null;
+  if (!has || !syncMs) { aS.srcObject = null; vS.muted = !!screen; scrNow = scr; return; }
+  // son retardé : passe par Web Audio, la vidéo reste muette
+  try {
+    meterCtx ||= new AudioContext();
+    scrDelay ||= meterCtx.createDelay(2); scrDest ||= meterCtx.createMediaStreamDestination();
+    scrDelay.delayTime.value = syncMs / 1000;
+    scrSrc = meterCtx.createMediaStreamSource(new MediaStream(scr.getAudioTracks()));
+    scrSrc.connect(scrDelay); try { scrDelay.disconnect(); } catch (e) { } scrDelay.connect(scrDest);
+    aS.srcObject = scrDest.stream; vS.muted = true; meterCtx.resume?.(); aS.play?.().catch(() => { });
+  } catch (e) { aS.srcObject = null; vS.muted = false; }
+  scrNow = scr;
+}
+const screenMuted = () => !!screen || !!(syncMs && scrSrc);
 function voiceBoost(stream) {
   try {
     meterCtx ||= new AudioContext();
@@ -188,7 +210,7 @@ async function switchMic(id) {
 function resume() {
   let blocked = false;
   if (meterCtx && meterCtx.state !== 'running') meterCtx.resume().catch(() => { }).then(() => { if (meterCtx.state !== 'running') $('unmuteBtn').hidden = false; });
-  const tries = [[aR, true], [vR, false], [vL, false], [vS, !screen]];
+  const tries = [[aR, true], [aS, true], [vR, false], [vL, false], [vS, !screen]];
   return Promise.all(tries.map(([el]) => el.srcObject && el.paused ? el.play().catch(() => { blocked = true; }) : null)).then(() => { $('unmuteBtn').hidden = !blocked; });
 }
 setInterval(() => { if (inCall) resume(); }, 2000);
@@ -259,7 +281,12 @@ async function startShare() {
   } catch (e) { return; }
   const hasAudio = screen.getAudioTracks().length > 0;
   csend('screen', { on: true, id: screen.id, audio: hasAudio });
+  // Pour un film : on privilégie la fluidité (images par seconde) plutôt que la netteté du texte,
+  // sinon la vidéo prend du retard sur le son chez celui qui regarde
+  screen.getVideoTracks().forEach(t => { try { t.contentHint = 'motion'; } catch (e) { } });
+  screen.getAudioTracks().forEach(t => { try { t.contentHint = 'music'; } catch (e) { } });
   screenSenders = screen.getTracks().map(t => pc.addTrack(t, screen));
+  for (const s of screenSenders) if (s.track?.kind === 'video') { try { const p = s.getParameters(); p.degradationPreference = 'maintain-framerate'; p.encodings ||= [{}]; if (!p.encodings.length) p.encodings = [{}]; p.encodings[0].maxFramerate = 30; s.setParameters(p).catch(() => { }); } catch (e) { } }
   applyEco();
   routeStreams(); dispatch('cine-auto', true);
   screen.getVideoTracks()[0].addEventListener('ended', () => stopShare());
@@ -328,15 +355,15 @@ export function initCall() {
   $('micBtn').onclick = () => { const a = local?.getAudioTracks()[0]; if (a) { a.enabled = !a.enabled; buttons(); } };
   $('camBtn').onclick = () => { const v = local?.getVideoTracks()[0]; if (v) { v.enabled = !v.enabled; buttons(); } };
   $('shareBtn').onclick = () => screen ? stopShare() : startShare();
-  $('unmuteBtn').onclick = () => { aR.muted = false; if (!screen) vS.muted = false; meterCtx?.resume(); resume(); };
+  $('unmuteBtn').onclick = () => { aR.muted = false; aS.muted = false; vS.muted = screenMuted(); meterCtx?.resume(); resume(); };
   document.addEventListener('click', () => { if (meterCtx && meterCtx.state !== 'running') meterCtx.resume().catch(() => { }); });
   $('volIn').oninput = () => { const v = +$('volIn').value; $('volVal').textContent = v + ' %'; if (voiceGain) voiceGain.gain.value = v / 100; try { localStorage.setItem('nd-vol', v); } catch (e) { } };
   try { const v = localStorage.getItem('nd-vol'); if (v) { $('volIn').value = v; $('volVal').textContent = v + ' %'; } } catch (e) { }
   $('micSel').onchange = () => switchMic($('micSel').value);
-  $('outSel').onchange = () => { const id = $('outSel').value; [aR, vS].forEach(el => el.setSinkId?.(id).catch(() => toast('Sortie audio indisponible'))); };
+  $('outSel').onchange = () => { const id = $('outSel').value; [aR, aS, vS].forEach(el => el.setSinkId?.(id).catch(() => toast('Sortie audio indisponible'))); };
   navigator.mediaDevices?.addEventListener?.('devicechange', listDevices);
   listDevices();
-  vS.addEventListener('click', () => { if (!screen) vS.muted = false; vS.play?.().catch(() => { }); info(''); });
+  vS.addEventListener('click', () => { vS.muted = screenMuted(); vS.play?.().catch(() => { }); info(''); });
   $('fullBtn').onclick = () => { const c = $('cinema'); if (document.fullscreenElement) document.exitFullscreen(); else (c.requestFullscreen || c.webkitRequestFullscreen)?.call(c)?.catch?.(() => { }); };
   listen('call-ring', p => { if (inCall) { if (!pc) { peerDev = p.dev; makePC(); csend('call-join', {}); } } else if (!st.otherCall) { ringDev = p.dev; showRing(true); } });
   listen('call-join', p => { if (!inCall) return; if (!pc) { peerDev = p.dev; stageMsg('Connexion…'); makePC(); } else if (p.dev && p.dev !== peerDev) resetPeer(p.dev); });
@@ -346,7 +373,9 @@ export function initCall() {
   listen('call-end', p => { if (inCall && !fromPeer(p)) return; if (ringing) showRing(false); if (inCall) { hangup(false); toast(p.declined ? partnerName() + ' ne peut pas maintenant' : partnerName() + ' a raccroché'); } });
   listen('sig', p => { if (fromPeer(p)) onSig(p); });
   listen('mic', p => fromPeer(p) && info(p.silent ? 'Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
-  listen('screen', p => { if (!fromPeer(p)) return; remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = false; resume(); } });
+  listen('screen', p => { if (!fromPeer(p)) return; remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = screenMuted(); resume(); } });
+  $('syncIn').value = syncMs; $('syncVal').textContent = syncMs + ' ms';
+  $('syncIn').oninput = () => { syncMs = +$('syncIn').value; $('syncVal').textContent = syncMs + ' ms'; try { localStorage.setItem('nd-sync', syncMs); } catch (e) { } if (scrDelay && scrSrc) scrDelay.delayTime.value = syncMs / 1000; else screenAudio(scrNow); if (!syncMs) screenAudio(scrNow); };
   listen('presence', h => { const was = here; here = h; if (h && !was && inCall && !pc) send('call-ring', {}); });
   // un autre appareil de l'autre vient de s'ouvrir (ex. depuis la notification) : on le fait sonner aussi
   listen('peer-join', () => { if (inCall && !pc) send('call-ring', {}); });

@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <div class="stripe"></div>
@@ -137,7 +137,7 @@
   <div class="stage" id="stage">
     <video id="vScreen" class="vscreen" playsinline autoplay hidden></video>
     <video id="vRemote" class="vremote" playsinline autoplay muted></video>
-    <audio id="aRemote" autoplay></audio>
+    <audio id="aRemote" autoplay></audio><audio id="aScreen" autoplay></audio>
     <button class="unmute" id="unmuteBtn" hidden>Activer le son</button>
     <video id="vLocal" class="vlocal" playsinline autoplay muted></video>
     <div class="stageMsg" id="stageMsg">Lance un appel : ton chéri reçoit une sonnerie dans l'app.</div>
@@ -168,6 +168,7 @@
     <label>Mon micro<select id="micSel"><option value="">Micro par défaut</option></select></label>
     <label>Sortie<select id="outSel"><option value="">Haut-parleur par défaut</option></select></label>
     <label>Volume de sa voix <b id="volVal">100 %</b><input type="range" id="volIn" min="0" max="400" step="10" value="100"></label>
+    <label id="syncWrap" hidden title="Si le son du film arrive avant l'image, augmente ce réglage jusqu'à ce que les lèvres et la voix soient synchro.">Retarder le son du partage <b id="syncVal">0 ms</b><input type="range" id="syncIn" min="0" max="1500" step="50" value="0"></label>
   </div>
   <p class="mute center" id="callInfo"></p>
   <div class="card" id="boothPanel" hidden>
@@ -560,6 +561,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=36"></script>
+<script type="module" src="js/app.js?v=37"></script>
 </body>
 </html>

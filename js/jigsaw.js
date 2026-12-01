@@ -1,4 +1,4 @@
-import { st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=36';
+import { st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, onTable, listen, send, notify } from './core.js?v=37';
 
 /* =========================================================
    Vrai puzzle : pièces à encoches, glisser-déposer, mode
