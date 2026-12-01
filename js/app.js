@@ -1,15 +1,15 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=28';
-import { initGames } from './games.js?v=28';
-import { initGames2 } from './games2.js?v=28';
-import { initCall } from './call.js?v=28';
-import { initExtras } from './extras.js?v=28';
-import { initDessin } from './dessin.js?v=28';
-import { initJigsaw } from './jigsaw.js?v=28';
-import { initBooth } from './booth.js?v=28';
-import { initCinema } from './cinema.js?v=28';
-import { initEscape } from './escape.js?v=28';
-import { initRecap, isArchived } from './recap.js?v=28';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=29';
+import { initGames } from './games.js?v=29';
+import { initGames2 } from './games2.js?v=29';
+import { initCall } from './call.js?v=29';
+import { initExtras } from './extras.js?v=29';
+import { initDessin } from './dessin.js?v=29';
+import { initJigsaw } from './jigsaw.js?v=29';
+import { initBooth } from './booth.js?v=29';
+import { initCinema } from './cinema.js?v=29';
+import { initEscape } from './escape.js?v=29';
+import { initRecap, isArchived } from './recap.js?v=29';
 
 /* =========================================================
    Connexion

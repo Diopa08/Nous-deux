@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=28';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=29';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -297,7 +297,30 @@ export function initCall() {
   listen('view', v => { view = v; placeVideos(); });
   $('miniEnd').onclick = () => hangup();
   $('miniMic').onclick = () => { $('micBtn').click(); const a = local?.getAudioTracks()[0]; $('miniMic').classList.toggle('sel', !!(a && !a.enabled)); $('miniMic').title = a && !a.enabled ? 'Micro coupé' : 'Micro'; };
-  $('miniMove').onclick = () => $('mini').classList.toggle('left');
+  // Fenêtre d'appel déplaçable partout (souris ou doigt), position mémorisée
+  const mini = $('mini');
+  const place = (x, y) => {
+    const w = mini.offsetWidth || 230, h = mini.offsetHeight || 220, m = 6;
+    x = Math.max(m, Math.min(innerWidth - w - m, x)); y = Math.max(m, Math.min(innerHeight - h - m, y));
+    mini.classList.add('placed'); mini.style.left = x + 'px'; mini.style.top = y + 'px';
+    return [x, y];
+  };
+  const restore = () => { try { const p = JSON.parse(localStorage.getItem('nd-mini') || 'null'); if (p) place(p.fx * innerWidth, p.fy * innerHeight); } catch (e) { } };
+  let drag = null;
+  mini.addEventListener('pointerdown', e => {
+    if (e.target.closest('a,button:not(.miniGrip)')) return;
+    const r = mini.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId, moved: false };
+    mini.setPointerCapture(e.pointerId); mini.classList.add('dragging'); e.preventDefault();
+  });
+  mini.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; drag.moved = true; place(e.clientX - drag.dx, e.clientY - drag.dy); });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return; drag = null; mini.classList.remove('dragging');
+    const r = mini.getBoundingClientRect(); try { localStorage.setItem('nd-mini', JSON.stringify({ fx: r.left / innerWidth, fy: r.top / innerHeight })); } catch (err) { }
+  };
+  mini.addEventListener('pointerup', end); mini.addEventListener('pointercancel', end);
+  addEventListener('resize', () => { if (mini.classList.contains('placed')) { const r = mini.getBoundingClientRect(); place(r.left, r.top); } });
+  new MutationObserver(() => { if (!mini.hidden) requestAnimationFrame(restore); }).observe(mini, { attributes: true, attributeFilter: ['hidden'] });
+  restore();
   buttons(); stageMsg('Lance un appel : ton chéri reçoit une sonnerie dans l\'app.');
   $('callBtn').onclick = () => inCall ? hangup() : ringing ? answer() : st.otherCall ? takeHere() : startCall();
   $('ringJoin').onclick = answer;

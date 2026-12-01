@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, uid, partnerName, onGame, saveGame, signedUrls, onTable, loadTable, notify, celebrate } from './core.js?v=28';
+import { sb, st, $, esc, toast, uid, partnerName, onGame, saveGame, signedUrls, onTable, loadTable, notify, celebrate } from './core.js?v=29';
 import { zipSync } from './vendor/fflate.esm.js';
 
 /* =========================================================
