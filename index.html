@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
 <div class="stripe"></div>
@@ -516,6 +516,19 @@
     <div class="row"><label class="inl">Thème <select id="themeSel" style="width:auto;margin:0"><option value="">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label></div>
     <div class="row"><label class="inl"><input type="checkbox" id="ecoChk" style="width:auto;margin:0"> Économie de données pour les appels (image plus légère, idéal en 4G)</label></div>
   </div>
+  <div class="card" id="sugCard">
+    <h2>Boîte à suggestions</h2>
+    <p class="mute">Une idée, un souci, un avis sur « Nous deux » ? Dis-le ici : chaque message est lu et aide à améliorer le site.</p>
+    <div class="row"><label class="inl">Type <select id="sugKind" style="width:auto;margin:0"><option value="idee">Idée</option><option value="probleme">Problème</option><option value="avis">Avis</option></select></label><span class="mute">Ta note du site</span><span class="sugRate" id="sugRate"></span></div>
+    <textarea id="sugBody" rows="4" maxlength="2000" placeholder="Ce que tu aimerais voir, ce qui ne marche pas, ce que tu penses…"></textarea>
+    <div class="row"><button id="sugSend">Envoyer</button><span class="mute" id="sugMsg"></span></div>
+    <div id="sugMine"></div>
+  </div>
+  <div class="card" id="sugAdmin" hidden>
+    <h2>Suggestions reçues <span class="sugCount" id="sugAdminCount"></span></h2>
+    <div class="row"><label class="inl">Afficher <select id="sugFilter" style="width:auto;margin:0"><option value="">Toutes</option><option value="nouveau">Nouvelles</option><option value="lu">Lues</option><option value="fait">Prises en compte</option></select></label><span class="mute" id="sugAdminStats"></span></div>
+    <div id="sugAdminList"></div>
+  </div>
   <div class="card">
     <h2>Mon compte</h2>
     <div class="row"><button class="ghost" data-tour>Revoir le guide du site</button><button class="ghost" data-cgu>Conditions d'utilisation</button></div>
@@ -546,6 +559,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=34"></script>
+<script type="module" src="js/app.js?v=35"></script>
 </body>
 </html>

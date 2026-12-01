@@ -1,4 +1,4 @@
-import { sb, $ } from './core.js?v=34';
+import { sb, $ } from './core.js?v=35';
 
 /* =========================================================
    Conditions d'utilisation (à accepter) + visite guidée au premier lancement
@@ -53,7 +53,7 @@ const STEPS = [
   ['souvenirs', 'Souvenirs', 'Vos photos à deux. Chaque mois terminé, téléchargez le récap : quand vous l\'avez fait tous les deux, les originaux sont supprimés pour libérer de la place, et une miniature reste.'],
   ['jeux', 'Jeux', 'Des jeux à deux, en direct : puzzle, dessin, escape games en plusieurs épisodes, Puissance 4, bataille navale, quiz… Beaucoup se jouent pendant l\'appel.'],
   ['dates', 'Dates', 'Vos dates importantes (anniversaires, retrouvailles…). Vous recevez un rappel le jour J.'],
-  ['style', 'Réglages', 'Vos dates, vos villes, les couleurs et l\'écriture du site, les notifications, le thème clair ou sombre, l\'économie de données et votre compte. Vous pouvez y revoir ce guide et les conditions d\'utilisation.'],
+  ['style', 'Réglages', 'Vos dates, vos villes, les couleurs et l\'écriture du site, les notifications, le thème clair ou sombre, l\'économie de données, votre compte et la boîte à suggestions pour donner votre avis. Vous pouvez y revoir ce guide et les conditions d\'utilisation.'],
   [null, 'C\'est parti', 'Pensez à activer les notifications dans Réglages, sur chacun de vos appareils, pour ne rater ni un appel ni un mot doux.'],
 ];
 

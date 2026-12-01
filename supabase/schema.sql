@@ -210,3 +210,25 @@ create policy private_state_own on public.private_state for all to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()) and couple_id = (select public.my_couple()));
 revoke all on public.private_state from anon;
+
+-- Boîte à suggestions (lecture de toutes les suggestions réservée aux administrateurs)
+create table if not exists public.app_admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.app_admins enable row level security;
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.app_admins where user_id = auth.uid())
+$$;
+create table if not exists public.suggestions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  author_name text not null default '' check (char_length(author_name) <= 60),
+  kind text not null default 'idee' check (kind in ('idee','probleme','avis')),
+  rating int check (rating between 1 and 5),
+  body text not null check (char_length(body) between 1 and 2000),
+  status text not null default 'nouveau' check (status in ('nouveau','lu','fait')),
+  created_at timestamptz not null default now()
+);
+alter table public.suggestions enable row level security;
+create policy suggestions_insert on public.suggestions for insert to authenticated with check (user_id = (select auth.uid()));
+create policy suggestions_read on public.suggestions for select to authenticated using (user_id = (select auth.uid()) or (select public.is_admin()));
+create policy suggestions_admin_update on public.suggestions for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy suggestions_admin_delete on public.suggestions for delete to authenticated using ((select public.is_admin()));
