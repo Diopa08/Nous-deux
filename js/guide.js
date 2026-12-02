@@ -1,4 +1,4 @@
-import { sb, $ } from './core.js?v=41';
+import { sb, $ } from './core.js?v=42';
 
 /* =========================================================
    Conditions d'utilisation (à accepter) + visite guidée au premier lancement
@@ -81,19 +81,20 @@ function showStep() {
 function endTour() {
   $('tourModal').hidden = true; document.querySelectorAll('#nav a').forEach(a => a.classList.remove('tourHi'));
   location.hash = 'nous';
-  try { localStorage.setItem('nd-tour', '1'); } catch (e) { }
+  try { localStorage.setItem('nd-tour-' + (user?.id || ''), '1'); } catch (e) { }
   if (user && !user.user_metadata?.tour) sb.auth.updateUser({ data: { tour: 1 } }).catch(() => { });
 }
 export function startTour() { step = 0; showStep(); }
 
 // Appelé au démarrage, une fois connecté et dans l'espace
-export function afterBoot(u) {
+// inApp : la visite ne se lance qu'une fois l'espace du couple créé ou rejoint
+export function afterBoot(u, inApp) {
   user = u;
-  const needCgu = u.user_metadata?.cgu !== CGU_V;
-  let seen = false; try { seen = !!localStorage.getItem('nd-tour'); } catch (e) { }
-  const needTour = !u.user_metadata?.tour && !seen;
-  if (needCgu) { showCgu(true); afterBoot.tour = needTour; }
-  else if (needTour) startTour();
+  const needCgu = u.user_metadata?.cgu !== CGU_V && !afterBoot.accepted;
+  let seen = false; try { seen = !!localStorage.getItem('nd-tour-' + u.id); } catch (e) { }
+  const needTour = inApp && !u.user_metadata?.tour && !seen && !afterBoot.toured;
+  if (needCgu) { if ($('cguModal').hidden) showCgu(true); afterBoot.tour = needTour; }
+  else if (needTour) { afterBoot.toured = true; startTour(); }
 }
 
 export function initGuide() {
@@ -101,8 +102,8 @@ export function initGuide() {
     $('cguOk').disabled = true;
     const { error } = await sb.auth.updateUser({ data: { cgu: CGU_V } });
     if (error) { $('cguOk').disabled = false; return; }
-    $('cguModal').hidden = true;
-    if (afterBoot.tour) startTour();
+    $('cguModal').hidden = true; afterBoot.accepted = true;
+    if (afterBoot.tour) { afterBoot.toured = true; startTour(); }
   };
   $('cguClose').onclick = () => $('cguModal').hidden = true;
   $('tourNext').onclick = () => { if (step < STEPS.length - 1) { step++; showStep(); } else endTour(); };

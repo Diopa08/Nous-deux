@@ -1,22 +1,22 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=41';
-import { initGames } from './games.js?v=41';
-import { initGames2 } from './games2.js?v=41';
-import { initCall } from './call.js?v=41';
-import { initExtras } from './extras.js?v=41';
-import { initDessin } from './dessin.js?v=41';
-import { initJigsaw } from './jigsaw.js?v=41';
-import { initBooth } from './booth.js?v=41';
-import { initCinema } from './cinema.js?v=41';
-import { initEscape } from './escape.js?v=41';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=41';
-import { initSuggest } from './suggest.js?v=41';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=41';
-import { initMensuel } from './monthly.js?v=41';
-import { initSaga } from './saga.js?v=41';
-import { initEnquete } from './enquete.js?v=41';
-import { initChronos } from './hard.js?v=41';
-import { initRecap, isArchived } from './recap.js?v=41';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=42';
+import { initGames } from './games.js?v=42';
+import { initGames2 } from './games2.js?v=42';
+import { initCall } from './call.js?v=42';
+import { initExtras } from './extras.js?v=42';
+import { initDessin } from './dessin.js?v=42';
+import { initJigsaw } from './jigsaw.js?v=42';
+import { initBooth } from './booth.js?v=42';
+import { initCinema } from './cinema.js?v=42';
+import { initEscape } from './escape.js?v=42';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=42';
+import { initSuggest } from './suggest.js?v=42';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=42';
+import { initMensuel } from './monthly.js?v=42';
+import { initSaga } from './saga.js?v=42';
+import { initEnquete } from './enquete.js?v=42';
+import { initChronos } from './hard.js?v=42';
+import { initRecap, isArchived } from './recap.js?v=42';
 
 /* =========================================================
    Connexion
@@ -91,7 +91,7 @@ async function boot() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return show('auth');
   st.me = session.user.id;
-  afterBoot(session.user);
+  afterBoot(session.user, false);
   const { data: mem } = await sb.from('members').select('couple_id').eq('user_id', st.me).maybeSingle();
   if (!mem) return show('onboard');
   const { data: c } = await sb.from('couples').select('id,code').eq('id', mem.couple_id).single();
@@ -103,6 +103,7 @@ async function boot() {
   subscribe();
   route();
   dispatch('booted');
+  afterBoot(session.user, true);
 }
 sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_IN' && !booted) boot(); if (ev === 'SIGNED_OUT') show('auth'); });
 
