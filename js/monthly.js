@@ -1,6 +1,6 @@
-import { st, esc } from './core.js?v=40';
-import { createSeries, obj, base, shade, paper, lock } from './series.js?v=40';
-import { points } from './season.js?v=40';
+import { st, esc } from './core.js?v=41';
+import { createSeries, obj, base, shade, paper, lock } from './series.js?v=41';
+import { points } from './season.js?v=41';
 
 /* =========================================================
    L'escape du mois + événements spéciaux + salles secrètes.
@@ -49,12 +49,12 @@ const EPS = [
   { n: 1, badge: '12', from: '2026-12-01', title: 'Le chalet sous la neige', place: 'Les Alpes, décembre',
     intro: 'Une tempête de neige vous a bloqués dans un chalet de montagne. Le feu est éteint, la trappe de la cave est fermée, et il fait de plus en plus froid.',
     outro: 'Le chalet est réchauffé. Escape de décembre réussi !',
-    rooms: [{ mode: 'together', name: 'Le chalet', places: [{ id: 'chalet', name: 'Le salon' }, { id: 'cave', name: 'La cave', req: 'trappe' }], need: ['cheminee', 'trappe', 'tonneau'] }] },
+    rooms: [{ mode: 'together', name: 'Le chalet', places: [{ id: 'chalet', name: 'Le salon' }, { id: 'cave', name: 'La cave', req: 'trappe' }], need: ['cheminee', 'guirlande', 'trappe', 'radioCh', 'tonneau', 'skis'] }] },
   { n: 2, badge: 'N', from: '2026-12-20', special: 'Noël', title: 'L\'atelier du Père Noël', place: 'Pôle Nord, 24 décembre',
     intro: 'Le 24 décembre, minuit approche. Les lutins sont en grève, et c\'est à vous deux de préparer la dernière tournée. L\'un dans l\'atelier des jouets, l\'autre au bureau des lettres.',
     outro: 'Le traîneau s\'envole. Joyeux Noël à vous deux !',
     rooms: [{ mode: 'split', a: 'L\'atelier des jouets', b: 'Le bureau des lettres', placesA: [{ id: 'atelierN', name: 'L\'atelier des jouets' }], placesB: [{ id: 'lettresN', name: 'Le bureau des lettres' }], need: ['jouet', 'sacs'] },
-      { mode: 'together', name: 'Le traîneau', intro: 'Tout est prêt. Il ne reste qu\'à atteler les rennes, dans le bon ordre.', need: ['rennes'] }] },
+      { mode: 'together', name: 'Le traîneau', intro: 'Tout est prêt. Il ne reste qu\'à atteler les rennes, dans le bon ordre.', need: ['fuseaux', 'rennes'] }] },
   { n: 3, badge: 'A', anniversary: true, title: 'Notre jour', place: 'Chez vous deux',
     intro: 'Aujourd\'hui, c\'est votre anniversaire. Cet escape a été construit avec vos propres souvenirs : vous seuls pouvez le réussir.',
     outro: 'Joyeux anniversaire à vous deux.',
@@ -62,52 +62,52 @@ const EPS = [
   { n: 4, badge: '1', from: '2027-01-01', title: 'Le phare', place: 'La côte bretonne, janvier',
     intro: 'Une nuit de tempête. Un bateau approche des rochers, et le phare est éteint. L\'un de vous est en haut, dans la lanterne ; l\'autre en bas, dans la salle des cartes.',
     outro: 'Le phare brille, le bateau est sauvé. Escape de janvier réussi !',
-    rooms: [{ mode: 'split', a: 'La lanterne', b: 'La salle des cartes', placesA: [{ id: 'lanterne', name: 'La lanterne' }], placesB: [{ id: 'cartes', name: 'La salle des cartes' }], need: ['lentille', 'radio', 'maree'] }] },
+    rooms: [{ mode: 'split', a: 'La lanterne', b: 'La salle des cartes', placesA: [{ id: 'lanterne', name: 'La lanterne' }], placesB: [{ id: 'cartes', name: 'La salle des cartes' }], need: ['lentille', 'radio', 'maree', 'armoire', 'vitesse'] }] },
   { n: 5, badge: '2', from: '2027-02-01', title: 'Le train de nuit', place: 'L\'Orient-Express, février',
     intro: 'Dans le wagon-restaurant d\'un train de nuit, une lettre anonyme a été glissée sous une tasse. Qui l\'a écrite ? Et pourquoi le contrôleur vous empêche-t-il de rejoindre vos couchettes ?',
     outro: 'Le mystère du train est résolu. Escape de février réussi !',
-    rooms: [{ mode: 'together', name: 'Le train', places: [{ id: 'resto', name: 'Wagon-restaurant' }, { id: 'couchettes', name: 'Les couchettes', req: 'controleur' }], need: ['lettre', 'controleur', 'couchette'] }] },
+    rooms: [{ mode: 'together', name: 'Le train', places: [{ id: 'resto', name: 'Wagon-restaurant' }, { id: 'couchettes', name: 'Les couchettes', req: 'controleur' }], need: ['lettre', 'horaire', 'controleur', 'bagage', 'couchette'] }] },
   { n: 6, badge: 'V', from: '2027-02-07', special: 'Saint-Valentin', title: 'Les flèches de Cupidon', place: 'Un jardin, 14 février',
     intro: 'Cupidon a perdu son arc dans un jardin enchanté. Pour le lui rendre, il faut parler le langage des fleurs et jeter les bonnes pièces dans la fontaine.',
     outro: 'Cupidon retrouve son arc. Joyeuse Saint-Valentin !',
-    rooms: [{ mode: 'split', a: 'La roseraie', b: 'La fontaine', placesA: [{ id: 'roseraie', name: 'La roseraie' }], placesB: [{ id: 'fontaine', name: 'La fontaine' }], need: ['bouquet', 'pieces'] },
+    rooms: [{ mode: 'split', a: 'La roseraie', b: 'La fontaine', placesA: [{ id: 'roseraie', name: 'La roseraie' }], placesB: [{ id: 'fontaine', name: 'La fontaine' }], need: ['bouquet', 'langues', 'pieces', 'mere'] },
       { mode: 'together', name: 'Le kiosque', intro: 'Vous voilà réunis sous le kiosque. L\'arc est là, retenu par deux rubans.', need: ['rubans'] }] },
   { n: 7, badge: '3', from: '2027-03-01', title: 'La serre', place: 'Un jardin botanique, mars',
     intro: 'Le printemps arrive, mais la serre se meurt. Il faut arroser juste, reconnaître les plantes par leur nom savant et compter comme la nature.',
     outro: 'La serre refleurit. Escape de mars réussi !',
-    rooms: [{ mode: 'together', name: 'La serre', places: [{ id: 'serre', name: 'La serre' }, { id: 'laboB', name: 'Le laboratoire', req: 'arrosage' }], need: ['arrosage', 'latin', 'spirales'] }] },
+    rooms: [{ mode: 'together', name: 'La serre', places: [{ id: 'serre', name: 'La serre' }, { id: 'laboB', name: 'Le laboratoire', req: 'arrosage' }], need: ['arrosage', 'latin', 'ph', 'spirales', 'formule'] }] },
   { n: 8, badge: '4', from: '2027-04-01', title: 'Le cirque', place: 'Sous le chapiteau, avril',
     intro: 'Ce soir, la grande représentation… mais le magicien a disparu. L\'un de vous est sur la piste, l\'autre dans les coulisses.',
     outro: 'Le spectacle peut commencer. Escape d\'avril réussi !',
-    rooms: [{ mode: 'split', a: 'La piste', b: 'Les coulisses', placesA: [{ id: 'piste', name: 'La piste' }], placesB: [{ id: 'coulisses', name: 'Les coulisses' }], need: ['projecteurs', 'malle', 'billet'] }] },
+    rooms: [{ mode: 'split', a: 'La piste', b: 'Les coulisses', placesA: [{ id: 'piste', name: 'La piste' }], placesB: [{ id: 'coulisses', name: 'Les coulisses' }], need: ['projecteurs', 'cartesM', 'malle', 'funambule', 'billet'] }] },
   { n: 9, badge: '5', from: '2027-05-01', title: 'Le studio de radio', place: 'Une radio pirate, mai',
     intro: 'Une radio pirate émet un message d\'amour codé chaque nuit. Pour reprendre l\'antenne, il faut retrouver sa fréquence, comprendre ses bips et remettre sa playlist dans l\'ordre.',
     outro: 'Vous êtes à l\'antenne. Escape de mai réussi !',
-    rooms: [{ mode: 'together', name: 'Le studio', places: [{ id: 'regie', name: 'La régie' }, { id: 'cabine', name: 'La cabine', req: 'frequence' }], need: ['frequence', 'bips', 'playlist'] }] },
+    rooms: [{ mode: 'together', name: 'Le studio', places: [{ id: 'regie', name: 'La régie' }, { id: 'cabine', name: 'La cabine', req: 'frequence' }], need: ['frequence', 'onde', 'bips', 'nato', 'playlist'] }] },
   { n: 10, badge: '6', from: '2027-06-01', title: 'Le sous-marin', place: 'Sous l\'océan, juin',
     intro: 'Le sous-marin est coincé au fond. L\'un de vous est au poste de commande, l\'autre dans la salle des machines.',
     outro: 'Le sous-marin remonte à la surface. Escape de juin réussi !',
-    rooms: [{ mode: 'split', a: 'Le poste de commande', b: 'La salle des machines', placesA: [{ id: 'commande', name: 'Le poste de commande' }], placesB: [{ id: 'machines', name: 'La salle des machines' }], need: ['periscope', 'vannes', 'profondeur'] }] },
+    rooms: [{ mode: 'split', a: 'Le poste de commande', b: 'La salle des machines', placesA: [{ id: 'commande', name: 'Le poste de commande' }], placesB: [{ id: 'machines', name: 'La salle des machines' }], need: ['periscope', 'sonar', 'vannes', 'coque', 'profondeur'] }] },
   { n: 11, badge: '7', from: '2027-07-01', title: 'L\'île au trésor', place: 'Les Caraïbes, juillet',
     intro: 'Naufragés sur une île. Un vieux pirate y a caché un trésor, et sa carte est à moitié effacée.',
     outro: 'Le trésor est à vous. Escape de juillet réussi !',
-    rooms: [{ mode: 'together', name: 'L\'île', places: [{ id: 'plage', name: 'La plage' }, { id: 'grotte', name: 'La grotte', req: 'pas' }], need: ['pas', 'polybe'] }] },
+    rooms: [{ mode: 'together', name: 'L\'île', places: [{ id: 'plage', name: 'La plage' }, { id: 'grotte', name: 'La grotte', req: 'pas' }], need: ['pavillon', 'pas', 'polybe', 'etoilesN', 'tropique'] }] },
   { n: 12, badge: '8', from: '2027-08-01', title: 'Le musée de cire', place: 'Paris, août',
     intro: 'Enfermés la nuit dans un musée de cire. Les statues semblent vous regarder. L\'un dans la galerie, l\'autre dans l\'atelier du sculpteur.',
     outro: 'Vous sortez avant le lever du jour. Escape d\'août réussi !',
-    rooms: [{ mode: 'split', a: 'La galerie', b: 'L\'atelier', placesA: [{ id: 'galerieC', name: 'La galerie des célébrités' }], placesB: [{ id: 'atelierC', name: 'L\'atelier du sculpteur' }], need: ['naissances', 'grevin', 'bougie'] }] },
+    rooms: [{ mode: 'split', a: 'La galerie', b: 'L\'atelier', placesA: [{ id: 'galerieC', name: 'La galerie des célébrités' }], placesB: [{ id: 'atelierC', name: 'L\'atelier du sculpteur' }], need: ['naissances', 'peintre', 'grevin', 'fahrenheit', 'bougie'] }] },
   { n: 13, badge: '9', from: '2027-09-01', title: 'L\'observatoire', place: 'Une coupole en montagne, septembre',
     intro: 'Le télescope de l\'observatoire est déréglé, et l\'astronome a laissé des énigmes dans le ciel.',
     outro: 'Le ciel est à vous. Escape de septembre réussi !',
-    rooms: [{ mode: 'together', name: 'L\'observatoire', places: [{ id: 'coupole', name: 'La coupole' }, { id: 'biblio', name: 'La bibliothèque' }], need: ['etoile', 'planetes', 'lunes'] }] },
+    rooms: [{ mode: 'together', name: 'L\'observatoire', places: [{ id: 'coupole', name: 'La coupole' }, { id: 'biblio', name: 'La bibliothèque' }], need: ['etoile', 'constellation', 'planetes', 'lumiere', 'lunes'] }] },
   { n: 14, badge: '10', from: '2027-10-01', title: 'Le manoir hanté', place: 'Une nuit d\'octobre',
     intro: 'Halloween. Un fantôme hante le manoir et vous a séparés : l\'un au grenier, l\'autre dans la crypte.',
     outro: 'Le fantôme est apaisé. Escape d\'octobre réussi !',
-    rooms: [{ mode: 'split', a: 'Le grenier', b: 'La crypte', placesA: [{ id: 'grenierH', name: 'Le grenier' }], placesB: [{ id: 'crypte', name: 'La crypte' }], need: ['fantome', 'bougies', 'portraits'] }] },
+    rooms: [{ mode: 'split', a: 'Le grenier', b: 'La crypte', placesA: [{ id: 'grenierH', name: 'Le grenier' }], placesB: [{ id: 'crypte', name: 'La crypte' }], need: ['fantome', 'epitaphe', 'bougies', 'tarot', 'portraits'] }] },
   { n: 15, badge: '11', from: '2027-11-01', title: 'Le casino', place: 'Monte-Carlo, novembre',
     intro: 'Un casino de luxe, et un coffre-fort qui ne s\'ouvre qu\'aux vrais joueurs. Les probabilités et les dés seront vos alliés.',
     outro: 'Le coffre est ouvert. Escape de novembre réussi !',
-    rooms: [{ mode: 'together', name: 'Le casino', places: [{ id: 'jeux', name: 'La salle de jeux' }, { id: 'coffreC', name: 'Le coffre-fort', req: 'roulette' }], need: ['roulette', 'mains', 'des'] }] },
+    rooms: [{ mode: 'together', name: 'Le casino', places: [{ id: 'jeux', name: 'La salle de jeux' }, { id: 'coffreC', name: 'Le coffre-fort', req: 'roulette' }], need: ['roulette', 'proba', 'mains', 'blackjack', 'des'] }] },
   { n: 16, badge: 'S1', bonus: 600, title: 'La salle secrète', place: 'Quelque part',
     intro: 'Vos cœurs ont ouvert une porte que personne d\'autre ne voit.',
     outro: 'Salle secrète résolue.',
@@ -122,7 +122,7 @@ const P = {
   cheminee: { type: 'seq', validate: true, keys: [['Été'], ['Hiver'], ['Automne'], ['Printemps']], ans: ['Hiver', 'Printemps', 'Été', 'Automne'], hints: ['Le poème dit de commencer par la saison où vous êtes.', 'Nous sommes en décembre. Ensuite, les saisons se suivent.', 'Hiver, printemps, été, automne.'] },
   trappe: { type: 'code', len: 3, ans: '257', hints: ['La fenêtre a des flocons de trois tailles.', 'Comptez-les : les grands, puis les moyens, puis les petits.', '2 grands, 5 moyens, 7 petits : 257.'] },
   tonneau: { type: 'text', ans: ['NEIGE'], hints: ['Le message de la cave est décalé dans l\'alphabet.', 'Le thermomètre indique de combien reculer chaque lettre.', 'Reculez de 3 : QHLJH devient NEIGE.'] },
-  jouet: { type: 'wheels', alphas: [['Ours', 'Train', 'Poupée', 'Toupie'], ['Rouge', 'Vert', 'Bleu', 'Or'], ['Petit', 'Moyen', 'Grand']], labels: ['Jouet', 'Couleur', 'Taille'], ans: ['Ours', 'Rouge', 'Grand'], hints: ['La commande est dans une lettre, au bureau des lettres.', 'La lettre avec l\'étoile dorée est la bonne. Attention à l\'orthographe de l\'enfant.', 'Un ours, rouge, grand.'] },
+  jouet: { type: 'wheels', alphas: [['Ours', 'Train', 'Poupée', 'Toupie'], ['Rouge', 'Vert', 'Bleu', 'Or'], ['Petit', 'Moyen', 'Grand']], labels: ['Jouet', 'Couleur', 'Taille'], ans: ['Ours', 'Rouge', 'Grand'], hints: ['La commande est dans une lettre, au bureau des lettres : celle avec l\'étoile dorée.', 'Elle est écrite en allemand : il faut la traduire.', 'Un ours, rouge, grand.'] },
   sacs: { type: 'code', len: 2, ans: '09', hints: ['La hotte attend le nombre de jouets prêts.', 'Les jouets prêts sont sur l\'étagère de l\'atelier.', '3 trains, 4 poupées, 2 ours : 09.'] },
   rennes: { type: 'seq', validate: true, keys: [['Blitzen'], ['Comet'], ['Cupid'], ['Dancer'], ['Dasher'], ['Donner'], ['Prancer'], ['Vixen']], ans: ['Dasher', 'Dancer', 'Prancer', 'Vixen', 'Comet', 'Cupid', 'Donner', 'Blitzen'], hints: ['L\'ordre vient d\'un célèbre poème américain de 1823.', 'Cherchez « A Visit from St. Nicholas » (ou « La nuit avant Noël »).', 'Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner, Blitzen.'] },
   jours: { type: 'text', ans: () => { const d0 = Date.parse(st.settings?.together || ''); if (!d0) return ['0']; const n = Math.floor((Date.now() - d0) / 864e5); return [n - 1, n, n + 1].map(String); }, hints: ['La date est dans Réglages, « Ensemble depuis ».', 'Comptez les jours entre cette date et aujourd\'hui.', 'Un calculateur de jours entre deux dates vous donnera la réponse exacte.'] },
@@ -291,11 +291,113 @@ const SCENES = {
 const ROOMSCENE = { '2.1': 'traineau', '6.1': 'kiosque' };
 const OWNER = { jouet: 'a', sacs: 'b', lentille: 'a', radio: 'b', maree: 'a', bouquet: 'a', pieces: 'b', projecteurs: 'a', malle: 'b', billet: 'a', periscope: 'a', vannes: 'b', profondeur: 'a', naissances: 'a', grevin: 'b', bougie: 'b', fantome: 'a', bougies: 'b', portraits: 'a' };
 
+/* ---------- niveau difficile : énigmes en plus, indices sans réponse ---------- */
+Object.assign(P, {
+  guirlande: { type: 'lights', size: 4, start: [1, 4, 11, 14], hints: ['Chaque ampoule change aussi ses voisines.', 'Allumez une rangée grâce à celle du dessous (méthode « light chasing »).'] },
+  radioCh: { type: 'code', len: 4, ans: '1568', hints: ['La radio du chalet est une radio marine VHF ; le refuge écoute le canal des appels de détresse.', 'Cherchez quelle fréquence correspond au canal 16 en VHF marine.'] },
+  skis: { type: 'text', ans: ['MONTBLANC'], hints: ['Le mot du tonneau parle du plus haut sommet des Alpes.', 'Cherchez le plus haut sommet des Alpes.'] },
+  fuseaux: { type: 'seq', validate: true, keys: [['Paris'], ['Honolulu'], ['Tokyo'], ['New York'], ['Auckland']], ans: ['Auckland', 'Tokyo', 'Paris', 'New York', 'Honolulu'], hints: ['Le traîneau suit minuit : il passe d\'abord là où Noël arrive le plus tôt.', 'Cherchez les fuseaux horaires de ces villes en décembre.'] },
+  armoire: { type: 'code', len: 3, ans: '315', hints: ['Les phares se reconnaissent à leur « caractéristique lumineuse ».', 'Fl(3) 15s : cherchez comment se lit cette notation marine.'] },
+  vitesse: { type: 'code', len: 2, ans: '22', hints: ['Le nœud est une unité de vitesse marine.', 'Cherchez combien de kilomètres fait un mille marin.'] },
+  horaire: { type: 'code', len: 3, ans: '885', hints: ['Départ un soir, arrivée le lendemain matin, sans changement d\'heure.', 'Comptez les heures et les minutes, puis convertissez tout en minutes.'] },
+  bagage: { type: 'text', ans: ['ATHENES', 'ATHENA', 'ATHINA'], hints: ['L\'étiquette est écrite dans un autre alphabet.', 'Cherchez l\'alphabet grec et la valeur de chaque lettre.'] },
+  langues: { type: 'set', opts: ['Ich liebe dich', 'Ti amo', 'Gracias', 'Nakupenda', 'Obrigado', 'Te quiero', 'Danke schön'], ans: [0, 1, 3, 5], hints: ['Seules les pierres qui disent « je t\'aime » doivent être retournées.', 'Il y a de l\'allemand, de l\'italien, de l\'espagnol, du portugais… et du swahili. Traduisez chacune.'] },
+  mere: { type: 'text', ans: ['VENUS', 'APHRODITE'], hints: ['La statue représente la mère de Cupidon.', 'Cherchez dans la mythologie romaine (ou son équivalent grec).'] },
+  ph: { type: 'seq', validate: true, keys: [['Eau pure'], ['Eau de Javel'], ['Jus de citron'], ['Bicarbonate'], ['Café']], ans: ['Jus de citron', 'Café', 'Eau pure', 'Bicarbonate', 'Eau de Javel'], hints: ['Les fioles se rangent par pH, du plus acide au plus basique.', 'Cherchez le pH de chacun ; l\'eau pure est neutre (7).'] },
+  formule: { type: 'text', ans: ['OXYGENE', 'O2', 'DIOXYGENE'], hints: ['C\'est l\'équation de la photosynthèse.', 'Cherchez ce que rejette une plante à la lumière.'] },
+  cartesM: { type: 'text', ans: ['DAME', 'LADAME', 'DAMEDECOEUR'], hints: ['Il manque une carte de la couleur cœur.', 'Une couleur complète compte 13 cartes : comptez-les.'] },
+  funambule: { type: 'code', len: 2, ans: '30', hints: ['C\'est une histoire de levier : le poids multiplié par la distance doit être égal des deux côtés.', '60 × 2 = 40 × ? Puis convertissez en décimètres.'] },
+  onde: { type: 'code', len: 3, ans: '330', hints: ['La longueur d\'onde se calcule avec la vitesse de la lumière et la fréquence.', 'λ = c / f, avec c = 300 000 000 m/s. Pensez à convertir les mégahertz.'] },
+  nato: { type: 'text', ans: ['LIBRE'], hints: ['Les animateurs épellent avec un alphabet spécial.', 'Cherchez l\'alphabet radio international (OTAN) : chaque mot est une lettre.'] },
+  sonar: { type: 'code', len: 4, ans: '1500', hints: ['Le son fait l\'aller et le retour.', 'Cherchez la vitesse du son dans l\'eau, puis divisez le trajet par deux.'] },
+  coque: { type: 'text', ans: ['SOS'], hints: ['Les coups ont deux durées.', 'C\'est le plus célèbre message en morse.'] },
+  pavillon: { type: 'text', ans: ['JOLLYROGER'], hints: ['Le drapeau des pirates a un nom anglais.', 'Cherchez le nom du drapeau noir à tête de mort.'] },
+  etoilesN: { type: 'pick', ans: 1, opts: ['La Grande Ourse', 'La Croix du Sud', 'Orion', 'Cassiopée'], wrong: 'Cette constellation ne montre pas le sud.', hints: ['L\'île est dans l\'hémisphère sud.', 'Cherchez quelle constellation sert aux marins pour trouver le pôle Sud céleste.'] },
+  tropique: { type: 'code', len: 2, ans: '23', hints: ['Le trésor est sur une ligne célèbre de la carte du monde.', 'Cherchez la latitude du tropique du Cancer, en degrés entiers.'] },
+  peintre: { type: 'text', ans: ['VANGOGH', 'VINCENTVANGOGH'], hints: ['La description du tableau est dans la galerie.', 'Une nuit tourbillonnante, un peintre qui s\'est coupé l\'oreille : cherchez son nom.'] },
+  fahrenheit: { type: 'code', len: 2, ans: '32', hints: ['Le thermomètre de l\'atelier est américain.', 'Cherchez à combien de degrés Fahrenheit l\'eau gèle.'] },
+  constellation: { type: 'text', ans: ['CASSIOPEE'], hints: ['Cinq étoiles en forme de W.', 'Cherchez la constellation en W, voisine de l\'étoile Polaire.'] },
+  lumiere: { type: 'code', len: 1, ans: '8', hints: ['La lumière ne voyage pas instantanément.', 'Distance Terre-Soleil divisée par la vitesse de la lumière, en minutes.'] },
+  epitaphe: { type: 'text', ans: ['MOURIR'], contains: true, hints: ['L\'épitaphe est en latin.', 'Cherchez la traduction de « memento mori ».'] },
+  tarot: { type: 'text', ans: ['MORT', 'LAMORT', 'ARCANESANSNOM', 'LARCANESANSNOM'], hints: ['La carte porte le numéro XIII, mais pas de nom.', 'Cherchez l\'arcane XIII du tarot de Marseille.'] },
+  proba: { type: 'code', len: 1, ans: '6', hints: ['Deux dés à six faces : 36 combinaisons possibles.', 'Comptez les combinaisons qui font 7.'] },
+  blackjack: { type: 'code', len: 2, ans: '16', hints: ['Au blackjack, les figures valent 10 et l\'as vaut 1 ou 11.', 'Choisissez la valeur de l\'as qui ne fait pas dépasser 21.'] },
+});
+// niveau difficile : deux pistes par énigme, jamais la réponse
+Object.values(P).forEach(p => { if (p.hints?.length > 2) p.hints = p.hints.slice(0, 2); });
+Object.assign(OWNER, { armoire: 'b', vitesse: 'b', langues: 'a', mere: 'b', cartesM: 'a', funambule: 'b', sonar: 'a', coque: 'b', peintre: 'a', fahrenheit: 'b', epitaphe: 'a', tarot: 'b' });
+
+const MORE = {
+  chalet: m => `${obj('guirlande', 'La guirlande', `<path d="M20 30q120 30 240 0t240 0" stroke="#2a5a2a" stroke-width="3" fill="none"/>${Array.from({ length: 10 }, (_, i) => `<circle cx="${40 + i * 48}" cy="${32 + (i % 2) * 8}" r="7" fill="${m.solved.guirlande ? ['#ff4d6d', '#ffc93c', '#4f7cff', '#2a9d8f'][i % 4] : '#555'}"/>`).join('')}`)}${box('radioCh', 'La vieille radio', 580, 250, 140, 70, '#3a3e48', '<circle cx="615" cy="285" r="18" fill="#141414"/><rect x="645" y="270" width="60" height="16" fill="#9fd3f0"/>')}`,
+  cave: m => box('skis', 'Le casier à skis', 640, 120, 120, 210, '#5b3a24', `${[0, 1, 2].map(i => `<rect x="${660 + i * 30}" y="130" width="10" height="190" rx="5" fill="${['#d32f2f', '#1d3fa5', '#ffc93c'][i]}"/>`).join('')}${m.solved.skis ? '' : lock(700, 240)}`),
+  traineau: m => obj('fuseaux', 'Les horloges du monde', [0, 1, 2, 3, 4].map(i => `<circle cx="${340 + i * 90}" cy="110" r="34" fill="#f3e6c4" stroke="#d4a64a" stroke-width="4"/><line x1="${340 + i * 90}" y1="110" x2="${340 + i * 90}" y2="86" stroke="#141414" stroke-width="3"/>`).join('')),
+  cartes: m => `${note('feux', 'Le livre des feux', 580, 60, 4)}${box('armoire', 'L\'armoire', 660, 40, 100, 160, '#5b3a24', m.solved.armoire ? '' : lock(710, 110))}${screen('vitesse', 'Le loch', 300, 250, 200, 70, '12 nd')}`,
+  resto: m => screen('horaire', 'L\'horaire du train', 220, 340, 260, 60, 'PARIS → VENISE'),
+  couchettes: m => box('bagage', 'L\'étiquette de la valise', 300, 70, 200, 110, '#8a6a3a', '<rect x="330" y="100" width="140" height="50" fill="#f3e6c4"/><text x="400" y="132" text-anchor="middle" font-size="22" fill="#24304f" font-family="Georgia,serif">ΑΘΗΝΑ</text>'),
+  roseraie: m => obj('langues', 'Les pierres gravées', Array.from({ length: 7 }, (_, i) => `<ellipse cx="${330 + i * 62}" cy="100" rx="26" ry="18" fill="#a89878" stroke="#5b4a33" stroke-width="2"/>`).join('')),
+  fontaine: m => box('mere', 'La statue de Cupidon', 610, 220, 140, 110, '#e9e9e9', '<circle cx="680" cy="250" r="16" fill="#d8d8d8"/><path d="M650 300q30-40 60 0" fill="#d8d8d8"/>'),
+  serre: m => obj('ph', 'Les fioles', ['#ffe066', '#6b4429', '#9fd3f0', '#f3f3f3', '#c8e6c9'].map((c, i) => `<path d="M${110 + i * 55} 50h20v20l14 40h-48l14-40z" fill="${c}" stroke="#2a2e38" stroke-width="2"/>`).join('')),
+  laboB: m => screen('formule', 'L\'équation au tableau', 560, 30, 220, 70, '6CO2+6H2O → C6H12O6 + ?'),
+  piste: m => obj('cartesM', 'La table du magicien', `<rect x="70" y="200" width="220" height="16" fill="#24304f"/>${Array.from({ length: 6 }, (_, i) => `<rect x="${85 + i * 32}" y="170" width="26" height="34" rx="3" fill="#fff" stroke="#d32f2f"/>`).join('')}`),
+  coulisses: m => obj('funambule', 'La poutre d\'équilibre', '<line x1="70" y1="290" x2="270" y2="290" stroke="#d4a64a" stroke-width="6"/><polygon points="160,290 150,320 170,320" fill="#8a8a8a"/><circle cx="110" cy="275" r="12" fill="#d32f2f"/>'),
+  regie: m => screen('onde', 'L\'oscilloscope', 80, 230, 190, 90, '~ ~ ~ 91 MHz'),
+  cabine: m => screen('nato', 'Le message de l\'animateur', 230, 60, 230, 80, 'L-I-B-R-E ?'),
+  commande: m => screen('sonar', 'Le sonar', 90, 280, 220, 50, 'ÉCHO : 2,0 s'),
+  machines: m => box('coque', 'La coque', 100, 280, 400, 50, '#5a6a7a', '<circle cx="140" cy="305" r="5" fill="#2a2e38"/><circle cx="460" cy="305" r="5" fill="#2a2e38"/>'),
+  plage: m => obj('pavillon', 'Le drapeau du navire', '<line x1="470" y1="60" x2="470" y2="230" stroke="#5b3a24" stroke-width="5"/><rect x="472" y="62" width="70" height="46" fill="#141414"/><circle cx="507" cy="80" r="9" fill="#fff"/><path d="M494 98l26-10M494 88l26 10" stroke="#fff" stroke-width="3"/>'),
+  grotte: m => `${obj('etoilesN', 'La peinture de la voûte', `<rect x="60" y="220" width="200" height="110" fill="#14182a" stroke="#5b4a33" stroke-width="3"/>${[[120, 250], [160, 270], [140, 300], [180, 300], [100, 290]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}`)}${box('tropique', 'L\'astrolabe', 580, 230, 160, 100, '#b8863a', '<circle cx="660" cy="280" r="34" fill="none" stroke="#5b3a24" stroke-width="4"/>')}`,
+  galerieC: m => obj('peintre', 'Le tableau', '<rect x="320" y="14" width="160" height="96" fill="#d4a64a"/><rect x="328" y="22" width="144" height="80" fill="#1d3fa5"/><path d="M335 60q20-20 40 0t40 0 40 0" stroke="#ffc93c" stroke-width="4" fill="none"/><circle cx="450" cy="40" r="9" fill="#ffc93c"/>'),
+  atelierC: m => screen('fahrenheit', 'Le thermomètre de l\'atelier', 120, 60, 240, 80, '°F : ?'),
+  coupole: m => obj('constellation', 'La constellation', `<rect x="570" y="40" width="190" height="140" fill="#0b1030" stroke="#d4a64a" stroke-width="3"/>${[[590, 80], [630, 140], [665, 95], [700, 145], [740, 85]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff6c8"/>`).join('')}`),
+  biblio: m => note('lumiere', 'Le livre ouvert', 100, 120, -4),
+  grenierH: m => box('epitaphe', 'La plaque de l\'épitaphe', 70, 70, 260, 80, '#8a8a8a', '<text x="200" y="118" text-anchor="middle" font-size="22" font-family="Georgia,serif" fill="#2a2a2a">MEMENTO MORI</text>'),
+  crypte: m => box('tarot', 'La carte de tarot', 120, 80, 90, 140, '#f3e6c4', '<text x="165" y="110" text-anchor="middle" font-size="20" font-family="Georgia,serif" fill="#7a2034">XIII</text><path d="M145 200l20-60 20 60" stroke="#2a2a2a" stroke-width="3" fill="none"/>'),
+  jeux: m => `${screen('proba', 'Le tableau des paris', 420, 40, 160, 90, '7 ?')}${screen('blackjack', 'La table de blackjack', 600, 40, 170, 90, 'A · 5 · R')}`,
+};
+for (const [k, f] of Object.entries(MORE)) { const b = SCENES[k]; SCENES[k] = m => b(m) + f(m); }
+
+function extraObjects({ S, modal, puzzle, ok, paper }) {
+  const lockAfter = (need, title, msg) => !S[need] ? modal(title, `<p>${msg}</p>`) : null;
+  return {
+    guirlande: () => S.guirlande ? modal('La guirlande', ok('Toutes les ampoules brillent. Le chalet se voit de loin.')) : puzzle('guirlande', { title: 'La guirlande', html: '<p>Allumez les seize ampoules.</p>' }),
+    radioCh: () => S.radioCh ? modal('La radio', ok('Le refuge répond : « On vous a vus. Tenez bon jusqu\'au matin. »')) : puzzle('radioCh', { title: 'La vieille radio', html: '<p>Une étiquette : « Radio marine. En cas de détresse : canal 16. » Le cadran n\'affiche que des fréquences, en MHz, sans virgule.</p>' }),
+    skis: () => !S.tonneau ? modal('Le casier à skis', '<p>Un cadenas à lettres. Il vous manque un indice.</p>') : S.skis ? modal('Le casier à skis', ok('Des skis, des raquettes… et une carte du chemin du refuge.')) : puzzle('skis', { title: 'Le casier à skis', html: paper('Mot trouvé dans le tonneau : « Le casier s\'ouvre avec le nom du toit des Alpes. »') }),
+    horloges: () => modal('Les horloges du monde', '<p>Cinq horloges, cinq villes : Paris, Honolulu, Tokyo, New York, Auckland. Une plaque : « Le traîneau suit minuit autour du monde. »</p>'),
+    fuseaux: () => S.fuseaux ? modal('La tournée', ok('L\'itinéraire est tracé.')) : puzzle('fuseaux', { title: 'Les horloges du monde', html: '<p>Cinq horloges : Paris, Honolulu, Tokyo, New York, Auckland. Une plaque : « Le traîneau suit minuit autour du monde. » Dans quel ordre passer ?</p>' }),
+    feux: () => modal('Le livre des feux', paper('« Notre phare : Fl(3) W 15s. »<br>« L\'armoire s\'ouvre avec le nombre d\'éclats, puis la période. »')),
+    armoire: () => S.armoire ? modal('L\'armoire', ok('Dans l\'armoire : des fusées de détresse.')) : puzzle('armoire', { title: 'L\'armoire', html: '<p>Trois chiffres.</p>' }),
+    vitesse: () => S.vitesse ? modal('Le loch', ok('Vous calculez le temps qu\'il reste au bateau.')) : puzzle('vitesse', { title: 'Le loch', html: '<p>« Le bateau file à 12 nœuds. Entrez sa vitesse en km/h, arrondie. »</p>' }),
+    horaire: () => S.horaire ? modal('L\'horaire', ok('Le serveur sourit : « Exact. »')) : puzzle('horaire', { title: 'L\'horaire du train', html: '<table class="sagaBoard light"><tr><td>Départ Paris</td><td>19:10</td></tr><tr><td>Arrivée Venise (le lendemain)</td><td>09:55</td></tr></table><p>« Durée du voyage, en minutes ? »</p>' }),
+    bagage: () => S.bagage ? modal('La valise', ok('La valise s\'ouvre : un billet pour la Grèce.')) : puzzle('bagage', { title: 'L\'étiquette de la valise', html: '<div class="escStone">ΑΘΗΝΑ</div><p>« La valise s\'ouvre avec le nom de sa destination, en français. »</p>' }),
+    langues: () => S.langues ? modal('Les pierres', ok('Les pierres retournées forment un cœur.')) : puzzle('langues', { title: 'Les pierres gravées', html: '<p>« Retourne seulement celles qui parlent d\'amour. »</p>' }),
+    mere: () => S.mere ? modal('La statue', ok('La statue tend la main : un ruban rouge.')) : puzzle('mere', { title: 'La statue de Cupidon', html: '<p>« Dis le nom de ma mère, déesse de l\'amour. »</p>' }),
+    ph: () => S.ph ? modal('Les fioles', ok('Le pH est parfait : les racines respirent.')) : puzzle('ph', { title: 'Les fioles', html: '<p>« Rangez-nous de la plus acide à la plus basique. »</p>' }),
+    formule: () => S.formule ? modal('L\'équation', ok('Équation complète.')) : puzzle('formule', { title: 'L\'équation', html: '<div class="escStone" style="font-size:18px">6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 ?</div>' }),
+    cartesM: () => S.cartesM ? modal('La table', ok('Le magicien, caché sous la table, éclate de rire.')) : puzzle('cartesM', { title: 'La carte pensée', html: `<p>« J'ai pensé à une carte : c'est celle qui manque. »</p><div class="cardsRow">${['As', '7', 'Roi', '3', '10', 'Valet', '2', '9', '5', '8', '4', '6'].map(c => `<span>${c}</span>`).join('')}</div><p class="mute">Toutes les cartes sont des cœurs.</p>` }),
+    funambule: () => S.funambule ? modal('La poutre', ok('La poutre est à l\'équilibre.')) : puzzle('funambule', { title: 'La poutre d\'équilibre', html: '<p>« Le funambule de 60 kg se tient à 2 m de l\'axe. À quelle distance de l\'autre côté placer le contrepoids de 40 kg ? Réponse en décimètres. »</p>' }),
+    onde: () => S.onde ? modal('L\'oscilloscope', ok('L\'antenne est réglée.')) : puzzle('onde', { title: 'L\'oscilloscope', html: '<p>« Longueur de l\'antenne idéale : la longueur d\'onde de 91 MHz, en centimètres, arrondie à la dizaine. »</p>' }),
+    nato: () => S.nato ? modal('Le message', ok('Message compris.')) : puzzle('nato', { title: 'Le message de l\'animateur', html: '<div class="escStone" style="font-size:18px">Lima · India · Bravo · Romeo · Echo</div>' }),
+    sonar: () => S.sonar ? modal('Le sonar', ok('Vous connaissez la distance du fond.')) : puzzle('sonar', { title: 'Le sonar', html: '<p>« L\'écho revient en 2 secondes. Distance du fond, en mètres ? »</p>' }),
+    coque: () => S.coque ? modal('La coque', ok('Quelqu\'un, dehors, a entendu.')) : puzzle('coque', { title: 'La coque', html: '<p>On frappe sur la coque : trois coups brefs, trois longs, trois brefs. « Répondez la même chose. »</p>' }),
+    pavillon: () => S.pavillon ? modal('Le drapeau', ok('C\'est bien le navire du vieux pirate.')) : puzzle('pavillon', { title: 'Le drapeau', html: '<p>« Comment s\'appelle ce drapeau ? »</p>' }),
+    etoilesN: () => S.etoilesN ? modal('La voûte', ok('Vous savez où est le sud.')) : puzzle('etoilesN', { title: 'La voûte peinte', html: '<p>« Sous ces mers, quelle constellation montre le sud ? »</p>' }),
+    tropique: () => !S.etoilesN ? modal('L\'astrolabe', '<p>Il faut d\'abord savoir où est le sud.</p>') : S.tropique ? modal('L\'astrolabe', ok('La latitude est la bonne : le dernier coffre s\'ouvre.')) : puzzle('tropique', { title: 'L\'astrolabe', html: '<p>« Le trésor est sur le tropique du Cancer. Sa latitude, en degrés entiers ? »</p>' }),
+    peintre: () => S.peintre ? modal('Le tableau', ok('Le cadre pivote.')) : puzzle('peintre', { title: 'Le tableau', html: '<p>Une nuit d\'étoiles tourbillonnantes. Le cartel est arraché. « Qui m\'a peint ? »</p>' }),
+    fahrenheit: () => S.fahrenheit ? modal('Le thermomètre', ok('La cire est à la bonne température.')) : puzzle('fahrenheit', { title: 'Le thermomètre', html: '<p>« Refroidis la cire jusqu\'au point où l\'eau gèle. » Le thermomètre est en degrés Fahrenheit.</p>' }),
+    constellation: () => S.constellation ? modal('La constellation', ok('Bien vu.')) : puzzle('constellation', { title: 'La constellation', html: '<p>« Nomme-moi. »</p>' }),
+    lumiere: () => S.lumiere ? modal('Le livre', ok('Exact.')) : puzzle('lumiere', { title: 'Le livre ouvert', html: paper('« Quand tu vois le Soleil, tu le vois tel qu\'il était il y a combien de minutes ? »') }),
+    epitaphe: () => S.epitaphe ? modal('La plaque', ok('La plaque glisse.')) : puzzle('epitaphe', { title: 'L\'épitaphe', html: '<div class="escStone">MEMENTO MORI</div><p>« Que dois-tu te rappeler ? »</p>' }),
+    tarot: () => S.tarot ? modal('La carte', ok('La carte se retourne.')) : puzzle('tarot', { title: 'La carte de tarot', html: '<p>Arcane XIII. Le nom a été effacé. « Dis mon nom. »</p>' }),
+    proba: () => S.proba ? modal('Les paris', ok('Le croupier approuve.')) : puzzle('proba', { title: 'Le tableau des paris', html: '<p>« Avec deux dés, faire 7 : une chance sur combien ? »</p>' }),
+    blackjack: () => S.blackjack ? modal('Le blackjack', ok('Le donneur vous paie.')) : puzzle('blackjack', { title: 'La table de blackjack', html: '<p>Votre main : un as, un 5 et un roi. « Quel est votre total ? »</p>' }),
+  };
+}
+
 const series = createSeries({
   id: 'mensuel', KEY: 'mensuel', REC: 'mensrec', NOTE: 'mensnote', ITEMS, EPS, P, SCENES, ROOMSCENE, OWNER,
-  hard: true, penalty: 5 * 60e3, lockMs: 3 * 60e3, mystery: true,
+  hard: true, penalty: 10 * 60e3, lockMs: 5 * 60e3, mystery: true,
   title: 'L\'escape du mois',
-  intro: 'Un nouvel escape s\'ouvre le 1er de chaque mois, et des épisodes spéciaux arrivent pour Noël, la Saint-Valentin et votre anniversaire. Des salles secrètes s\'ouvrent avec vos cœurs. Trois erreurs bloquent une énigme trois minutes.',
+  intro: 'Un nouvel escape s\'ouvre le 1er de chaque mois, et des épisodes spéciaux arrivent pour Noël, la Saint-Valentin et votre anniversaire. Des salles secrètes s\'ouvrent avec vos cœurs. Niveau difficile : il faudra chercher, se tromper et recommencer. Trois erreurs bloquent une énigme cinq minutes ; les indices coûtent dix minutes et ne donnent jamais la réponse.',
   gate: (e, d) => {
     const t = today();
     if (e.bonus) { const pts = points(); return pts >= e.bonus ? { open: true } : { open: false, note: `S'ouvre à ${e.bonus} cœurs (vous en avez ${pts})`, lockLabel: 'Secret' }; }
@@ -303,18 +405,21 @@ const series = createSeries({
     if (e.from > t) return { open: false, note: `S'ouvre le ${fmtDay(e.from)}`, lockLabel: 'Bientôt', hidden: e.from > addDays(t, 45) };
     return { open: true, note: e.special || '' };
   },
-  objects: ({ S, has, modal, puzzle, ok, paper, turn }) => ({
+  objects: ctx => ({ ...baseObjects(ctx), ...extraObjects(ctx) }),
+});
+function baseObjects({ S, has, modal, puzzle, ok, paper, turn }) {
+  return {
     // Décembre
     fenetre: () => modal('La fenêtre givrée', '<p>Des flocons collés au carreau, de trois tailles différentes.</p>'),
     poeme: () => modal('Le poème', paper('« Les bûches portent les saisons. Brûle-les dans l\'ordre du temps, en commençant par celle où tu es. »')),
     cheminee: () => S.cheminee ? modal('La cheminée', ok('Le feu crépite. Sous la dernière bûche, un mot : « La trappe compte les flocons : les grands, puis les moyens, puis les petits. »')) : puzzle('cheminee', { title: 'Les bûches', html: '<p>Quatre bûches, chacune gravée d\'une saison.</p>' }),
     trappe: () => !S.cheminee ? modal('La trappe', '<p>Trop froid pour réfléchir. Allumez d\'abord le feu.</p>') : S.trappe ? modal('La trappe', ok('La trappe s\'ouvre sur la cave.')) : puzzle('trappe', { title: 'La trappe', html: '<p>Trois chiffres.</p>' }),
-    tonneau: () => S.tonneau ? modal('Le tonneau', ok('Le tonneau s\'ouvre : du bois sec et une vieille couverture. Vous êtes sauvés.')) : puzzle('tonneau', { title: 'Le tonneau', html: '<div class="escStone">QHLJH</div><p>« Dis le mot, et je m\'ouvrirai. »</p>' }),
+    tonneau: () => S.tonneau ? modal('Le tonneau', ok('Le tonneau s\'ouvre : du bois sec, une couverture, et un mot : « Le casier s\'ouvre avec le nom du toit des Alpes. »')) : puzzle('tonneau', { title: 'Le tonneau', html: '<div class="escStone">QHLJH</div><p>« Dis le mot, et je m\'ouvrirai. »</p>' }),
     thermo: () => modal('Le thermomètre', '<div class="escStone">−3 °C</div><p>Sous le thermomètre : « Quand il fait froid, les lettres reculent. »</p>'),
     // Noël
     etagere: () => modal('L\'étagère', '<p>Les jouets prêts à partir sont alignés sur l\'étagère.</p>'),
     jouet: () => S.jouet ? modal('La machine', ok('La machine fabrique le dernier jouet de la nuit.')) : puzzle('jouet', { title: 'La machine à jouets', html: '<p>Réglez la machine pour fabriquer le cadeau commandé.</p>' }),
-    lettres: () => modal('Les lettres', paper('1. « Une poupée bleue s\'il te plaît. »<br>2. « Un train vert, le plus petit possible. »<br>3. <b>(étoile dorée)</b> « Cher Père Noël, je voudrais un nours tout rouje, grand comme papa. »<br>4. « Une toupie en or. »')),
+    lettres: () => modal('Les lettres', paper('1. « Une poupée bleue s\'il te plaît. »<br>2. « Un train vert, le plus petit possible. »<br>3. <b>(étoile dorée)</b> « Lieber Weihnachtsmann, ich wünsche mir einen großen, roten Teddybären. »<br>4. « Une toupie en or. »')),
     sacs: () => S.sacs ? modal('La hotte', ok('La hotte est prête.')) : puzzle('sacs', { title: 'La hotte', html: '<p>« Combien de jouets prêts ? » Deux chiffres.</p>' }),
     poemeN: () => modal('Un vieux poème', '<p>Une page arrachée d\'un livre anglais de 1823. On n\'y lit plus qu\'une phrase : « …and he whistled, and shouted, and called them by name… »</p>'),
     rennes: () => S.rennes ? modal('Les rennes', ok('Le traîneau décolle dans la nuit.')) : puzzle('rennes', { title: 'Atteler les rennes', html: '<p>Huit rennes, dans l\'ordre où le Père Noël les appelle.</p>' }),
@@ -400,8 +505,8 @@ const series = createSeries({
     miroirs: () => S.miroirs ? modal('Les miroirs', ok('Tous les miroirs brillent.')) : puzzle('miroirs', { title: 'Les seize miroirs', html: '<p>Faites briller tous les miroirs.</p>' }),
     reflet: () => S.reflet ? modal('L\'inscription', ok('Vous aussi.')) : puzzle('reflet', { title: 'L\'inscription', html: '<div class="escStone">EMIA\'T EJ</div>' }),
     deux2: () => turn('deux2', 'Les deux poignées', '<p>Tirez <b>en même temps</b>.</p>'),
-  }),
-});
+  };
+}
 function addDays(s, n) { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function islandMap() {
   const L = 'ABCDEFGH'; let s = '<svg viewBox="0 0 300 300" style="width:100%;max-width:300px" role="img" aria-label="Carte quadrillée"><rect width="300" height="300" fill="#f2d8a0"/>';

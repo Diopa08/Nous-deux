@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, celebrate, onGame, saveGame, listen, dispatch, notify, uploadPhoto, partnerName } from './core.js?v=40';
+import { sb, st, $, esc, toast, celebrate, onGame, saveGame, listen, dispatch, notify, uploadPhoto, partnerName } from './core.js?v=41';
 
 /* =========================================================
    Défis : mission de la semaine, cœurs (points), récompenses
