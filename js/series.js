@@ -1,4 +1,4 @@
-import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=39';
+import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=40';
 
 /* =========================================================
    Moteur commun des séries d'escape games.
@@ -78,6 +78,7 @@ export function createSeries(cfg) {
     c.end = Date.now(); const t = elapsed(c);
     d.done[c.ep] = d.done[c.ep] ? Math.min(d.done[c.ep], t) : t;
     d.docs ||= {}; Object.keys(c.docs || {}).forEach(k => d.docs[k] = 1);
+    if (!penalty(c)) { d.nohint ||= {}; d.nohint[c.ep] = 1; }
     d.last = { ep: c.ep, time: t, at: c.end }; d.cur = null;
   }
   function reconcile() {
@@ -137,7 +138,7 @@ export function createSeries(cfg) {
       if (p.type === 'code' || p.type === 'word') { const A = p.type === 'code' ? DIG : ABC; bindWheels(Array(p.len).fill(A)); el.querySelector('.escTry').onclick = () => vals().join('') === p.ans ? win() : bad(el.querySelector('.escLock'), 'Ça ne s\'ouvre pas…'); }
       if (p.type === 'wheels') { bindWheels(p.alphas); el.querySelector('.escTry').onclick = () => vals().join(',') === p.ans.join(',') ? win() : bad(el.querySelector('.escLock'), 'Ça ne s\'ouvre pas…'); }
       if (p.type === 'text') {
-        const inp = el.querySelector('[data-ans]'), go = () => { const v = norm(inp.value); if (!v) return; ([].concat(p.ans)).some(a => p.contains ? v.includes(norm(a)) : v === norm(a)) ? win() : bad(inp.parentNode); };
+        const inp = el.querySelector('[data-ans]'), go = () => { const v = norm(inp.value); if (!v) return; ([].concat(typeof p.ans === 'function' ? p.ans() : p.ans)).some(a => p.contains ? v.includes(norm(a)) : v === norm(a)) ? win() : bad(inp.parentNode); };
         el.querySelector('.escTry').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; setTimeout(() => inp.focus(), 50);
       }
       if (p.type === 'seq') {
@@ -168,6 +169,7 @@ export function createSeries(cfg) {
         el.querySelector('[data-reset]').onclick = () => { v = [...p.start]; sel = null; draw(); }; draw();
       }
       el.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => takeHint(pid, re));
+      intro.bind?.(el);
     });
   }
   function takeHint(pid, re) { local.hints[pid] = (cur()?.hints?.[pid] || 0) + 1; save(d => { if (d.cur) d.cur.hints[pid] = Math.max(d.cur.hints[pid] || 0, local.hints[pid]); }).then(re); }
@@ -218,8 +220,10 @@ export function createSeries(cfg) {
     $$('Wrap').innerHTML = `<div class="escIntro"><h3>${esc(cfg.title)}</h3><p>${esc(cfg.intro)}</p></div>
       ${last ? `<div class="sagaDone">${esc(last.outro)} <b>Temps : ${clock(d.last.time)}</b></div>` : ''}
       ${p ? `<div class="escRoles"><div><span class="mute">Joueur 1</span><b>${esc(nameOf(roles.a))}</b></div><button class="ghost small" data-swap>Échanger</button><div><span class="mute">Joueur 2</span><b>${esc(nameOf(roles.b))}</b></div></div><p class="mute" style="text-align:center;margin-top:-6px">Dans les épisodes séparés, le joueur 1 et le joueur 2 n'arrivent pas au même endroit.</p>` : '<p class="mute">Il faut que ton cœur ait rejoint votre espace pour jouer.</p>'}
-      <div class="sagaEps">${EPS.map(e => { const done = d.done[e.n], open = e.n <= u, split = e.rooms.some(x => x.mode === 'split');
-        return `<div class="sagaEp ${done ? 'done' : open ? 'open' : 'lock'}"><span class="sagaNum">${e.n}</span><div><b>${esc(e.title)}</b><span class="mute">${esc(e.place)} · ${split ? (e.rooms.length > 1 ? 'séparés puis ensemble' : 'séparés') : 'ensemble'}${r[e.n] ? ' · record ' + clock(r[e.n]) : ''}</span></div>${open && p ? `<button ${done ? 'class="ghost"' : ''} data-ep="${e.n}">${done ? 'Rejouer' : 'Jouer'}</button>` : `<span class="mute">${open ? '' : 'Verrouillé'}</span>`}</div>`; }).join('')}</div>
+      <div class="sagaEps">${EPS.map(e => { const done = d.done[e.n], gate = cfg.gate ? cfg.gate(e, d) : { open: e.n <= u, hidden: false }, open = gate.open, split = e.rooms.some(x => x.mode === 'split');
+        if (gate.hidden) return '';
+        const title = !open && cfg.mystery ? 'Épisode mystère' : e.title, sub = !open && cfg.mystery ? (gate.note || '') : `${esc(e.place)} · ${split ? (e.rooms.length > 1 ? 'séparés puis ensemble' : 'séparés') : 'ensemble'}${r[e.n] ? ' · record ' + clock(r[e.n]) : ''}${gate.note && open ? ' · ' + esc(gate.note) : ''}`;
+        return `<div class="sagaEp ${done ? 'done' : open ? 'open' : 'lock'}"><span class="sagaNum">${e.badge || e.n}</span><div><b>${esc(title)}</b><span class="mute">${sub}</span></div>${open && p ? `<button ${done ? 'class="ghost"' : ''} data-ep="${e.n}">${done ? 'Rejouer' : 'Jouer'}</button>` : `<span class="mute">${open ? '' : esc(gate.lockLabel || 'Verrouillé')}</span>`}</div>`; }).join('')}</div>
       ${carnet(d, null)}`;
     bindNote(); if (!p) return;
     $$('Wrap').querySelector('[data-swap]').onclick = () => save(x => { x.roles = { a: roles.b, b: roles.a }; });
@@ -243,7 +247,7 @@ export function createSeries(cfg) {
     let split = '';
     if (R.mode === 'split') { const o = sd === 'a' ? 'b' : 'a', stt = k => R.need.filter(p => OWNER[p] === k).every(p => c.solved[p]) ? 'résolu' : 'en cours';
       split = `<div class="escSplit"><span><b>Toi</b> · ${esc(R[sd])} · ${stt(sd)}</span><span><b>${esc(nameOf(c[o]))}</b> · ${esc(R[o])} · ${stt(o)}</span></div>`; }
-    $$('Wrap').innerHTML = `<div class="escBar"><div><span class="mute">Épisode ${ep.n} / ${EPS.length} · ${esc(ep.place)} · ${R.mode === 'together' ? 'ensemble' : 'séparés'}</span><b>${esc(name)}</b></div><div class="escTime" data-time>${clock(elapsed(c))}</div></div>${split}${tabs}
+    $$('Wrap').innerHTML = `<div class="escBar"><div><span class="mute">${cfg.gate ? esc(ep.title) : `Épisode ${ep.n} / ${EPS.length}`} · ${esc(ep.place)} · ${R.mode === 'together' ? 'ensemble' : 'séparés'}</span><b>${esc(name)}</b></div><div class="escTime" data-time>${clock(elapsed(c))}</div></div>${split}${tabs}
       <div class="escScene"><svg viewBox="0 0 800 450" role="group" aria-label="${esc(name)}">${SCENES[ROOMSCENE[key] || key](c)}</svg><div class="escLook" data-look hidden></div></div>
       ${carnet(d, c)}
       <div class="row escFoot"><button class="ghost small" data-story>Relire l'histoire</button><button class="ghost small" data-quit>Quitter l'épisode</button></div>`;
@@ -293,5 +297,5 @@ export function createSeries(cfg) {
     setInterval(() => { const c = cur(), t = $$('Wrap').querySelector('[data-time]'); if (c && t) t.textContent = clock(elapsed(c)); }, 1000);
     render();
   }
-  return { init };
+  return { init, render, data: () => data() };
 }

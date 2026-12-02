@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <div class="stripe"></div>
@@ -104,7 +104,7 @@
 <header>
   <div class="top"><h1 id="appTitle">Nous deux</h1><span class="online" id="online">Hors ligne</span></div>
   <nav id="nav">
-    <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#lettres">Lettres</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
+    <a href="#nous">Nous</a><a href="#appel">Appel</a><a href="#livre">Notre livre</a><a href="#mots">Mots doux</a><a href="#lettres">Lettres</a><a href="#souvenirs">Souvenirs</a><a href="#jeux">Jeux</a><a href="#defis">Défis</a><a href="#dates">Dates</a><a href="#style">Réglages</a>
   </nav>
 </header>
 <div id="ring" class="ring" hidden><span id="ringText">Appel entrant</span><button id="ringJoin">Décrocher</button><button class="ghost" id="ringNo">Plus tard</button></div>
@@ -118,6 +118,7 @@
     <p class="mute center" id="countNote"></p>
   </div>
   <div class="stats" id="stats"></div>
+  <a class="card nousDefis" href="#defis"><span class="mute">Défis</span><span id="nousPts"></span></a>
   <div class="card"><h2>Nos heures</h2><div class="clocks" id="clocks"></div><p class="mute center" id="clockNote"></p></div>
   <div class="card">
     <h2>Nos humeurs</h2>
@@ -451,6 +452,17 @@
   </div>
 </section>
 
+<section data-v="defis">
+  <div class="card"><h2>Nos cœurs</h2><div id="ptsBox"></div></div>
+  <div class="card"><h2>Défi de la semaine</h2><div id="weekBox"></div></div>
+  <div class="card">
+    <div id="mensuelWrap"></div>
+    <div class="escModal" id="mensuelModal" hidden><div class="escBox" role="dialog" aria-modal="true"><button class="x escClose" id="mensuelClose" aria-label="Fermer">✕</button><div id="mensuelModalBody"></div></div></div>
+  </div>
+  <div class="card"><h2>Récompenses</h2><p class="mute">Elles se débloquent toutes seules quand vous atteignez le nombre de cœurs.</p><div class="rewards" id="rewardsBox"></div></div>
+  <div class="card"><h2>Nos trophées</h2><div class="badges" id="badgesBox"></div></div>
+</section>
+
 <section data-v="dates">
   <div class="card">
     <h2>Nos dates importantes</h2>
@@ -566,6 +578,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=39"></script>
+<script type="module" src="js/app.js?v=40"></script>
 </body>
 </html>

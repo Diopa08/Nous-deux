@@ -1,5 +1,6 @@
-import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=39';
-import { boothCam, boothRelease, callActive } from './call.js?v=39';
+import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=40';
+import { boothCam, boothRelease, callActive } from './call.js?v=40';
+import { unlocked, STICKERS_2 } from './season.js?v=40';
 
 /* =========================================================
    Photobooth : prises synchronisées, mises en page, cadres,
@@ -24,7 +25,11 @@ const FRAMES = {
   film: { bg: '#141414', ink: '#f4efe1', sub: '#9a9a9a' },
   nuit: { bg: '#14163a', ink: '#f2c46d', sub: '#b3b2d6' },
   simple: { bg: '#ffffff', ink: '#222222', sub: '#888888' },
+  vintage: { bg: '#efe3c8', ink: '#5b3a24', sub: '#8a6a4a', key: 'frame-vintage' },
+  neon: { bg: '#0b0b1a', ink: '#ff4fd8', sub: '#7ad8ff', key: 'frame-neon' },
+  confettis: { bg: '#ffffff', ink: '#1d3fa5', sub: '#888888', key: 'frame-confettis' },
 };
+const FRAME_NAMES = { avion: 'Par avion', coeurs: 'Cœurs', film: 'Pellicule', nuit: 'Nuit étoilée', simple: 'Simple', vintage: 'Vintage', neon: 'Néon', confettis: 'Confettis' };
 
 let shots = [], busy = false, items = [], sel = -1, cfg = null, gifBlob = null;
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -75,6 +80,14 @@ function decorate(x, W, H, frame, seed) {
     x.restore();
   } else if (frame === 'film') {
     x.fillStyle = '#f4efe1'; for (let y = 14; y < H - 10; y += 34) { x.beginPath(); x.roundRect(8, y, 16, 20, 4); x.roundRect(W - 24, y, 16, 20, 4); x.fill(); }
+  } else if (frame === 'vintage') {
+    x.fillStyle = '#5b3a2444'; for (let i = 0; i < 900; i++) x.fillRect(R() * W, R() * H, 1.5, 1.5);
+    x.strokeStyle = '#8a6a4a'; x.lineWidth = 3; x.strokeRect(10, 10, W - 20, H - 20); x.strokeRect(18, 18, W - 36, H - 36);
+  } else if (frame === 'neon') {
+    x.save(); x.shadowBlur = 22; x.lineWidth = 6; x.shadowColor = x.strokeStyle = '#ff4fd8'; x.strokeRect(12, 12, W - 24, H - 24); x.shadowColor = x.strokeStyle = '#7ad8ff'; x.lineWidth = 3; x.strokeRect(24, 24, W - 48, H - 48); x.restore();
+  } else if (frame === 'confettis') {
+    const C = ['#ff4d6d', '#ffc93c', '#2a9d8f', '#4f7cff', '#b56cff'];
+    for (let i = 0; i < 160; i++) { const edge = R() < .5; const px = edge ? (R() < .5 ? R() * 34 : W - R() * 34) : R() * W, py = edge ? R() * H : (R() < .5 ? R() * 34 : H - R() * 34); x.save(); x.translate(px, py); x.rotate(R() * 6.28); x.fillStyle = C[Math.floor(R() * C.length)]; x.fillRect(-5, -2.5, 10, 5); x.restore(); }
   } else if (frame === 'nuit') {
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#14163a'); g.addColorStop(1, '#2a1f5c'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     for (let i = 0; i < 120; i++) { x.fillStyle = `rgba(255,244,214,${.3 + R() * .7})`; x.beginPath(); x.arc(R() * W, R() * H, R() * 1.8 + .3, 0, Math.PI * 2); x.fill(); }
@@ -222,7 +235,10 @@ async function saveBlob(blob, caption) {
 
 export function initBooth() {
   $('bFilter').innerHTML = Object.entries(FILTERS).map(([k, v]) => `<option value="${k}">${esc(v[0])}</option>`).join('');
-  $('bStickers').innerHTML = STICKERS.map(s => `<button data-s="${s}" aria-label="Sticker ${s}">${s}</button>`).join('');
+  const frameOpts = () => { const v = $('bFrame').value; $('bFrame').innerHTML = Object.keys(FRAMES).map(k => { const ok = !FRAMES[k].key || unlocked(FRAMES[k].key); return `<option value="${k}" ${ok ? '' : 'disabled'}>${FRAME_NAMES[k]}${ok ? '' : ' (à débloquer)'}</option>`; }).join(''); $('bFrame').value = FRAMES[v] && (!FRAMES[v].key || unlocked(FRAMES[v].key)) ? v : 'avion'; };
+  const stickerList = () => [...STICKERS, ...(unlocked('stickers-2') ? STICKERS_2 : [])];
+  frameOpts(); listen('rewards', () => { frameOpts(); $('bStickers').innerHTML = stickerList().map(s => `<button data-s="${s}" aria-label="Sticker ${s}">${s}</button>`).join(''); });
+  $('bStickers').innerHTML = stickerList().map(s => `<button data-s="${s}" aria-label="Sticker ${s}">${s}</button>`).join('');
   $('boothBtn').onclick = () => { $('boothPanel').hidden = !$('boothPanel').hidden; if (!$('boothPanel').hidden) $('boothPanel').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
   $('boothGo').onclick = () => {
     const c = readCfg(); c.at = Date.now() + 600 + c.count * 1000;

@@ -450,3 +450,18 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .jugs{display:flex;justify-content:center;gap:18px;align-items:flex-end;margin:14px 0}.jug{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}.jugIn{width:56px;border:3px solid #3a4a5a;border-radius:0 0 12px 12px;position:relative;overflow:hidden;background:#e6eef2}.jug:nth-child(1) .jugIn{height:160px}.jug:nth-child(2) .jugIn{height:100px}.jug:nth-child(3) .jugIn{height:60px}.jugW{position:absolute;left:0;right:0;bottom:0;background:#4f9fd6;transition:height .3s}.jug.sel .jugIn{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 35%,transparent)}
 .placeTabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .sagaBoard .hiero{font-size:32px}.panels .hiero{font-size:30px}
+/* Défis : cœurs, défi de la semaine, récompenses, trophées */
+.sagaNum{width:auto;min-width:38px;padding:0 8px;border-radius:19px;font-size:15px}
+.ptsBig{display:flex;align-items:baseline;gap:8px}.ptsBig b{font:700 calc(48px*var(--dsz))/1 var(--disp);color:var(--a)}
+.ptsBar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 6px}.ptsBar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:999px}
+.ptsTable{width:100%;font-size:14px;border-collapse:collapse;margin-top:6px}.ptsTable td{padding:4px 6px;border-bottom:1px solid var(--line)}.ptsTable td:nth-child(2){color:var(--mute)}.ptsTable td:last-child{text-align:right}
+.weekTitle{font:700 calc(26px*var(--dsz))/1.1 var(--disp);color:var(--b);margin:4px 0 6px}
+.weekWho{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.weekWho span{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}.weekWho span.on{background:var(--b);color:#fff;border-color:var(--b)}
+.btnFile{display:inline-block;background:var(--a);color:#fff;padding:10px 18px;border-radius:999px;font-weight:600;cursor:pointer}
+.rewards{display:grid;gap:8px}.rew{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;opacity:.65}.rew.on{opacity:1;border-color:var(--a)}.rew>div{display:flex;flex-direction:column}.rew .mute{font-size:13px}
+.rewPts{min-width:56px;text-align:center;font-weight:700;border-radius:999px;padding:4px 8px;background:var(--line)}.rew.on .rewPts{background:var(--a);color:#fff}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}.badge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:1px solid var(--line);border-radius:14px;padding:10px;opacity:.55}.badge.on{opacity:1}.badge .mute{font-size:12px}
+.nousDefis{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink)}
+.flags{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0}
+.ships{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ships>div{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px}
+.sagaBoard.magic{width:auto;margin:10px auto;font-size:24px}.sagaBoard.magic td{width:48px;height:48px;text-align:center;border:1px solid #d8c8a8}

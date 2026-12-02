@@ -1,20 +1,22 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=39';
-import { initGames } from './games.js?v=39';
-import { initGames2 } from './games2.js?v=39';
-import { initCall } from './call.js?v=39';
-import { initExtras } from './extras.js?v=39';
-import { initDessin } from './dessin.js?v=39';
-import { initJigsaw } from './jigsaw.js?v=39';
-import { initBooth } from './booth.js?v=39';
-import { initCinema } from './cinema.js?v=39';
-import { initEscape } from './escape.js?v=39';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=39';
-import { initSuggest } from './suggest.js?v=39';
-import { initSaga } from './saga.js?v=39';
-import { initEnquete } from './enquete.js?v=39';
-import { initChronos } from './hard.js?v=39';
-import { initRecap, isArchived } from './recap.js?v=39';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=40';
+import { initGames } from './games.js?v=40';
+import { initGames2 } from './games2.js?v=40';
+import { initCall } from './call.js?v=40';
+import { initExtras } from './extras.js?v=40';
+import { initDessin } from './dessin.js?v=40';
+import { initJigsaw } from './jigsaw.js?v=40';
+import { initBooth } from './booth.js?v=40';
+import { initCinema } from './cinema.js?v=40';
+import { initEscape } from './escape.js?v=40';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=40';
+import { initSuggest } from './suggest.js?v=40';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=40';
+import { initMensuel } from './monthly.js?v=40';
+import { initSaga } from './saga.js?v=40';
+import { initEnquete } from './enquete.js?v=40';
+import { initChronos } from './hard.js?v=40';
+import { initRecap, isArchived } from './recap.js?v=40';
 
 /* =========================================================
    Connexion
@@ -172,7 +174,7 @@ sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'TOKEN_REFRESHED' && sess) 
 /* =========================================================
    Navigation
    ========================================================= */
-const views = ['nous', 'appel', 'livre', 'mots', 'lettres', 'souvenirs', 'jeux', 'dates', 'style'];
+const views = ['nous', 'appel', 'livre', 'mots', 'lettres', 'souvenirs', 'jeux', 'defis', 'dates', 'style'];
 function route() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'nous';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v));
@@ -192,19 +194,23 @@ const PAL = {
   soleil: { n: 'Coucher de soleil', bg: ['#fff3ea', '#2a130d'], card: ['#ffffff', '#3a1c13'], ink: ['#3d1a10', '#fde9de'], mute: ['#8b5a47', '#d2a08c'], a: ['#f0623a', '#ff8a5c'], b: ['#b8326a', '#ff9ec4'], line: ['#f6dccd', '#55281b'] },
   lagon: { n: 'Lagon', bg: ['#effaf8', '#071f1e'], card: ['#ffffff', '#0d2e2c'], ink: ['#0c3533', '#e3f7f4'], mute: ['#4f7a76', '#8dbfb9'], a: ['#ff7a59', '#ff9a7e'], b: ['#0d8f80', '#4fd1c0'], line: ['#d3ece8', '#16423f'] },
 };
+Object.assign(PAL, EXTRA_PALS);
 const FONTS = { caveat: ['Caveat, cursive', 1, 'Manuscrite'], dancing: ['"Dancing Script", cursive', .95, 'Romantique'], playfair: ['"Playfair Display", serif', .82, 'Élégante'], fredoka: ['Fredoka, sans-serif', .8, 'Ronde'] };
-export const pal = () => PAL[st.settings.pal] || PAL.avion;
+Object.assign(FONTS, EXTRA_FONTS);
+const canUse = v => !v.key && !v[3] || unlocked(v.key || v[3]);
+export const pal = () => (PAL[st.settings.pal] && canUse(PAL[st.settings.pal]) ? PAL[st.settings.pal] : PAL.avion);
 function applyTheme() {
   const S = st.settings, p = pal(), r = document.documentElement.style;
   for (const k of ['bg', 'card', 'ink', 'mute', 'a', 'b', 'line']) r.setProperty('--' + k, `light-dark(${p[k][0]},${p[k][1]})`);
-  const f = FONTS[S.font] || FONTS.caveat; r.setProperty('--disp', f[0]); r.setProperty('--dsz', f[1]);
+  const f = FONTS[S.font] && canUse(FONTS[S.font]) ? FONTS[S.font] : FONTS.caveat; r.setProperty('--disp', f[0]); r.setProperty('--dsz', f[1]);
   $('appTitle').textContent = S.title || 'Nous deux'; document.title = S.title || 'Nous deux';
   $('bookTitle').textContent = S.bookTitle || 'Le livre de notre histoire';
   $('cover').hidden = !S.cover;
   if (S.cover) signedUrls([S.cover]).then(u => { $('coverImg').src = u[S.cover]; $('cover').style.setProperty('--ph', `url("${u[S.cover]}")`); renderBook(); });
   $('coverText').textContent = S.coverText || '';
-  $('pals').innerHTML = Object.entries(PAL).map(([k, v]) => `<button class="pal${(S.pal || 'avion') === k ? ' sel' : ''}" data-pal="${k}"><span class="dots">${['bg', 'a', 'b', 'ink'].map(x => `<i style="background:${v[x][0]}"></i>`).join('')}</span>${esc(v.n)}</button>`).join('');
-  $('fonts').innerHTML = Object.entries(FONTS).map(([k, v]) => `<button data-font="${k}" class="${(S.font || 'caveat') === k ? 'sel' : ''}" style="font-family:${v[0].replace(/"/g, "'")}">${esc(v[2])}</button>`).join('');
+  const lockTxt = key => { const r = REWARDS.find(x => x[1] === key); return r ? ` (${r[0]} cœurs)` : ''; };
+  $('pals').innerHTML = Object.entries(PAL).map(([k, v]) => `<button class="pal${(S.pal || 'avion') === k ? ' sel' : ''}" data-pal="${k}" ${canUse(v) ? '' : 'disabled'}><span class="dots">${['bg', 'a', 'b', 'ink'].map(x => `<i style="background:${v[x][0]}"></i>`).join('')}</span>${esc(v.n)}${canUse(v) ? '' : lockTxt(v.key)}</button>`).join('');
+  $('fonts').innerHTML = Object.entries(FONTS).map(([k, v]) => `<button data-font="${k}" class="${(S.font || 'caveat') === k ? 'sel' : ''}" style="font-family:${v[0].replace(/"/g, "'")}" ${canUse(v) ? '' : 'disabled'}>${esc(v[2])}${canUse(v) ? '' : lockTxt(v[3])}</button>`).join('');
   drawArc(); tick();
 }
 function fillSettings() {
@@ -437,6 +443,9 @@ initDessin();
 initEscape();
 initRecap();
 initSaga();
+initSeason();
+initMensuel();
+listen('rewards', applyTheme);
 initGuide();
 initSuggest();
 initEnquete();

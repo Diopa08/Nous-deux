@@ -50,5 +50,21 @@ Deno.serve(async () => {
       recaps++;
     }
   }
-  return new Response(JSON.stringify({ ok: true, today, reminders, letters, recaps }), { headers: { "Content-Type": "application/json" } });
+  // Rendez-vous des défis : lundi (défi de la semaine), 1er du mois (escape du mois), épisodes spéciaux, anniversaires
+  let defis = 0;
+  const { data: subsAll } = await admin.from("push_subscriptions").select("couple_id");
+  const couples = [...new Set((subsAll || []).map((x: { couple_id: string }) => x.couple_id))];
+  const dow = new Date(today + "T12:00:00Z").getUTCDay();
+  const SPECIAL: Record<string, string> = { "2026-12-20": "L'escape spécial de Noël est ouvert", "2027-02-07": "L'escape spécial de la Saint-Valentin est ouvert" };
+  const { data: sets } = await admin.from("settings").select("couple_id, data");
+  const together: Record<string, string> = {}; (sets || []).forEach((r: { couple_id: string; data: { together?: string } }) => { if (r.data?.together) together[r.couple_id] = r.data.together; });
+  for (const c of couples) {
+    const msgs: [string, string][] = [];
+    if (dow === 1) msgs.push(["Nouveau défi de la semaine", "Une nouvelle mission à deux vous attend dans l'onglet Défis."]);
+    if (today.slice(8) === "01") msgs.push(["Nouvel escape du mois", "Un nouvel escape game vient de s'ouvrir dans l'onglet Défis."]);
+    if (SPECIAL[today]) msgs.push([SPECIAL[today], "Rendez-vous dans l'onglet Défis."]);
+    if (together[c] && together[c].slice(5) === today.slice(5) && today > together[c]) msgs.push(["Joyeux anniversaire à vous deux", "Votre escape d'anniversaire est ouvert dans l'onglet Défis."]);
+    for (const [t, b] of msgs) { await push(c, null, t, b, "defis"); defis++; }
+  }
+  return new Response(JSON.stringify({ ok: true, today, reminders, letters, recaps, defis }), { headers: { "Content-Type": "application/json" } });
 });
