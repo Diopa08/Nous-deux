@@ -1,5 +1,5 @@
-import { esc } from './core.js?v=38';
-import { createSeries, obj, base, shade, paper, lock } from './series.js?v=38';
+import { esc } from './core.js?v=39';
+import { createSeries, obj, base, shade, paper, lock } from './series.js?v=39';
 
 /* =========================================================
    Série 2 : « L'affaire du Cœur de Ouidah » — enquête policière

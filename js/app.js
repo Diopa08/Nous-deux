@@ -1,19 +1,20 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=38';
-import { initGames } from './games.js?v=38';
-import { initGames2 } from './games2.js?v=38';
-import { initCall } from './call.js?v=38';
-import { initExtras } from './extras.js?v=38';
-import { initDessin } from './dessin.js?v=38';
-import { initJigsaw } from './jigsaw.js?v=38';
-import { initBooth } from './booth.js?v=38';
-import { initCinema } from './cinema.js?v=38';
-import { initEscape } from './escape.js?v=38';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=38';
-import { initSuggest } from './suggest.js?v=38';
-import { initSaga } from './saga.js?v=38';
-import { initEnquete } from './enquete.js?v=38';
-import { initRecap, isArchived } from './recap.js?v=38';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=39';
+import { initGames } from './games.js?v=39';
+import { initGames2 } from './games2.js?v=39';
+import { initCall } from './call.js?v=39';
+import { initExtras } from './extras.js?v=39';
+import { initDessin } from './dessin.js?v=39';
+import { initJigsaw } from './jigsaw.js?v=39';
+import { initBooth } from './booth.js?v=39';
+import { initCinema } from './cinema.js?v=39';
+import { initEscape } from './escape.js?v=39';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=39';
+import { initSuggest } from './suggest.js?v=39';
+import { initSaga } from './saga.js?v=39';
+import { initEnquete } from './enquete.js?v=39';
+import { initChronos } from './hard.js?v=39';
+import { initRecap, isArchived } from './recap.js?v=39';
 
 /* =========================================================
    Connexion
@@ -439,6 +440,7 @@ initSaga();
 initGuide();
 initSuggest();
 initEnquete();
+initChronos();
 initExtras();
 route();
 boot();
