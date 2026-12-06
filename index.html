@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=43">
 </head>
 <body>
 <div class="stripe"></div>
@@ -146,7 +146,11 @@
     <div class="pops" id="pops" aria-live="polite"></div>
     <div class="boothCount" id="boothCount" hidden></div>
     <div class="flash" id="flash"></div>
+    <div class="ytBox" id="ytBox" hidden><div id="ytPlayer"></div></div>
+    <div class="askBanner" id="askBanner" hidden></div>
+    <div class="filmBar" id="filmBar" hidden></div>
   </div>
+  <form class="row ytForm" id="ytForm" hidden><input id="ytUrl" placeholder="Colle le lien de la vidéo YouTube" autocomplete="off"><button>Regarder ensemble</button><button type="button" class="ghost" id="ytCancel">Annuler</button></form>
   <aside class="chatPanel" id="chatPanel" aria-label="Commentaires">
     <div class="faces" id="faces"></div>
     <div class="chatHead"><b>Nos commentaires</b><span class="mute" id="chatCount"></span></div>
@@ -160,6 +164,8 @@
     <button class="ghost" id="micBtn" disabled>Micro</button>
     <button class="ghost" id="camBtn" disabled>Caméra</button>
     <button class="ghost" id="shareBtn" disabled>Partager l'écran</button>
+    <button class="ghost" id="fileBtn">Partager une vidéo</button><input type="file" id="fileIn" accept="video/*" hidden>
+    <button class="ghost" id="ytBtn">YouTube ensemble</button>
     <button class="ghost" id="cineBtn">Mode ciné</button>
     <button class="ghost" id="boothBtn">Photobooth</button>
     <button class="ghost" id="fullBtn">Plein écran</button>
@@ -578,6 +584,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=42"></script>
+<script type="module" src="js/app.js?v=43"></script>
 </body>
 </html>

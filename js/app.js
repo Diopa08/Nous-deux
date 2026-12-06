@@ -1,22 +1,23 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=42';
-import { initGames } from './games.js?v=42';
-import { initGames2 } from './games2.js?v=42';
-import { initCall } from './call.js?v=42';
-import { initExtras } from './extras.js?v=42';
-import { initDessin } from './dessin.js?v=42';
-import { initJigsaw } from './jigsaw.js?v=42';
-import { initBooth } from './booth.js?v=42';
-import { initCinema } from './cinema.js?v=42';
-import { initEscape } from './escape.js?v=42';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=42';
-import { initSuggest } from './suggest.js?v=42';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=42';
-import { initMensuel } from './monthly.js?v=42';
-import { initSaga } from './saga.js?v=42';
-import { initEnquete } from './enquete.js?v=42';
-import { initChronos } from './hard.js?v=42';
-import { initRecap, isArchived } from './recap.js?v=42';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=43';
+import { initGames } from './games.js?v=43';
+import { initGames2 } from './games2.js?v=43';
+import { initCall } from './call.js?v=43';
+import { initFilm } from './film.js?v=43';
+import { initExtras } from './extras.js?v=43';
+import { initDessin } from './dessin.js?v=43';
+import { initJigsaw } from './jigsaw.js?v=43';
+import { initBooth } from './booth.js?v=43';
+import { initCinema } from './cinema.js?v=43';
+import { initEscape } from './escape.js?v=43';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=43';
+import { initSuggest } from './suggest.js?v=43';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=43';
+import { initMensuel } from './monthly.js?v=43';
+import { initSaga } from './saga.js?v=43';
+import { initEnquete } from './enquete.js?v=43';
+import { initChronos } from './hard.js?v=43';
+import { initRecap, isArchived } from './recap.js?v=43';
 
 /* =========================================================
    Connexion
@@ -145,9 +146,9 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
     // mes autres appareils : seuls les messages de passage d'appel nous concernent
-    if (payload?.from === st.me && !['call-take', 'call-taken', 'saga-look'].includes(ev)) return;
+    if (payload?.from === st.me && !['call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl'].includes(ev)) return;
     if (payload?.to && payload.to !== DEV) return;
     dispatch(ev, payload);
   }));
@@ -436,7 +437,7 @@ $('watch').onclick = async e => {
 listen('members', () => { TABLES.forEach(t => st.rows[t] && loadTable(t)); });
 initGames();
 initGames2();
-initCall();
+initCall(); initFilm();
 initCinema();
 initBooth();
 initJigsaw();

@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=42';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=43';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -12,6 +12,7 @@ let here = false, makingOffer = false, ignoreOffer = false, remoteCamId = null, 
 const remoteStreams = new Map();
 const stage = $('stage'), vL = $('vLocal'), vR = $('vRemote'), vS = $('vScreen'), aR = $('aRemote');
 const canShare = !!navigator.mediaDevices?.getDisplayMedia;
+const canFile = !!(HTMLMediaElement.prototype.captureStream || HTMLMediaElement.prototype.mozCaptureStream);
 
 function iceServers() {
   const list = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
@@ -30,6 +31,7 @@ function buttons() {
   $('callBtn').classList.toggle('danger', inCall);
   $('micBtn').disabled = $('camBtn').disabled = !local;
   $('shareBtn').disabled = !pc || !canShare;
+  $('fileBtn').disabled = !pc; $('fileBtn').hidden = !canFile; $('fileBtn').textContent = fileMode ? 'Arrêter la vidéo' : 'Partager une vidéo';
   $('shareBtn').textContent = screen ? 'Arrêter le partage' : 'Partager l\'écran';
   if (!canShare) $('shareBtn').title = 'Le partage d\'écran marche depuis un ordinateur (Chrome, Edge, Firefox).';
   const a = local?.getAudioTracks()[0], v = local?.getVideoTracks()[0];
@@ -270,9 +272,39 @@ function hangup(notify = true) {
 }
 
 /* --- Partage d'écran --- */
-async function startShare() {
+/* --- Partager une vidéo de l'ordinateur : l'app la lit elle-même, donc les deux peuvent la mettre en pause --- */
+const vF = document.createElement('video'); vF.playsInline = true; vF.className = 'vfile'; vF.preload = 'auto'; vF.hidden = true; stage.append(vF);
+let fileMode = false, fileUrl = null, lastState = 0;
+function fileState(force) {
+  if (!fileMode) return; const now = Date.now(); if (!force && now - lastState < 900) return; lastState = now;
+  const s = { p: vF.paused, t: vF.currentTime, d: vF.duration || 0 }; csend('film-state', s); dispatch('film-state', s);
+}
+['play', 'pause', 'seeked', 'loadedmetadata', 'ended'].forEach(ev => vF.addEventListener(ev, () => fileState(true)));
+vF.addEventListener('timeupdate', () => fileState(false));
+function fileCtl(a, t) {
+  if (!fileMode) return;
+  if (a === 'toggle') vF.paused ? vF.play().catch(() => { }) : vF.pause();
+  if (a === 'pause') vF.pause();
+  if (a === 'play') vF.play().catch(() => { });
+  if (a === 'seek') vF.currentTime = Math.max(0, Math.min(vF.duration || 0, +t || 0));
+  if (a === 'rel') vF.currentTime = Math.max(0, Math.min(vF.duration || 0, vF.currentTime + (+t || 0)));
+}
+async function shareFile(file) {
   if (!pc) return toast('Lance d\'abord l\'appel.');
-  try {
+  if (!(vF.captureStream || vF.mozCaptureStream)) return toast('Ce navigateur ne peut pas partager une vidéo : utilise Chrome, Edge ou Firefox.');
+  if (screen) stopShare();
+  fileUrl = URL.createObjectURL(file); vF.src = fileUrl; vF.muted = false;
+  try { await vF.play(); } catch (e) { return toast('Impossible de lire cette vidéo.'); }
+  const cap = vF.captureStream ? vF.captureStream() : vF.mozCaptureStream();
+  for (let i = 0; i < 20 && !cap.getVideoTracks().length; i++) await new Promise(r => setTimeout(r, 100));
+  fileMode = true; vF.hidden = false;
+  await startShare(cap, 'file');
+  dispatch('film-mode', { mode: 'file', local: true }); fileState(true);
+}
+async function startShare(given, film) {
+  if (!pc) return toast('Lance d\'abord l\'appel.');
+  if (given) screen = given;
+  else try {
     screen = await navigator.mediaDevices.getDisplayMedia({
       video: { frameRate: eco() ? 30 : { ideal: 60, max: 60 } },
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, suppressLocalAudioPlayback: false },
@@ -280,7 +312,8 @@ async function startShare() {
     });
   } catch (e) { return; }
   const hasAudio = screen.getAudioTracks().length > 0;
-  csend('screen', { on: true, id: screen.id, audio: hasAudio });
+  csend('screen', { on: true, id: screen.id, audio: hasAudio, film: film || '' });
+  if (!film) dispatch('film-mode', { mode: 'screen', local: true });
   // Pour un film : on privilégie la fluidité (images par seconde) plutôt que la netteté du texte,
   // sinon la vidéo prend du retard sur le son chez celui qui regarde
   screen.getVideoTracks().forEach(t => { try { t.contentHint = 'motion'; } catch (e) { } });
@@ -289,7 +322,8 @@ async function startShare() {
   for (const s of screenSenders) if (s.track?.kind === 'video') { try { const p = s.getParameters(); p.degradationPreference = 'maintain-framerate'; p.encodings ||= [{}]; if (!p.encodings.length) p.encodings = [{}]; p.encodings[0].maxFramerate = eco() ? 30 : 60; s.setParameters(p).catch(() => { }); } catch (e) { } }
   applyEco();
   routeStreams(); dispatch('cine-auto', true);
-  screen.getVideoTracks()[0].addEventListener('ended', () => stopShare());
+  screen.getVideoTracks()[0]?.addEventListener('ended', () => { if (!fileMode) stopShare(); });
+  if (film) { info('Tu partages une vidéo : vous pouvez tous les deux la mettre en pause.'); buttons(); return; }
   const safari = /^((?!chrome|android|crios|edg).)*safari/i.test(navigator.userAgent);
   info(hasAudio ? 'Tu partages ton écran avec le son.' : safari ? 'Safari ne partage pas le son : utilise Chrome ou Edge pour partager un film avec le son.' : 'Partage SANS le son : arrête, relance, choisis l\'onglet « Onglet Chrome » et coche « Partager aussi l\'audio de l\'onglet ».');
   if (!hasAudio) toast('Le son n\'est pas partagé');
@@ -300,6 +334,8 @@ function stopShare(notify = true) {
   screenSenders.forEach(s => { try { pc?.removeTrack(s); } catch (e) { } });
   screenSenders = []; screen.getTracks().forEach(t => t.stop()); screen = null;
   if (notify) csend('screen', { on: false }); info(''); buttons(); vS.muted = false; routeStreams();
+  if (fileMode) { fileMode = false; vF.hidden = true; vF.pause(); vF.removeAttribute('src'); vF.load(); if (fileUrl) URL.revokeObjectURL(fileUrl); fileUrl = null; }
+  dispatch('film-mode', null);
 }
 
 /* =========================================================
@@ -321,6 +357,11 @@ function placeVideos() {
 }
 
 export function initCall() {
+  $('fileBtn').onclick = () => fileMode ? stopShare() : $('fileIn').click();
+  $('fileIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shareFile(f); };
+  listen('film-ctl', p => { if (fromPeer(p)) fileCtl(p.a, p.t); });
+  listen('film-ctl-local', p => fileCtl(p.a, p.t));
+  listen('film-stop-local', () => stopShare());
   listen('view', v => { view = v; placeVideos(); });
   $('miniEnd').onclick = () => hangup();
   $('miniMic').onclick = () => { $('micBtn').click(); const a = local?.getAudioTracks()[0]; $('miniMic').classList.toggle('sel', !!(a && !a.enabled)); $('miniMic').title = a && !a.enabled ? 'Micro coupé' : 'Micro'; };
@@ -373,7 +414,7 @@ export function initCall() {
   listen('call-end', p => { if (inCall && !fromPeer(p)) return; if (ringing) showRing(false); if (inCall) { hangup(false); toast(p.declined ? partnerName() + ' ne peut pas maintenant' : partnerName() + ' a raccroché'); } });
   listen('sig', p => { if (fromPeer(p)) onSig(p); });
   listen('mic', p => fromPeer(p) && info(p.silent ? 'Le micro de ' + partnerName() + ' n\'envoie aucun son (son navigateur n\'a pas accès au micro).' : ''));
-  listen('screen', p => { if (!fromPeer(p)) return; remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = screenMuted(); resume(); } });
+  listen('screen', p => { if (!fromPeer(p)) return; dispatch('film-mode', p.on ? { mode: p.film === 'file' ? 'file' : 'screen', local: false } : null); remoteScreenId = p.on ? String(p.id || '') : null; if (!p.on) { for (const id of [...remoteStreams.keys()]) if (id !== remoteCamId) remoteStreams.delete(id); } routeStreams(); if (p.on) { location.hash = 'appel'; dispatch('cine-auto', true); toast(partnerName() + (p.audio === false ? ' partage son écran, mais sans le son' : ' partage son écran')); vS.muted = screenMuted(); resume(); } });
   $('syncIn').value = syncMs; $('syncVal').textContent = syncMs + ' ms';
   $('syncIn').oninput = () => { syncMs = +$('syncIn').value; $('syncVal').textContent = syncMs + ' ms'; try { localStorage.setItem('nd-sync', syncMs); } catch (e) { } if (scrDelay && scrSrc) scrDelay.delayTime.value = syncMs / 1000; else screenAudio(scrNow); if (!syncMs) screenAudio(scrNow); };
   listen('presence', h => { const was = here; here = h; if (h && !was && inCall && !pc) send('call-ring', {}); });
