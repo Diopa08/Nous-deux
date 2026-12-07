@@ -1,5 +1,5 @@
 /* Regarder ensemble : contrôle du film par les deux, YouTube synchronisé, demande de pause */
-import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=43';
+import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=44';
 
 let mode = null, fs = { p: true, t: 0, d: 0, at: 0 }, yt = null, ytId = null, ytApi = null, quiet = 0, ytOn = false;
 const bar = () => $('filmBar');
@@ -88,6 +88,7 @@ async function ytStart(id, t = 0, playing = false) {
   try { await loadApi(); } catch (e) { return toast('YouTube ne répond pas.'); }
   location.hash = 'appel';
   ytId = id; ytOn = true; $('ytBox').hidden = false; $('stage').classList.add('yt'); draw();
+  dispatch('cine-auto', true);
   quiet = Date.now() + 2500;
   if (yt) { yt.loadVideoById({ videoId: id, startSeconds: t }); if (!playing) setTimeout(() => yt.pauseVideo(), 600); return; }
   yt = new YT.Player('ytPlayer', {

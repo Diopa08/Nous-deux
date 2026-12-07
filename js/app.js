@@ -1,23 +1,23 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=43';
-import { initGames } from './games.js?v=43';
-import { initGames2 } from './games2.js?v=43';
-import { initCall } from './call.js?v=43';
-import { initFilm } from './film.js?v=43';
-import { initExtras } from './extras.js?v=43';
-import { initDessin } from './dessin.js?v=43';
-import { initJigsaw } from './jigsaw.js?v=43';
-import { initBooth } from './booth.js?v=43';
-import { initCinema } from './cinema.js?v=43';
-import { initEscape } from './escape.js?v=43';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=43';
-import { initSuggest } from './suggest.js?v=43';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=43';
-import { initMensuel } from './monthly.js?v=43';
-import { initSaga } from './saga.js?v=43';
-import { initEnquete } from './enquete.js?v=43';
-import { initChronos } from './hard.js?v=43';
-import { initRecap, isArchived } from './recap.js?v=43';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=44';
+import { initGames } from './games.js?v=44';
+import { initGames2 } from './games2.js?v=44';
+import { initCall } from './call.js?v=44';
+import { initFilm } from './film.js?v=44';
+import { initExtras } from './extras.js?v=44';
+import { initDessin } from './dessin.js?v=44';
+import { initJigsaw } from './jigsaw.js?v=44';
+import { initBooth } from './booth.js?v=44';
+import { initCinema } from './cinema.js?v=44';
+import { initEscape } from './escape.js?v=44';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=44';
+import { initSuggest } from './suggest.js?v=44';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=44';
+import { initMensuel } from './monthly.js?v=44';
+import { initSaga } from './saga.js?v=44';
+import { initEnquete } from './enquete.js?v=44';
+import { initChronos } from './hard.js?v=44';
+import { initRecap, isArchived } from './recap.js?v=44';
 
 /* =========================================================
    Connexion

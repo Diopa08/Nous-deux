@@ -481,3 +481,6 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .ytForm{margin-top:8px}.ytForm input{flex:1}
 .filmBar[hidden]{display:none}
 .filmBar .ghost{color:#fff;border-color:#fff6;background:transparent}
+.stage.yt .vremote{inset:auto;left:10px;top:10px;width:18%;height:auto;aspect-ratio:4/3;z-index:4;border-radius:10px;border:2px solid #fff4}
+.stage.yt .vlocal{top:10px;bottom:auto;right:10px;width:16%;z-index:4}
+.stage.yt .filmBar{top:10px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
