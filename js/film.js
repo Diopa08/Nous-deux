@@ -1,5 +1,5 @@
 /* Regarder ensemble : contrôle du film par les deux, YouTube synchronisé, demande de pause */
-import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=45';
+import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=46';
 
 let mode = null, fs = { p: true, t: 0, d: 0, at: 0 }, yt = null, ytId = null, ytApi = null, quiet = 0, ytOn = false;
 const bar = () => $('filmBar');

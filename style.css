@@ -489,3 +489,6 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .filmBar.mini{left:auto;right:10px;top:10px;bottom:auto;padding:4px;gap:4px;border-radius:999px;background:#0b0d1a99}
 .filmBar.mini button{padding:4px 10px;font-size:12px}
 .filmBar.mini{flex-wrap:nowrap;width:max-content}
+.faces{gap:8px;padding:10px}
+.faces video,.faces .vlocal{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:4/3;border-radius:12px}
+@media(max-width:900px){.faces video,.faces .vlocal{width:auto;height:auto;max-width:180px}}
