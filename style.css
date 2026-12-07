@@ -484,3 +484,8 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .stage.yt .vremote{inset:auto;left:10px;top:10px;width:18%;height:auto;aspect-ratio:4/3;z-index:4;border-radius:10px;border:2px solid #fff4}
 .stage.yt .vlocal{top:10px;bottom:auto;right:10px;width:16%;z-index:4}
 .stage.yt .filmBar{top:10px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
+.filmBar{transition:opacity .4s}
+.filmBar.idle{opacity:0;pointer-events:none}
+.filmBar.mini{left:auto;right:10px;top:10px;bottom:auto;padding:4px;gap:4px;border-radius:999px;background:#0b0d1a99}
+.filmBar.mini button{padding:4px 10px;font-size:12px}
+.filmBar.mini{flex-wrap:nowrap;width:max-content}

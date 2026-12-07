@@ -1,5 +1,5 @@
 /* Regarder ensemble : contrôle du film par les deux, YouTube synchronisé, demande de pause */
-import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=44';
+import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=45';
 
 let mode = null, fs = { p: true, t: 0, d: 0, at: 0 }, yt = null, ytId = null, ytApi = null, quiet = 0, ytOn = false;
 const bar = () => $('filmBar');
@@ -25,10 +25,11 @@ function draw() {
     return;
   }
   if (!mode) { b.hidden = true; b.innerHTML = ''; return; }
-  b.hidden = false;
+  b.hidden = false; b.classList.remove('mini'); wake();
   if (mode.mode === 'screen') {
     if (mode.local) { b.hidden = true; b.innerHTML = ''; return; }
-    b.innerHTML = '<button id="fAskP">Demander une pause</button><button class="ghost" id="fAskR">Demander de reprendre</button><span class="fNote">Le film est sur l\'ordinateur de ' + partnerName() + ' : il reçoit ta demande.</span>';
+    b.classList.add('mini');
+    b.innerHTML = '<button id="fAskP" title="Demander une pause">Pause ?</button><button class="ghost" id="fAskR" title="Demander de reprendre">Reprendre ?</button>';
     $('fAskP').onclick = () => ask('pause'); $('fAskR').onclick = () => ask('play');
     return;
   }
@@ -41,6 +42,9 @@ function draw() {
   sk.onchange = () => { delete sk.dataset.drag; const t = sk.value / 1000 * fs.d; ctl('seek', t); fs.t = t; fs.at = Date.now(); };
   paint();
 }
+/* La barre s'efface après 3 s et revient quand on bouge la souris ou touche l'écran */
+let idleT = 0;
+function wake() { const b = bar(); b.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (!b.matches(':hover') && !b.querySelector('[data-drag]')) b.classList.add('idle'); else wake(); }, 3000); }
 function paint() {
   if (!mode || mode.mode !== 'file' || ytOn) return;
   const p = $('fPlay'); if (!p) return;
@@ -117,6 +121,7 @@ function ytApply(p) {
 }
 
 export function initFilm() {
+  ['pointermove', 'pointerdown', 'touchstart'].forEach(ev => $('stage').addEventListener(ev, wake, { passive: true }));
   listen('film-mode', m => { mode = m; if (m?.mode === 'file') fs = { p: false, t: 0, d: 0, at: Date.now() }; draw(); });
   listen('film-state', s => { fs = { p: !!s.p, t: +s.t || 0, d: +s.d || 0, at: Date.now() }; paint(); });
   listen('film-ask', p => { if (mode?.local) { banner(p.a); if (mode.mode === 'file') dispatch('film-ctl-local', { a: p.a }); } });

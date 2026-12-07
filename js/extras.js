@@ -1,5 +1,5 @@
-import { sb, st, $, esc, fmt, toast, floatEmo, celebrate, nameOf, partner, partnerName, q, notify, listen, send, onTable, loadTable, signedUrls, localDay, recoveryMode } from './core.js?v=44';
-import { VAPID_PUBLIC } from './config.js?v=44';
+import { sb, st, $, esc, fmt, toast, floatEmo, celebrate, nameOf, partner, partnerName, q, notify, listen, send, onTable, loadTable, signedUrls, localDay, recoveryMode } from './core.js?v=45';
+import { VAPID_PUBLIC } from './config.js?v=45';
 
 /* =========================================================
    Accueil : heures, humeurs, compteurs ; dates importantes ;
@@ -219,7 +219,7 @@ export function initExtras() {
   // apparence et économie de données
   try { $('themeSel').value = localStorage.getItem('nd-theme') || ''; $('ecoChk').checked = localStorage.getItem('nd-eco') === '1'; } catch (e) { }
   $('themeSel').onchange = () => { try { localStorage.setItem('nd-theme', $('themeSel').value); } catch (e) { } applyTheme(); };
-  $('ecoChk').onchange = () => { try { localStorage.setItem('nd-eco', $('ecoChk').checked ? '1' : '0'); } catch (e) { } import('./call.js?v=44').then(m => m.applyEco?.()); toast($('ecoChk').checked ? 'Économie de données activée' : 'Qualité normale'); };
+  $('ecoChk').onchange = () => { try { localStorage.setItem('nd-eco', $('ecoChk').checked ? '1' : '0'); } catch (e) { } import('./call.js?v=45').then(m => m.applyEco?.()); toast($('ecoChk').checked ? 'Économie de données activée' : 'Qualité normale'); };
 
   // installation
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; installStatus(); });
