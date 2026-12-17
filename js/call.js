@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=46';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=47';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -405,7 +405,24 @@ export function initCall() {
   navigator.mediaDevices?.addEventListener?.('devicechange', listDevices);
   listDevices();
   vS.addEventListener('click', () => { vS.muted = screenMuted(); vS.play?.().catch(() => { }); info(''); });
-  $('fullBtn').onclick = () => { const c = $('cinema'); if (document.fullscreenElement) document.exitFullscreen(); else (c.requestFullscreen || c.webkitRequestFullscreen)?.call(c)?.catch?.(() => { }); };
+  /* Plein écran : l'appel remplit tout l'écran (aussi sur iPhone, où le vrai plein écran n'existe pas) */
+  const setFull = on => {
+    const c = $('cinema'); c.classList.toggle('full', on); document.body.classList.toggle('callFull', on);
+    $('fullBtn').textContent = on ? 'Quitter le plein écran' : 'Plein écran';
+    if (on && !document.fullscreenElement) { try { (c.requestFullscreen || c.webkitRequestFullscreen)?.call(c)?.catch?.(() => { }); } catch (e) { } }
+    if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => { });
+    fullSync();
+  };
+  const fullSync = () => { $('fMic').textContent = $('micBtn').textContent; $('fCam').textContent = $('camBtn').textContent; $('fCall').textContent = $('callBtn').textContent; $('fCall').classList.toggle('danger', inCall); };
+  $('fullBtn').onclick = () => setFull(!$('cinema').classList.contains('full'));
+  $('fExit').onclick = () => setFull(false);
+  $('fMic').onclick = () => { $('micBtn').click(); fullSync(); };
+  $('fCam').onclick = () => { $('camBtn').click(); fullSync(); };
+  $('fCall').onclick = () => { $('callBtn').click(); setTimeout(fullSync, 300); };
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('cinema').classList.contains('full')) setFull(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('cinema').classList.contains('full')) setFull(false); });
+  let fullT = 0; const wakeFull = () => { const c = $('cinema'); c.classList.remove('calm'); clearTimeout(fullT); fullT = setTimeout(() => c.classList.add('calm'), 3500); };
+  ['pointermove', 'pointerdown', 'touchstart'].forEach(ev => $('cinema').addEventListener(ev, wakeFull, { passive: true }));
   listen('call-ring', p => { if (inCall) { if (!pc) { peerDev = p.dev; makePC(); csend('call-join', {}); } } else if (!st.otherCall) { ringDev = p.dev; showRing(true); } });
   listen('call-join', p => { if (!inCall) return; if (!pc) { peerDev = p.dev; stageMsg('Connexion…'); makePC(); } else if (p.dev && p.dev !== peerDev) resetPeer(p.dev); });
   listen('call-taken', p => { if (p.from === st.me && ringing) showRing(false); });

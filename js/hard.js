@@ -1,5 +1,5 @@
-import { esc } from './core.js?v=46';
-import { createSeries, obj, base, shade, paper, lock } from './series.js?v=46';
+import { esc } from './core.js?v=47';
+import { createSeries, obj, base, shade, paper, lock } from './series.js?v=47';
 
 /* =========================================================
    Série 3 : « Chronos, les rouages perdus » — difficulté extrême.

@@ -1,4 +1,4 @@
-import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=46';
+import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=47';
 
 /* =========================================================
    Moteur commun des séries d'escape games.

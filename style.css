@@ -492,3 +492,14 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .faces{gap:8px;padding:10px}
 .faces video,.faces .vlocal{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:4/3;border-radius:12px}
 @media(max-width:900px){.faces video,.faces .vlocal{width:auto;height:auto;max-width:180px}}
+.fullCtl{display:none}
+.cinema.full{position:fixed;inset:0;z-index:2000;width:100vw!important;height:100vh;height:100dvh;margin:0!important;padding:0;background:#000;max-width:none}
+.cinema.full .stage{aspect-ratio:auto;height:100%;max-height:none;min-height:0;border-radius:0}
+.cinema.full.on{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0}
+.cinema.full .fullCtl{display:flex;position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;gap:8px;padding:8px;border-radius:999px;background:#0b0d1acc;backdrop-filter:blur(6px);transition:opacity .4s}
+.cinema.full.on .fullCtl{left:calc((100% - 340px)/2)}
+.cinema.full .fullCtl .ghost{color:#fff;border-color:#fff6;background:transparent}
+.cinema.full.calm .fullCtl{opacity:0;pointer-events:none}
+.cinema.full .vlocal{bottom:90px}
+body.callFull{overflow:hidden}
+@media(max-width:900px){.cinema.full.on{grid-template-columns:1fr;grid-template-rows:1fr auto}.cinema.full.on .fullCtl{left:50%}.cinema.full .fullCtl button{padding:8px 12px;font-size:14px}}

@@ -1,6 +1,6 @@
-import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=46';
-import { boothCam, boothRelease, callActive } from './call.js?v=46';
-import { unlocked, STICKERS_2 } from './season.js?v=46';
+import { sb, st, $, esc, toast, floatEmo, listen, send, uploadPhoto, loadTable, q } from './core.js?v=47';
+import { boothCam, boothRelease, callActive } from './call.js?v=47';
+import { unlocked, STICKERS_2 } from './season.js?v=47';
 
 /* =========================================================
    Photobooth : prises synchronisées, mises en page, cadres,
