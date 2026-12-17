@@ -1,4 +1,4 @@
-import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=47';
+import { sb, st, $, setPresence, toast, floatEmo, partner, partnerName, listen, send, dispatch, uploadPhoto, loadTable, q, notify } from './core.js?v=48';
 
 /* =========================================================
    Appel vidéo (WebRTC pair-à-pair, signalisation par Supabase Realtime)
@@ -357,6 +357,34 @@ function placeVideos() {
 }
 
 export function initCall() {
+  /* Ma vignette : on la glisse dans un coin, un appui la rend plus petite */
+  try { const m = JSON.parse(localStorage.getItem('nd-self') || '{}'); stage.dataset.corner = m.c || 'br'; stage.classList.toggle('selfSmall', !!m.s); } catch (e) { stage.dataset.corner = 'br'; }
+  const saveSelf = () => { try { localStorage.setItem('nd-self', JSON.stringify({ c: stage.dataset.corner, s: stage.classList.contains('selfSmall') })); } catch (e) { } };
+  let sDrag = null;
+  vL.addEventListener('pointerdown', e => {
+    if (vL.parentElement !== stage) return;
+    e.preventDefault(); const r = vL.getBoundingClientRect();
+    sDrag = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+    vL.setPointerCapture(e.pointerId);
+  });
+  vL.addEventListener('pointermove', e => {
+    if (!sDrag) return;
+    if (!sDrag.moved && Math.hypot(e.clientX - sDrag.x, e.clientY - sDrag.y) < 6) return;
+    sDrag.moved = true; const s = stage.getBoundingClientRect();
+    vL.classList.add('dragging');
+    vL.style.left = (e.clientX - s.left - sDrag.dx) + 'px'; vL.style.top = (e.clientY - s.top - sDrag.dy) + 'px';
+    vL.style.right = vL.style.bottom = 'auto';
+  });
+  const endSDrag = e => {
+    if (!sDrag) return; const d = sDrag; sDrag = null; vL.classList.remove('dragging');
+    if (d.moved) {
+      const s = stage.getBoundingClientRect(), r = vL.getBoundingClientRect();
+      const cx = r.left + r.width / 2 - s.left, cy = r.top + r.height / 2 - s.top;
+      stage.dataset.corner = (cy < s.height / 2 ? 't' : 'b') + (cx < s.width / 2 ? 'l' : 'r');
+    } else stage.classList.toggle('selfSmall');
+    vL.style.left = vL.style.top = vL.style.right = vL.style.bottom = ''; saveSelf();
+  };
+  vL.addEventListener('pointerup', endSDrag); vL.addEventListener('pointercancel', endSDrag);
   $('fileBtn').onclick = () => fileMode ? stopShare() : $('fileIn').click();
   $('fileIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shareFile(f); };
   listen('film-ctl', p => { if (fromPeer(p)) fileCtl(p.a, p.t); });
