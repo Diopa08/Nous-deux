@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=50';
+import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen, dispatch } from './core.js?v=52';
 
 const g = k => st.games[k] || null;
 const clone = o => JSON.parse(JSON.stringify(o || {}));
@@ -35,6 +35,7 @@ function openGame(k) {
   $('gameMenu').hidden = !!def; $('gameBar').hidden = !def;
   document.querySelectorAll('.game').forEach(el => el.hidden = el.dataset.g !== k);
   if (def) { $('gameTitle').textContent = def[1] + ' ' + def[2]; scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (def) dispatch('game-open', k);
   try { def ? sessionStorage.setItem('nd-game', k) : sessionStorage.removeItem('nd-game'); } catch (e) { }
 }
 

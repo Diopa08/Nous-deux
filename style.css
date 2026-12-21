@@ -577,3 +577,27 @@ body.v3dOpen .mini{z-index:3100}
 .escScene.is3d>svg{visibility:hidden}
 .escScene .escLook{z-index:4}
 .esc3dBtn{position:absolute;top:8px;right:8px;z-index:5;padding:4px 12px;font-size:12px;min-height:30px;background:#0b0d1acc;color:#fff;border:1px solid #fff5;border-radius:999px}
+.sapin3dBox,.maison3dBox{position:relative;height:min(72vh,640px);min-height:380px;border-radius:14px;overflow:hidden;background:#120f1c;box-shadow:0 6px 20px #0003}
+.maison3dBox{background:#1c1d26}
+.sapinLoad{padding-top:40%;color:#fff9}
+.v3d.v3dInline{position:absolute;inset:0;z-index:1}
+.v3dInline .v3dTools{position:absolute;top:10px;right:10px;z-index:2}
+.v3dInline .v3dTools button{padding:6px 12px;font-size:13px;background:#0b0d1acc;color:#fff;border:1px solid #fff5;border-radius:999px;min-height:34px}
+.v3dInline .v3dTools button.on{background:#fff;color:#0b0d1a}
+.v3dInline .v3dHint{bottom:14px}
+.v3dInline .v3dPad{bottom:20px}
+.sapinFull{position:fixed!important;inset:0;z-index:3000;height:auto!important;border-radius:0!important}
+.maisonMain{min-width:0}
+.mvTabs{grid-template-columns:repeat(2,1fr);max-width:420px}
+@media(max-width:600px){.sapin3dBox,.maison3dBox{height:62vh;min-height:320px}}
+.mvTabs button.on{background:var(--a);color:#fff}
+.sapinContest{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.sapinContest p{margin:0 0 8px}
+.sapinContest .row{gap:8px;align-items:center}
+.cRow{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.cTime{font:700 26px/1 var(--serif,Georgia,serif);font-variant-numeric:tabular-nums;color:var(--a)}
+.cCrit{display:flex;align-items:center;gap:10px;margin:4px 0}.cCrit input{flex:1}
+.cWin{font:700 24px var(--serif,Georgia,serif);text-align:center;color:var(--a);margin:4px 0}
+.cDet{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:13px;color:var(--mute)}
+.cPal{margin-top:8px;font-size:13px}.cPal ul{margin:6px 0 0;padding-left:18px}
+.sapinPanel.locked .sKinds,.sapinPanel.locked .sCols{opacity:.45;pointer-events:none}

@@ -1,4 +1,4 @@
-import { viewer, TEX, picker } from './v3d.js?v=50';
+import { viewer, TEX, picker } from './v3d.js?v=52';
 
 /* Maquette 3D de la maison, construite à partir du plan (1 unité = 1 m) */
 const OUT = ['Jardin', 'Terrasse', 'Piscine'];
@@ -8,7 +8,7 @@ const HW = 2.7, TH = 0.2, LEVEL = 3.0, M = 40;
 
 export async function openMaison3D(data, opts = {}) {
   let v;
-  try { v = await viewer({ title: 'Notre maison en 3D', bg: '#1c1d26', tools: '<button data-mode="maquette" class="on">Maquette</button><button data-mode="exterieur">Extérieur</button><button data-mode="visite">Visiter</button><button data-up>Étage</button>' }); }
+  try { v = await viewer({ container: opts.container, title: 'Notre maison en 3D', bg: '#1c1d26', tools: '<button data-mode="maquette" class="on">Maquette</button><button data-mode="exterieur">Extérieur</button><button data-mode="visite">Visiter</button><button data-up>Étage</button>' + (opts.container ? '<button data-full>Plein écran</button>' : '') }); }
   catch (e) { opts.toast?.('La 3D n\'est pas disponible sur cet appareil.'); return; }
   const { T, scene, camera, controls } = v;
   const mats = {
@@ -158,7 +158,7 @@ export async function openMaison3D(data, opts = {}) {
     /* appliques murales lumineuses */
     let n = 0; segs.filter(s => s.t === 1 && s.b - s.a >= 2).forEach(s => { if (n++ > 10) return; const mid = (s.a + s.b) / 2, off = TH / 2 + .04; [-1, 1].forEach(sd => { const L = s.o === 'h' ? box(.1, .18, .06, mats.lamp, mid, base + 2.05, s.line + sd * off, false) : box(.06, .18, .1, mats.lamp, s.line + sd * off, base + 2.05, mid, false); G.add(L); }); });
     /* meubles */
-    f.items.forEach(it => { if (it.k === 'fenetre') return; const m = furniture(it.k); m.position.set(it.x / M, base, it.y / M); m.rotation.y = -(+it.r || 0) * Math.PI / 180; G.add(m); });
+    f.items.forEach(it => { if (it.k === 'fenetre') return; const m = furniture(it.k); m.position.set(it.x / M, base, it.y / M); m.rotation.y = -(+it.r || 0) * Math.PI / 180; m.userData = { id: it.id, lvl, k: it.k }; furn.push(m); G.add(m); });
     /* toit plat + acrotère (vue extérieur) */
     if (roof) {
       f.rooms.filter(r => !OUT.includes(r.t)).forEach(r => G.add(box(r.w + TH, .25, r.h + TH, mats.roof, r.x + r.w / 2, base + HW + .125, r.y + r.h / 2)));
@@ -172,8 +172,9 @@ export async function openMaison3D(data, opts = {}) {
   const sun = new T.DirectionalLight('#ffe2bd', 2.2); sun.castShadow = true; sun.shadow.mapSize.set(v.low ? 1024 : 2048, v.low ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = .02; scene.add(sun, sun.target);
   const world = new T.Group(); scene.add(world);
   let mode = 'maquette', showUp = true, bbox = null;
+  let furn = [];
   function build() {
-    world.clear();
+    world.clear(); furn = [];
     const d = data(); const floors = d.f || [];
     floors.forEach((f, i) => { if (i === 1 && !showUp && mode !== 'exterieur') return; if (f.rooms.length || f.items.length) world.add(buildFloor(f, i, mode === 'exterieur' && (i === floors.length - 1 || !floors[i + 1]?.rooms.length || !showUp))); });
     bbox = new T.Box3().setFromObject(world);
@@ -236,6 +237,7 @@ export async function openMaison3D(data, opts = {}) {
   v.el.querySelector('.v3dTools').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.up !== undefined) { showUp = !showUp; b.classList.toggle('on', showUp); view = build(); return; }
+    if (b.dataset.full !== undefined) { const on = opts.container.classList.toggle('sapinFull'); b.textContent = on ? 'Réduire' : 'Plein écran'; b.classList.toggle('on', on); return; }
     mode = b.dataset.mode; v.el.querySelectorAll('[data-mode]').forEach(x => x.classList.toggle('on', x === b));
     if (mode === 'visite') { if (mode !== 'exterieur') view = build(); startWalk(); } else { if (walk) stopWalk(); view = build(); frame(); }
   };
@@ -243,7 +245,33 @@ export async function openMaison3D(data, opts = {}) {
   v.el.querySelector('[data-up]').hidden = !(data().f?.[1]?.rooms.length);
   v.hint('Glisse pour tourner autour, pince ou molette pour zoomer.');
   setTimeout(() => !walk && v.hint(''), 5000);
-  const refresh = () => { if (v.el.isConnected) { view = build(); } };
+  let framed = data().f?.some(f => f.rooms.length);
+  const refresh = () => { if (v.el.isConnected) { view = build(); if (!framed && data().f?.some(f => f.rooms.length) && !walk) { framed = true; frame(); } } };
   v.onClose = () => { removeEventListener('keydown', kd); removeEventListener('keyup', kd); removeEventListener('deviceorientation', onOri); opts.onClose?.(); };
-  return { refresh };
+  /* ---------- déplacer / poser les meubles directement en 3D ---------- */
+  const ray = new T.Raycaster(), np = new T.Vector2(), cvs = v.renderer.domElement, plane = new T.Plane(new T.Vector3(0, 1, 0), 0), hp = new T.Vector3();
+  const ndc = e => { const r = cvs.getBoundingClientRect(); np.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(np, camera); };
+  const own = o => { while (o && !o.userData?.id) o = o.parent; return o; };
+  const ring = new T.Mesh(new T.RingGeometry(.55, .68, 40), new T.MeshBasicMaterial({ color: '#4d8bff', transparent: true, opacity: .85, depthTest: false })); ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 9; scene.add(ring);
+  function showSel() { const id = opts.selected?.(); const o = id && furn.find(f => f.userData.id === id); ring.visible = !!o; if (o) { const b = new T.Box3().setFromObject(o), sz = b.getSize(new T.Vector3()); ring.position.set(o.position.x, o.position.y + .03, o.position.z); ring.scale.setScalar(Math.max(.6, Math.max(sz.x, sz.z) * .8)); } }
+  let dr = null;
+  cvs.addEventListener('pointerdown', e => {
+    if (walk) return; ndc(e); const h = ray.intersectObjects(furn, true)[0], o = h && own(h.object);
+    dr = { x: e.clientX, y: e.clientY, o, moved: false };
+    if (o) { opts.onSelect?.(o.userData.id); showSel(); controls.enabled = false; plane.constant = -o.position.y; cvs.setPointerCapture(e.pointerId); }
+  });
+  cvs.addEventListener('pointermove', e => {
+    if (!dr?.o) return; if (Math.hypot(e.clientX - dr.x, e.clientY - dr.y) > 6) dr.moved = true; if (!dr.moved) return;
+    ndc(e); if (!ray.ray.intersectPlane(plane, hp)) return;
+    dr.o.position.x = Math.round(hp.x * 8) / 8; dr.o.position.z = Math.round(hp.z * 8) / 8; showSel();
+  });
+  cvs.addEventListener('pointerup', e => {
+    const d = dr; dr = null; if (walk) return; controls.enabled = true; if (!d) return;
+    if (d.o) { if (d.moved) opts.moveItem?.(d.o.userData.id, d.o.userData.lvl, Math.round(d.o.position.x * M), Math.round(d.o.position.z * M)); return; }
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 7) return;
+    const k = opts.tool?.(); if (!k) { opts.onSelect?.(null); showSel(); return; }
+    ndc(e); plane.constant = 0; if (!ray.ray.intersectPlane(plane, hp)) return;
+    opts.addItem?.(Math.round(hp.x * M), Math.round(hp.z * M)); navigator.vibrate?.(12);
+  });
+  return { refresh: () => { refresh(); showSel(); }, select: showSel };
 }

@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=50';
+import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=52';
 
 /* =========================================================
    Notre future maison : plan à deux (pièces + meubles)
@@ -212,12 +212,26 @@ export function initMaison() {
   $('maisonPrint').onclick = () => { sel = null; printPlan(); };
   const terr = () => { const w = Math.min(80, Math.max(0, +$('mTw').value || 0)), h = Math.min(80, Math.max(0, +$('mTh').value || 0)); mutate(d => d.terrain = w && h ? { w, h } : null); };
   $('mTw').onchange = terr; $('mTh').onchange = terr;
-  let v3 = null, peer = null, t3 = 0;
-  $('maison3d').onclick = async () => {
-    const m = await import('./maison3d.js?v=50');
-    v3 = await m.openMaison3D(data, { toast, send: p => send('maison-3d', p), onPeer: fn => peer = fn, onClose: () => { v3 = null; peer = null; } });
+  let v3 = null, peer = null, t3 = 0, starting = false, view = '3d';
+  const start3D = async () => {
+    if (v3 || starting || !$('maison3dBox').offsetParent) return; starting = true;
+    try {
+      const m = await import('./maison3d.js?v=52');
+      v3 = await m.openMaison3D(data, { container: $('maison3dBox'), toast, send: p => send('maison-3d', p), onPeer: fn => peer = fn,
+        selected: () => sel, onSelect: id => { sel = id; render(); v3?.select(); },
+        tool: () => FURN.some(f => f[0] === tool) ? tool : null,
+        addItem: (x, y) => { const it = { id: Math.random().toString(36).slice(2, 10), k: tool, x, y, r: 0, by: st.me }; sel = it.id; tool = 'move'; tools(); mutate((d, f) => f.items.push(it)); },
+        moveItem: (id, lvl, x, y) => { const d = clone(data()); const it = d.f[lvl]?.items.find(i => i.id === id); if (it) { it.x = x; it.y = y; saveGame('maison', d); } } });
+      $('maison3dBox').querySelector('.sapinLoad')?.remove();
+      if (!v3) { $('maison3dBox').innerHTML = ''; setView('plan'); }
+    } finally { starting = false; }
   };
-  onGame('maison', () => { if (v3) { clearTimeout(t3); t3 = setTimeout(() => v3?.refresh(), 400); } });
+  const setView = w => { view = w; $('maison3dBox').hidden = w !== '3d'; document.querySelector('.maisonPlan').hidden = w !== 'plan'; document.querySelectorAll('#maisonViewTabs [data-mv]').forEach(b => b.classList.toggle('on', b.dataset.mv === w)); if (w === '3d') setTimeout(start3D, 30); };
+  $('maisonViewTabs').onclick = e => { const b = e.target.closest('[data-mv]'); if (b) setView(b.dataset.mv); };
+  setView('3d');
+  listen('game-open', k => k === 'maison' && view === '3d' && setTimeout(start3D, 50));
+  onGame('maison', () => { if (v3) { clearTimeout(t3); t3 = setTimeout(() => v3?.refresh(), 300); } });
   listen('maison-3d', p => peer?.(p));
+  const roomPick = $('maisonRooms').onclick; $('maisonRooms').onclick = e => { if (view !== 'plan') { setView('plan'); toast('Les pièces se tracent sur le plan. Reviens sur « Maison 3D » pour voir le résultat.'); } roomPick(e); };
   $('maisonNotes').onchange = () => { const v = $('maisonNotes').value.slice(0, 4000); mutate(d => d.notes = v); toast('Envies enregistrées.'); };
 }

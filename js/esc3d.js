@@ -1,10 +1,10 @@
-import { three, svgImage } from './v3d.js?v=50';
+import { three, svgImage } from './v3d.js?v=52';
 
 /* Escape games en 3D : chaque scène devient un diorama en relief.
    Le décor est au fond, chaque objet cliquable est une plaque posée plus ou moins en avant.
    On bouge la souris (ou on penche le téléphone) pour voir la profondeur. */
 const KEY = 'nd-esc3d';
-let on = (() => { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } })();
+let on = true;
 let R = null; /* moteur unique, déplacé de scène en scène */
 let failed = false;
 
@@ -128,7 +128,7 @@ export function initEsc3D() {
   if (!window.WebGLRenderingContext) return;
   let t = 0;
   const scan = () => {
-    document.querySelectorAll('.escScene').forEach(s => { button(s); if (on && !failed && R?.host !== s && s.dataset.m3d !== '1' && s.offsetParent) { s.dataset.m3d = '1'; mount(s); } });
+    document.querySelectorAll('.escScene').forEach(s => { if (on && !failed && R?.host !== s && s.dataset.m3d !== '1' && s.offsetParent) { s.dataset.m3d = '1'; mount(s); } });
   };
   new MutationObserver(() => { clearTimeout(t); t = setTimeout(scan, 60); }).observe(document.body, { childList: true, subtree: true });
   addEventListener('hashchange', () => setTimeout(scan, 100));

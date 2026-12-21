@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send, celebrate } from './core.js?v=50';
+import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=52';
 
 /* =========================================================
    Notre sapin : on décore le même sapin, chacun de son côté
@@ -12,11 +12,17 @@ const KINDS = [
 const SIZE0 = { poinsettia: 1.3, ruban: 1,  cadeau: 1.6, etoile: 1.5, guirlande: 1, perles: 1, bonhomme: 1.7, chaussette: 1.2 };
 const BULBS = ['#ff4d4d', '#ffd23f', '#4dd2ff', '#7dff6a', '#ff7de9'];
 const esc = s => String(s).replace(/[^#\w-]/g, '');
-let tool = 'boule', color = COLORS[0][0], sel = null, drag = null, lastMv = 0;
+let tool = 'boule', color = COLORS[0][0], sel = null;
 
-const data = () => { const d = st.games.sapin; return d && Array.isArray(d.items) ? d : { items: [], lit: false }; };
+let mode = 'ens';
+const other = () => partner()?.user_id || 'autre';
+const keyOf = id => id === 'me' ? 'sapinc-' + st.me : id === 'other' ? 'sapinc-' + other() : 'sapin';
+const curKey = () => mode === 'conc' ? 'sapinc-' + st.me : 'sapin';
+const treeOf = k => { const d = st.games[k]; return d && Array.isArray(d.items) ? d : { items: [], lit: false }; };
+const data = () => treeOf(curKey());
+const meta = () => st.games.sapinc || { phase: 'idle' };
 const clone = o => JSON.parse(JSON.stringify(o));
-function mutate(fn) { const d = clone(data()); fn(d); saveGame('sapin', d); }
+function mutate(fn, k = curKey()) { const d = clone(treeOf(k)); fn(d); saveGame(k, d); }
 
 function shape(k, c, lit) {
   c = /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#d62839';
@@ -80,19 +86,89 @@ function scene(lit) {
 
 export function addAt(x, y) {
   const it = { id: Math.random().toString(36).slice(2, 10), k: tool, c: color, x, y, s: SIZE0[tool] || 1, r: 0, by: st.me };
-  mutate(d => { d.items.push(it); if (d.items.length > 300) d.items.shift(); });
+  sel = it.id; mutate(d => { d.items.push(it); if (d.items.length > 300) d.items.shift(); });
 }
 export { shape };
+let v3 = null, starting = false;
+const canEdit = () => mode === 'ens' || meta().phase === 'play';
+function treeList() {
+  if (mode === 'ens') return [{ id: 'sapin', get: () => treeOf('sapin'), edit: true }];
+  return [{ id: 'me', label: 'Toi', get: () => treeOf(keyOf('me')), edit: meta().phase === 'play' }, { id: 'other', label: partnerName() || 'L\'autre', get: () => treeOf(keyOf('other')), edit: false }];
+}
+/* ---------- Concours ---------- */
+const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clock = ms => { ms = Math.max(0, ms); const m = Math.floor(ms / 60000), s = Math.floor(ms % 60000 / 1000); return m + ':' + String(s).padStart(2, '0'); };
+function saveMeta(fn) { const m = clone(meta()); fn(m); saveGame('sapinc', m); }
+function startContest(min) {
+  saveGame('sapinc-' + st.me, { items: [], lit: false }); saveGame('sapinc-' + other(), { items: [], lit: false });
+  const hist = meta().hist || [];
+  saveGame('sapinc', { phase: 'play', start: Date.now(), end: Date.now() + min * 60000, done: {}, votes: {}, hist });
+  notify('game', `Concours de sapins : ${min} minutes pour faire le plus beau !`, { force: true });
+}
+const CRIT = [['b', 'Beauté'], ['o', 'Originalité'], ['l', 'Lumières']];
+function contestUI() {
+  const box = $('sapinContest'); if (!box) return;
+  box.hidden = mode !== 'conc'; if (mode !== 'conc') return;
+  const m = meta(), me = st.me, o = other(), pn = partnerName() || 'l\'autre';
+  const mine = treeOf(keyOf('me')).items.length, theirs = treeOf(keyOf('other')).items.length;
+  const pal = (m.hist || []).slice(-5).reverse().map(h => `<li>${new Date(h.at).toLocaleDateString('fr-FR')} : ${h.winner === me ? 'tu as gagné' : h.winner ? pn + ' a gagné' : 'égalité'} (${h.s[me] ?? 0} contre ${h.s[o] ?? 0})</li>`).join('');
+  let html = '';
+  if (!m.phase || m.phase === 'idle' || m.phase === 'done' && !m.res) {
+    html = `<p>Chacun décore <b>son propre sapin</b>, et vous voyez celui de l'autre se remplir en direct. À la fin, chacun note le sapin de l'autre : le meilleur gagne.</p><div class="row"><b>Lancer un concours :</b><button data-cmin="15">15 min</button><button data-cmin="30">30 min</button><button data-cmin="60">1 h</button></div>`;
+  } else if (m.phase === 'play') {
+    const left = m.end - Date.now(), iDone = m.done?.[me];
+    html = `<div class="cRow"><span class="cTime" data-left>${clock(left)}</span><span>Ton sapin : <b>${mine}</b> déco${mine > 1 ? 's' : ''}</span><span>${escH(pn)} : <b>${theirs}</b></span>${iDone ? `<span class="mute">Tu as fini${m.done?.[o] ? '' : `, en attente de ${escH(pn)}`}</span><button class="ghost" data-undone>Je continue</button>` : '<button data-cdone>J\'ai fini</button>'}</div>`;
+  } else if (m.phase === 'vote') {
+    const mv = m.votes?.[me];
+    html = mv ? `<p>Ton vote est enregistré. En attente du vote de ${escH(pn)}…</p>` : `<p><b>Note le sapin de ${escH(pn)}</b> (à droite), de 1 à 10 :</p>${CRIT.map(([k, n]) => `<label class="cCrit">${n} <input type="range" min="1" max="10" value="5" data-crit="${k}"><b data-cv="${k}">5</b></label>`).join('')}<button data-cvote>Valider ma note</button>`;
+  } else if (m.phase === 'done' && m.res) {
+    const a = m.res.s[me] ?? 0, b = m.res.s[o] ?? 0, w = m.res.winner;
+    html = `<div class="cWin">${w === me ? 'Tu as gagné le concours !' : w ? escH(pn) + ' a gagné le concours !' : 'Égalité parfaite !'}</div><p class="center">Ton sapin : <b>${a}/30</b> · Sapin de ${escH(pn)} : <b>${b}/30</b></p>${m.res.d ? `<div class="cDet">${CRIT.map(([k, n]) => `<span>${n} : ${m.res.d[me]?.[k] ?? '–'} / ${m.res.d[o]?.[k] ?? '–'}</span>`).join('')}</div>` : ''}<div class="row center"><button data-cnew>Nouveau concours</button></div>`;
+  }
+  box.innerHTML = html + (pal ? `<details class="cPal"><summary>Palmarès</summary><ul>${pal}</ul></details>` : '');
+  box.querySelectorAll('[data-cmin]').forEach(b => b.onclick = () => startContest(+b.dataset.cmin));
+  box.querySelector('[data-cdone]')?.addEventListener('click', () => saveMeta(x => { x.done = { ...(x.done || {}), [me]: 1 }; }));
+  box.querySelector('[data-undone]')?.addEventListener('click', () => saveMeta(x => { if (x.done) delete x.done[me]; }));
+  box.querySelectorAll('[data-crit]').forEach(i => i.oninput = () => box.querySelector(`[data-cv="${i.dataset.crit}"]`).textContent = i.value);
+  box.querySelector('[data-cvote]')?.addEventListener('click', () => { const v = {}; box.querySelectorAll('[data-crit]').forEach(i => v[i.dataset.crit] = +i.value); saveMeta(x => { x.votes = { ...(x.votes || {}), [me]: v }; }); });
+  box.querySelector('[data-cnew]')?.addEventListener('click', () => saveMeta(x => { x.phase = 'idle'; x.res = null; }));
+}
+function tick() {
+  if (mode !== 'conc') return; const m = meta(), me = st.me, o = other();
+  if (m.phase === 'play') {
+    const el = document.querySelector('#sapinContest [data-left]'); if (el) el.textContent = clock(m.end - Date.now());
+    if (Date.now() > m.end || (m.done?.[me] && m.done?.[o])) saveMeta(x => { if (x.phase === 'play') { x.phase = 'vote'; x.votes = {}; } });
+  } else if (m.phase === 'vote' && m.votes?.[me] && m.votes?.[o] && !m.res) {
+    const sum = v => (v?.b || 0) + (v?.o || 0) + (v?.l || 0);
+    const s = { [me]: sum(m.votes[o]), [o]: sum(m.votes[me]) }; /* chacun reçoit la note donnée par l'autre */
+    const winner = s[me] > s[o] ? me : s[o] > s[me] ? o : null;
+    saveMeta(x => { if (x.res) return; x.phase = 'done'; x.res = { s, winner, d: { [me]: m.votes[o], [o]: m.votes[me] } }; x.hist = [...(x.hist || []), { at: Date.now(), winner, s }].slice(-20); });
+  }
+}
+setInterval(tick, 1000);
+let lastPhase = null;
+onGame('sapinc', m => { if (m?.phase === 'done' && lastPhase && lastPhase !== 'done') { celebrate(10); navigator.vibrate?.([80, 60, 160]); } lastPhase = m?.phase; contestUI(); render(); });
 function render() {
-  const svg = $('sapinSvg'); if (!svg) return;
+  contestUI();
   const d = data();
-  svg.classList.toggle('lit', !!d.lit);
-  svg.innerHTML = scene(d.lit) + d.items.map(it => `<g class="sItem${sel === it.id ? ' sel' : ''}" data-id="${esc(it.id)}" transform="translate(${+it.x || 0} ${+it.y || 0}) rotate(${+it.r || 0}) scale(${+it.s || 1})">${shape(it.k, it.c, d.lit)}</g>`).join('');
+  $('sapinPanel')?.classList.toggle('locked', !canEdit());
   $('sapinLit').textContent = d.lit ? 'Éteindre les lumières' : 'Allumer les lumières';
   $('sapinSelBox').hidden = !sel || !d.items.some(i => i.id === sel);
   $('sapinCount').textContent = d.items.length ? d.items.length + ' décoration' + (d.items.length > 1 ? 's' : '') : 'Le sapin attend ses décorations.';
+  v3?.refresh();
 }
-
+async function start3D() {
+  if (v3 || starting || !$('sapin3dBox').offsetParent) return; starting = true;
+  try {
+    const m = await import('./sapin3d.js?v=52');
+    v3 = await m.openSapin3D({ container: $('sapin3dBox'), shape, toast, trees: treeList,
+      add: (tid, x, y) => { if (!canEdit()) return toast(meta().phase === 'vote' ? 'Place aux votes !' : 'Lance un concours pour décorer ton sapin.'); addAt(x, y); },
+      move: (tid, id, x, y) => mutate(d => { const it = d.items.find(i => i.id === id); if (it) { it.x = x; it.y = y; } }),
+      selected: () => sel, onSelect: id => { sel = id; render(); } });
+    $('sapin3dBox').querySelector('.sapinLoad')?.remove();
+    if (!v3) $('sapin3dBox').innerHTML = '<p class="mute center">La 3D n\'est pas disponible sur cet appareil.</p>';
+  } finally { starting = false; }
+}
 function pt(e) { const svg = $('sapinSvg'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 
 function palette() {
@@ -102,43 +178,18 @@ function palette() {
 }
 
 export function initSapin() {
-  if (!$('sapinSvg')) return;
+  if (!$('sapin3dBox')) return;
   palette(); render();
+  $('sapinModes').onclick = e => { const b = e.target.closest('[data-sm]'); if (!b) return; mode = b.dataset.sm; sel = null; document.querySelectorAll('#sapinModes [data-sm]').forEach(x => x.classList.toggle('on', x === b)); render(); };
+  onGame('*', (d, k) => { if (String(k).startsWith('sapinc-')) render(); });
+  listen('game-open', k => k === 'sapin' && setTimeout(start3D, 50));
+  if ($('sapin3dBox').offsetParent) start3D();
   onGame('sapin', render);
-  listen('sapin-mv', p => {
-    if (drag) return;
-    const g = $('sapinSvg').querySelector(`[data-id="${CSS.escape(String(p.id))}"]`); if (!g) return;
-    const it = data().items.find(i => i.id === p.id); if (!it) return;
-    g.setAttribute('transform', `translate(${+p.x} ${+p.y}) rotate(${+it.r || 0}) scale(${+it.s || 1})`);
-  });
   $('sapinKinds').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; tool = b.dataset.k; palette(); };
   $('sapinColors').onclick = e => {
     const b = e.target.closest('[data-c]'); if (!b) return; color = b.dataset.c; palette();
     if (sel) mutate(d => { const it = d.items.find(i => i.id === sel); if (it && KINDS.find(x => x[0] === it.k)?.[2]) it.c = color; });
   };
-  const svg = $('sapinSvg');
-  svg.addEventListener('pointerdown', e => {
-    const g = e.target.closest('.sItem'), p = pt(e);
-    if (g) {
-      sel = g.dataset.id; const it = data().items.find(i => i.id === sel); if (!it) return;
-      drag = { id: sel, ox: p.x - it.x, oy: p.y - it.y, g, moved: false, x: it.x, y: it.y };
-      svg.setPointerCapture(e.pointerId); e.preventDefault(); render();
-      drag.g = svg.querySelector(`[data-id="${CSS.escape(sel)}"]`);
-      return;
-    }
-    if (p.y < 0 || p.y > 760) return;
-    const it = { id: Math.random().toString(36).slice(2, 10), k: tool, c: color, x: Math.round(p.x), y: Math.round(p.y), s: SIZE0[tool] || 1, r: 0, by: st.me };
-    sel = it.id;
-    mutate(d => { d.items.push(it); if (d.items.length > 300) d.items.shift(); });
-  });
-  svg.addEventListener('pointermove', e => {
-    if (!drag) return; const p = pt(e), it = data().items.find(i => i.id === drag.id); if (!it) return;
-    drag.moved = true; drag.x = Math.round(Math.max(0, Math.min(1000, p.x - drag.ox))); drag.y = Math.round(Math.max(0, Math.min(760, p.y - drag.oy)));
-    drag.g?.setAttribute('transform', `translate(${drag.x} ${drag.y}) rotate(${+it.r || 0}) scale(${+it.s || 1})`);
-    const now = Date.now(); if (now - lastMv > 60) { lastMv = now; send('sapin-mv', { id: drag.id, x: drag.x, y: drag.y }); }
-  });
-  const end = () => { if (!drag) return; const d = drag; drag = null; if (d.moved) mutate(s => { const it = s.items.find(i => i.id === d.id); if (it) { it.x = d.x; it.y = d.y; } }); };
-  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
   const edit = fn => sel && mutate(d => { const it = d.items.find(i => i.id === sel); if (it) fn(it, d); });
   $('sapinBig').onclick = () => edit(it => it.s = Math.min(4, +(((+it.s || 1) * 1.2).toFixed(2))));
   $('sapinSmall').onclick = () => edit(it => it.s = Math.max(.4, +(((+it.s || 1) / 1.2).toFixed(2))));
@@ -146,8 +197,5 @@ export function initSapin() {
   $('sapinFront').onclick = () => edit((it, d) => { d.items = d.items.filter(i => i !== it); d.items.push(it); });
   $('sapinDel').onclick = () => { if (!sel) return; const id = sel; sel = null; mutate(d => d.items = d.items.filter(i => i.id !== id)); };
   $('sapinLit').onclick = () => { const on = !data().lit; mutate(d => d.lit = on); if (on) celebrate(4); };
-  let v3 = null;
-  $('sapin3d').onclick = async () => { const m = await import('./sapin3d.js?v=50'); v3 = await m.openSapin3D(data, { shape, add: addAt, toast, onClose: () => v3 = null }); };
-  onGame('sapin', () => v3?.refresh());
   $('sapinClear').onclick = () => { if (!data().items.length) return; if (confirm('Enlever toutes les décorations du sapin, pour vous deux ?')) { sel = null; mutate(d => d.items = []); toast('Le sapin est tout nu.'); } };
 }

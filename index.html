@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=52">
 </head>
 <body>
 <div class="stripe"></div>
@@ -363,11 +363,13 @@
   </div>
 
   <div class="card game" data-g="sapin" hidden>
+    <div class="row"><span class="dtabs mvTabs" id="sapinModes"><button data-sm="ens" class="on">Sapin ensemble</button><button data-sm="conc">Concours</button></span></div>
+    <div class="sapinContest" id="sapinContest" hidden></div>
     <div class="sapinWrap">
-      <div class="sapinStage"><svg id="sapinSvg" viewBox="0 0 1000 760" class="sapinSvg" aria-label="Notre sapin"></svg>
-        <div class="row center sapinBottom"><button id="sapinLit">Allumer les lumières</button><button class="ghost" id="sapin3d">Voir en 3D</button><span class="mute" id="sapinCount"></span></div></div>
-      <aside class="sapinPanel">
-        <p class="mute">Choisis une décoration, puis touche le sapin pour la poser. Glisse-la pour la déplacer.</p>
+      <div class="sapinStage"><div class="sapin3dBox" id="sapin3dBox"><p class="mute center sapinLoad">Chargement du sapin…</p></div>
+        <div class="row center sapinBottom"><button id="sapinLit">Allumer les lumières</button><span class="mute" id="sapinCount"></span></div></div>
+      <aside class="sapinPanel" id="sapinPanel">
+        <p class="mute">Choisis une décoration, puis touche le sapin pour la poser. Glisse une décoration pour la déplacer, glisse ailleurs pour tourner autour du sapin.</p>
         <div class="sKinds" id="sapinKinds"></div>
         <div><b class="sLbl">Couleur</b><div class="sCols" id="sapinColors"></div></div>
         <div id="sapinSelBox" hidden><b class="sLbl">Décoration choisie</b><div class="row"><button class="ghost" id="sapinSmall">Plus petit</button><button class="ghost" id="sapinBig">Plus grand</button><button class="ghost" id="sapinRot">Tourner</button><button class="ghost" id="sapinFront">Devant</button><button class="ghost" id="sapinDel">Enlever</button></div></div>
@@ -377,9 +379,11 @@
   </div>
 
   <div class="card game" data-g="maison" hidden>
+    <div class="row"><span class="dtabs mvTabs" id="maisonViewTabs"><button data-mv="3d" class="on">Maison 3D</button><button data-mv="plan">Plan d'architecte</button></span></div>
     <div class="row"><span class="dtabs" id="maisonFloors"><button data-f="0">Rez-de-chaussée</button><button data-f="1">Étage</button></span><span class="mute" id="maisonInfo"></span></div>
     <div class="sapinWrap maisonWrap">
-      <div class="maisonPlan"><svg id="maisonSvg" viewBox="0 0 1200 800" class="maisonSvg" aria-label="Plan de notre maison"></svg></div>
+      <div class="maisonMain"><div class="maison3dBox" id="maison3dBox"><p class="mute center sapinLoad">Chargement de la maison…</p></div>
+      <div class="maisonPlan"><svg id="maisonSvg" viewBox="0 0 1200 800" class="maisonSvg" aria-label="Plan de notre maison"></svg></div></div>
       <aside class="sapinPanel">
         <button class="ghost" id="maisonMove">Sélectionner / déplacer</button>
         <div id="maisonSelBox" hidden><b class="sLbl">Élément choisi</b><div class="row"><button class="ghost" id="maisonRot">Tourner</button><button class="ghost" id="maisonDup">Dupliquer</button><button class="ghost" id="maisonRename">Renommer</button><button class="ghost" id="maisonDel">Supprimer</button></div><p class="mute small">Pour agrandir une pièce, tire le carré dans son coin.</p></div>
@@ -389,7 +393,7 @@
         <div class="sKinds" id="maisonFurn"></div>
         <b class="sLbl">Terrain</b>
         <div class="row mTerr"><label>Largeur (m)<input type="number" id="mTw" min="0" max="80" step="0.5"></label><label>Longueur (m)<input type="number" id="mTh" min="0" max="80" step="0.5"></label></div>
-        <div class="row"><button class="ghost" id="maisonCotes">Afficher les cotes</button><button id="maisonPrint">Imprimer / PDF</button><button id="maison3d">Voir en 3D</button></div>
+        <div class="row"><button class="ghost" id="maisonCotes">Afficher les cotes</button><button id="maisonPrint">Imprimer / PDF</button></div>
         <div id="maisonTable"></div>
         <button class="ghost small" id="maisonClear">Effacer cet étage</button>
       </aside>
@@ -620,6 +624,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=50"></script>
+<script type="module" src="js/app.js?v=52"></script>
 </body>
 </html>

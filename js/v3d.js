@@ -45,11 +45,11 @@ export function svgImage(svgText, w, h) {
 }
 
 /* Fenêtre plein écran avec la scène */
-export async function viewer({ title = '', bg = '#15161f', tools = '' } = {}) {
+export async function viewer({ title = '', bg = '#15161f', tools = '', container = null } = {}) {
   const { T, OrbitControls, RoomEnvironment } = await three();
-  const el = document.createElement('div'); el.className = 'v3d';
-  el.innerHTML = `<div class="v3dBar"><b>${title}</b><span class="v3dTools">${tools}</span><button class="v3dClose" aria-label="Fermer la vue 3D">Fermer</button></div><canvas></canvas><div class="v3dHint"></div>`;
-  document.body.append(el); document.body.classList.add('v3dOpen');
+  const el = document.createElement('div'); el.className = container ? 'v3d v3dInline' : 'v3d';
+  el.innerHTML = container ? `<canvas></canvas><div class="v3dHint"></div><div class="v3dTools">${tools}</div>` : `<div class="v3dBar"><b>${title}</b><span class="v3dTools">${tools}</span><button class="v3dClose" aria-label="Fermer la vue 3D">Fermer</button></div><canvas></canvas><div class="v3dHint"></div>`;
+  if (container) container.append(el); else { document.body.append(el); document.body.classList.add('v3dOpen'); }
   const canvas = el.querySelector('canvas');
   let renderer;
   try { renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
@@ -64,10 +64,11 @@ export async function viewer({ title = '', bg = '#15161f', tools = '' } = {}) {
   const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .08;
   const frames = [];
   let alive = true, last = performance.now();
-  function size() { const w = el.clientWidth, h = el.clientHeight - el.querySelector('.v3dBar').offsetHeight; renderer.setSize(w, h, false); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+  function size() { const w = el.clientWidth, h = el.clientHeight - (el.querySelector('.v3dBar')?.offsetHeight || 0); if (!w || !h) return; renderer.setSize(w, h, false); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
   const ro = new ResizeObserver(size); ro.observe(el); size();
   function loop(now) {
-    if (!alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!alive) return; if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') { last = now; requestAnimationFrame(loop); return; }
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
     frames.forEach(f => f(dt, now / 1000)); if (controls.enabled) controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -82,8 +83,7 @@ export async function viewer({ title = '', bg = '#15161f', tools = '' } = {}) {
       renderer.dispose(); el.remove(); document.body.classList.remove('v3dOpen'); api.onClose?.();
     }
   };
-  el.querySelector('.v3dClose').onclick = () => api.close();
-  const esc = e => { if (e.key === 'Escape') { api.close(); removeEventListener('keydown', esc); } }; addEventListener('keydown', esc);
+  if (!container) { el.querySelector('.v3dClose').onclick = () => api.close(); const esc = e => { if (e.key === 'Escape') { api.close(); removeEventListener('keydown', esc); } }; addEventListener('keydown', esc); }
   return api;
 }
 

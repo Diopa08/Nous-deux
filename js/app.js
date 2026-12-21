@@ -1,26 +1,26 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=50';
-import { initGames } from './games.js?v=50';
-import { initGames2 } from './games2.js?v=50';
-import { initCall } from './call.js?v=50';
-import { initSapin } from './sapin.js?v=50';
-import { initMaison } from './maison.js?v=50';
-import { initEsc3D } from './esc3d.js?v=50';
-import { initFilm } from './film.js?v=50';
-import { initExtras } from './extras.js?v=50';
-import { initDessin } from './dessin.js?v=50';
-import { initJigsaw } from './jigsaw.js?v=50';
-import { initBooth } from './booth.js?v=50';
-import { initCinema } from './cinema.js?v=50';
-import { initEscape } from './escape.js?v=50';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=50';
-import { initSuggest } from './suggest.js?v=50';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=50';
-import { initMensuel } from './monthly.js?v=50';
-import { initSaga } from './saga.js?v=50';
-import { initEnquete } from './enquete.js?v=50';
-import { initChronos } from './hard.js?v=50';
-import { initRecap, isArchived } from './recap.js?v=50';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=52';
+import { initGames } from './games.js?v=52';
+import { initGames2 } from './games2.js?v=52';
+import { initCall } from './call.js?v=52';
+import { initSapin } from './sapin.js?v=52';
+import { initMaison } from './maison.js?v=52';
+import { initEsc3D } from './esc3d.js?v=52';
+import { initFilm } from './film.js?v=52';
+import { initExtras } from './extras.js?v=52';
+import { initDessin } from './dessin.js?v=52';
+import { initJigsaw } from './jigsaw.js?v=52';
+import { initBooth } from './booth.js?v=52';
+import { initCinema } from './cinema.js?v=52';
+import { initEscape } from './escape.js?v=52';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=52';
+import { initSuggest } from './suggest.js?v=52';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=52';
+import { initMensuel } from './monthly.js?v=52';
+import { initSaga } from './saga.js?v=52';
+import { initEnquete } from './enquete.js?v=52';
+import { initChronos } from './hard.js?v=52';
+import { initRecap, isArchived } from './recap.js?v=52';
 
 /* =========================================================
    Connexion
