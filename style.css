@@ -486,9 +486,9 @@ button.small{min-height:36px;padding:6px 14px;font-size:14px}
 .stage.yt .filmBar{top:10px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)}
 .filmBar{transition:opacity .4s}
 .filmBar.idle{opacity:0;pointer-events:none}
-.filmBar.mini{left:auto;right:10px;top:10px;bottom:auto;padding:4px;gap:4px;border-radius:999px;background:#0b0d1a99}
-.filmBar.mini button{padding:4px 10px;font-size:12px}
-.filmBar.mini{flex-wrap:nowrap;width:max-content}
+.filmBar.fmini{left:auto;right:10px;top:10px;bottom:auto;padding:4px;gap:4px;border-radius:999px;background:#0b0d1a99}
+.filmBar.fmini button{padding:4px 10px;font-size:12px}
+.filmBar.fmini{flex-wrap:nowrap;width:max-content}
 .faces{gap:8px;padding:10px}
 .faces video,.faces .vlocal{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:4/3;border-radius:12px}
 @media(max-width:900px){.faces video,.faces .vlocal{width:auto;height:auto;max-width:180px}}
@@ -513,3 +513,47 @@ body.callFull{overflow:hidden}
 .stage[data-corner=br]>.vlocal{bottom:12px;right:12px;left:auto;top:auto}
 .cinema.full .stage[data-corner^=b]>.vlocal{bottom:90px}
 .cinema.full .stage[data-corner^=t]>.vlocal{top:max(12px,env(safe-area-inset-top))}
+/* Notre sapin / Notre maison */
+.sapinWrap{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.sapinSvg,.maisonSvg{width:100%;height:auto;display:block;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 6px 20px #0002}
+.sapinBottom{margin-top:8px}
+.sapinPanel{display:flex;flex-direction:column;gap:10px;max-height:78vh;overflow:auto;padding-right:4px}
+.sLbl{display:block;font-size:13px;margin-bottom:4px}
+.sKinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.sKind{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:11px;line-height:1.15;font-weight:500}
+.sKind svg{width:44px;height:40px}
+.sKind.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+.sCols{display:flex;flex-wrap:wrap;gap:6px}
+.sCol{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #0002}
+.sCol.on{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--a)}
+.sapinPanel .row button{padding:6px 10px;font-size:13px}
+.sItem{cursor:grab}.sItem.sel{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 6px #4d8bff)}
+.sapinSvg.lit .sGlow{animation:sTw 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px var(--g)) drop-shadow(0 0 12px var(--g))}
+@keyframes sTw{from{opacity:.55}to{opacity:1}}
+.maisonPlan{overflow:auto;border-radius:14px}
+.mGrid{stroke:#e9e2d6;stroke-width:1}.mGrid.b{stroke:#d9cfbf;stroke-width:1.5}
+.mRoom{cursor:move}.mRoom.sel rect:first-child{stroke:#3d6ee0}
+.mLbl{font:600 18px var(--sans,sans-serif);fill:#4a3a2e;text-anchor:middle;pointer-events:none}
+.mArea{font:13px var(--sans,sans-serif);fill:#7a6a5c;text-anchor:middle;pointer-events:none}
+.mHandle{fill:#3d6ee0;stroke:#fff;stroke-width:3;cursor:nwse-resize}
+.mItem{cursor:grab}.mItem.sel{filter:drop-shadow(0 0 3px #3d6ee0) drop-shadow(0 0 3px #3d6ee0)}
+.mRooms{display:flex;flex-wrap:wrap;gap:5px}
+.mRoomBtn{display:flex;align-items:center;gap:6px;padding:5px 9px;font-size:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;font-weight:500}
+.mRoomBtn i{width:14px;height:14px;border-radius:4px;border:1px solid #0003}
+.mRoomBtn.on,#maisonMove.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+#maisonNotes{min-height:90px;margin-top:6px}
+#maisonFloors button.on{background:var(--a);color:#fff}
+@media(max-width:900px){.sapinWrap{grid-template-columns:1fr}.sapinPanel{max-height:none}}
+/* Mini appel : nos deux visages côte à côte */
+.mini{width:340px}
+.miniVids{display:grid;grid-template-columns:1fr 1fr;gap:3px;aspect-ratio:auto;background:#0b0d1a}
+.miniVids video{position:static!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:4/3;object-fit:cover}
+.miniVids .vlocal{width:100%!important;height:auto!important;aspect-ratio:4/3;border:0!important;border-radius:0!important}
+@media(max-width:600px){.mini{width:240px}}
+.mCoteG path{stroke:#3d6ee0;stroke-width:1.5;fill:none}
+.mCote{font:600 14px sans-serif;fill:#3d6ee0;text-anchor:middle}
+.mSc{font:12px sans-serif;fill:#3b2f27}
+.mTab{width:100%;border-collapse:collapse;font-size:13px}.mTab td,.mTab th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+.mChecks{margin:6px 0 0;padding-left:18px;font-size:13px;color:#b5452f}
+.mTerr label{flex:1;font-size:12px}.mTerr input{width:100%}
+#maisonCotes.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}

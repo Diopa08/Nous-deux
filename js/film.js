@@ -1,5 +1,5 @@
 /* Regarder ensemble : contrôle du film par les deux, YouTube synchronisé, demande de pause */
-import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=48';
+import { $, send, listen, dispatch, partnerName, toast } from './core.js?v=49';
 
 let mode = null, fs = { p: true, t: 0, d: 0, at: 0 }, yt = null, ytId = null, ytApi = null, quiet = 0, ytOn = false;
 const bar = () => $('filmBar');
@@ -25,10 +25,10 @@ function draw() {
     return;
   }
   if (!mode) { b.hidden = true; b.innerHTML = ''; return; }
-  b.hidden = false; b.classList.remove('mini'); wake();
+  b.hidden = false; b.classList.remove('fmini'); wake();
   if (mode.mode === 'screen') {
     if (mode.local) { b.hidden = true; b.innerHTML = ''; return; }
-    b.classList.add('mini');
+    b.classList.add('fmini');
     b.innerHTML = '<button id="fAskP" title="Demander une pause">Pause ?</button><button class="ghost" id="fAskR" title="Demander de reprendre">Reprendre ?</button>';
     $('fAskP').onclick = () => ask('pause'); $('fAskR').onclick = () => ask('play');
     return;

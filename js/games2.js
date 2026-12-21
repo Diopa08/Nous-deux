@@ -1,4 +1,4 @@
-import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=48';
+import { sb, st, $, esc, toast, floatEmo, celebrate, nameOf, partner, partnerName, onGame, saveGame, signedUrls, listen } from './core.js?v=49';
 
 const g = k => st.games[k] || null;
 const clone = o => JSON.parse(JSON.stringify(o || {}));
@@ -15,6 +15,8 @@ const GAMES = [
   ['saga', '🧭', 'Escape : la série', 'Les lettres d\'Edmond, 7 épisodes'],
   ['enquete', '🔍', 'Escape : l\'enquête', 'Le Cœur de Ouidah, 7 épisodes'],
   ['chronos', '⏳', 'Escape : Chronos', 'Difficulté extrême, 5 longs épisodes'],
+  ['sapin', '🎄', 'Notre sapin', 'Décorez le même sapin, à distance'],
+  ['maison', '🏡', 'Notre future maison', 'Dessinez le plan ensemble'],
   ['p4', '🔴', 'Puissance 4', 'Alignez 4 jetons'],
   ['pendu', '🪢', 'Pendu', 'Trouvez le mot secret'],
   ['navale', '🚢', 'Bataille navale', 'Coulez sa flotte'],

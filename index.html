@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <div class="stripe"></div>
@@ -362,6 +362,41 @@
     <div class="escModal" id="chronosModal" hidden><div class="escBox" role="dialog" aria-modal="true"><button class="x escClose" id="chronosClose" aria-label="Fermer">✕</button><div id="chronosModalBody"></div></div></div>
   </div>
 
+  <div class="card game" data-g="sapin" hidden>
+    <div class="sapinWrap">
+      <div class="sapinStage"><svg id="sapinSvg" viewBox="0 0 1000 760" class="sapinSvg" aria-label="Notre sapin"></svg>
+        <div class="row center sapinBottom"><button id="sapinLit">Allumer les lumières</button><span class="mute" id="sapinCount"></span></div></div>
+      <aside class="sapinPanel">
+        <p class="mute">Choisis une décoration, puis touche le sapin pour la poser. Glisse-la pour la déplacer.</p>
+        <div class="sKinds" id="sapinKinds"></div>
+        <div><b class="sLbl">Couleur</b><div class="sCols" id="sapinColors"></div></div>
+        <div id="sapinSelBox" hidden><b class="sLbl">Décoration choisie</b><div class="row"><button class="ghost" id="sapinSmall">Plus petit</button><button class="ghost" id="sapinBig">Plus grand</button><button class="ghost" id="sapinRot">Tourner</button><button class="ghost" id="sapinFront">Devant</button><button class="ghost" id="sapinDel">Enlever</button></div></div>
+        <button class="ghost small" id="sapinClear">Tout enlever</button>
+      </aside>
+    </div>
+  </div>
+
+  <div class="card game" data-g="maison" hidden>
+    <div class="row"><span class="dtabs" id="maisonFloors"><button data-f="0">Rez-de-chaussée</button><button data-f="1">Étage</button></span><span class="mute" id="maisonInfo"></span></div>
+    <div class="sapinWrap maisonWrap">
+      <div class="maisonPlan"><svg id="maisonSvg" viewBox="0 0 1200 800" class="maisonSvg" aria-label="Plan de notre maison"></svg></div>
+      <aside class="sapinPanel">
+        <button class="ghost" id="maisonMove">Sélectionner / déplacer</button>
+        <div id="maisonSelBox" hidden><b class="sLbl">Élément choisi</b><div class="row"><button class="ghost" id="maisonRot">Tourner</button><button class="ghost" id="maisonDup">Dupliquer</button><button class="ghost" id="maisonRename">Renommer</button><button class="ghost" id="maisonDel">Supprimer</button></div><p class="mute small">Pour agrandir une pièce, tire le carré dans son coin.</p></div>
+        <b class="sLbl">Pièces <span class="mute">(glisse sur le plan pour tracer, 1 case = 1 m)</span></b>
+        <div class="mRooms" id="maisonRooms"></div>
+        <b class="sLbl">Meubles <span class="mute">(touche le plan pour poser)</span></b>
+        <div class="sKinds" id="maisonFurn"></div>
+        <b class="sLbl">Terrain</b>
+        <div class="row mTerr"><label>Largeur (m)<input type="number" id="mTw" min="0" max="80" step="0.5"></label><label>Longueur (m)<input type="number" id="mTh" min="0" max="80" step="0.5"></label></div>
+        <div class="row"><button class="ghost" id="maisonCotes">Afficher les cotes</button><button id="maisonPrint">Imprimer / PDF</button></div>
+        <div id="maisonTable"></div>
+        <button class="ghost small" id="maisonClear">Effacer cet étage</button>
+      </aside>
+    </div>
+    <label class="sLbl">Nos envies pour la maison<textarea id="maisonNotes" maxlength="4000" placeholder="Une grande cuisine ouverte, une baie vitrée, un coin lecture…"></textarea></label>
+  </div>
+
   <div class="card game" data-g="p4" hidden>
     <p class="mute center" id="p4Status"></p>
     <div class="p4" id="p4"></div>
@@ -585,6 +620,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=48"></script>
+<script type="module" src="js/app.js?v=49"></script>
 </body>
 </html>
