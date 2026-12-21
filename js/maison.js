@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=57';
+import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=58';
 
 /* =========================================================
    Notre future maison : plan à deux (pièces + meubles)
@@ -216,7 +216,7 @@ export function initMaison() {
   const start3D = async () => {
     if (v3 || starting || !$('maison3dBox').offsetParent) return; starting = true;
     try {
-      const m = await import('./maison3d.js?v=57');
+      const m = await import('./maison3d.js?v=58');
       v3 = await m.openMaison3D(data, { container: $('maison3dBox'), toast, send: p => send('maison-3d', p), onPeer: fn => peer = fn,
         selected: () => sel, onSelect: id => { sel = id; render(); v3?.select(); },
         tool: () => FURN.some(f => f[0] === tool) ? tool : null,

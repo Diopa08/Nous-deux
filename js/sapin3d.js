@@ -1,4 +1,4 @@
-import { viewer, TEX, picker, svgImage } from './v3d.js?v=57';
+import { viewer, TEX, picker, svgImage } from './v3d.js?v=58';
 
 /* Le même sapin en 3D : les décorations posées en 2D s'enroulent autour de l'arbre */
 const TIERS = [[70, 245, 110], [160, 380, 160], [260, 510, 205], [380, 610, 245]]; /* haut, bas, demi-largeur au bas (2D) */

@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=57">
+<link rel="stylesheet" href="style.css?v=58">
 </head>
 <body>
 <div class="stripe"></div>
@@ -185,9 +185,10 @@
       <label>Photos<select id="bShots"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
       <label>Décompte<select id="bCount"><option value="3" selected>3 s</option><option value="5">5 s</option><option value="10">10 s</option></select></label>
       <label>Filtre<select id="bFilter"></select></label>
-      <label>Mise en page<select id="bLayout"><option value="strip">Bande verticale</option><option value="grid">Grille</option><option value="polaroid">Polaroïds</option><option value="postcard">Carte postale</option></select></label>
-      <label>Cadre<select id="bFrame"><option value="avion">Par avion</option><option value="coeurs">Cœurs</option><option value="film">Pellicule</option><option value="nuit">Nuit étoilée</option><option value="simple">Simple</option></select></label>
+      <label>Mise en page<select id="bLayout"><option value="strip">Bande verticale</option><option value="heart">Bande en cœurs</option><option value="double">Deux bandes (à imprimer)</option><option value="grid">Grille</option><option value="polaroid">Polaroïds</option><option value="postcard">Carte postale</option></select></label>
+      <label>Cadre<select id="bFrame"><option value="noel">Noël</option><option value="toujours">Pour toujours</option><option value="avion">Par avion</option><option value="coeurs">Cœurs</option><option value="film">Pellicule</option><option value="nuit">Nuit étoilée</option><option value="simple">Simple</option></select></label>
       <label>Légende<input id="boothText" maxlength="40" placeholder="Nous deux"></label>
+      <label class="bCapsL">Une phrase sous chaque photo (une par ligne, facultatif)<textarea id="bCaps" rows="3" placeholder="Vive le vent&#10;Notre premier Noël à distance&#10;Bientôt réunis"></textarea></label>
     </div>
     <div class="row"><button id="boothGo">Lancer</button><span class="mute">Pendant un appel, vous êtes pris en photo tous les deux en même temps.</span></div>
     <div id="boothResult" hidden>
@@ -628,6 +629,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=57"></script>
+<script type="module" src="js/app.js?v=58"></script>
 </body>
 </html>

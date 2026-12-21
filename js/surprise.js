@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, partner, partnerName, notify, celebrate } from './core.js?v=57';
+import { st, $, toast, saveGame, onGame, partner, partnerName, notify, celebrate } from './core.js?v=58';
 
 /* =========================================================
    « Un petit quelque chose pour toi » : une surprise à offrir.
