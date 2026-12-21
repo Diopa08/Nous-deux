@@ -601,3 +601,48 @@ body.v3dOpen .mini{z-index:3100}
 .cDet{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;font-size:13px;color:var(--mute)}
 .cPal{margin-top:8px;font-size:13px}.cPal ul{margin:6px 0 0;padding-left:18px}
 .sapinPanel.locked .sKinds,.sapinPanel.locked .sCols{opacity:.45;pointer-events:none}
+/* Nocturne */
+.nuitCard h3{margin:0 0 8px;font:700 24px var(--serif,Georgia,serif)}
+.nuitHud{position:absolute;inset:0;pointer-events:none;top:var(--barH,50px)}
+.nuitHud>*{pointer-events:auto}
+.nuitCross{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;border:1.5px solid #fff8;pointer-events:none}
+.nuitTime{position:absolute;left:14px;top:12px;color:#fffa;font:600 14px system-ui;font-variant-numeric:tabular-nums;pointer-events:none;text-shadow:0 1px 3px #000}
+.nuitAct{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f3eee4;color:#120d08;border:0;border-radius:999px;padding:12px 22px;font-weight:700;font-size:15px;box-shadow:0 6px 24px #000a}
+.nuitJoy{position:absolute;left:22px;bottom:calc(26px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff33;touch-action:none;display:none}
+.nuitJoy i{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#ffffff55}
+@media (pointer:coarse){.nuitJoy{display:block}}
+.nuitMsg{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:min(640px,90vw);background:#000c;color:#f3eee4;padding:10px 16px;border-radius:12px;font:15px/1.4 Georgia,serif;text-align:center;opacity:0;transition:opacity .5s;pointer-events:none}
+.nuitMsg.on{opacity:1}
+.nuitFlash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.nuitFlash.on{animation:nuitF .9s ease-out}
+@keyframes nuitF{0%{opacity:.75}100%{opacity:0}}
+.nuitModal{position:absolute;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
+.nuitModal[hidden]{display:none}
+.nuitBox{position:relative;background:#16120e;color:#efe6d6;border:1px solid #5a4632;border-radius:16px;padding:20px 20px 18px;max-width:560px;width:100%;max-height:82vh;overflow:auto;font:15px/1.5 Georgia,serif;box-shadow:0 20px 60px #000}
+.nuitBox h3{margin:0 0 10px;font-size:20px;color:#f3d9a4}
+.nuitBox blockquote{margin:8px 0;padding:10px 14px;border-left:3px solid #8a6a3a;background:#211a13;font-style:italic}
+.nuitBox button{background:#c9a45c;color:#16120e;border:0;border-radius:999px;padding:8px 16px;font-weight:700;margin:4px 4px 0 0;font-family:system-ui}
+.nuitBox button.ghost{background:transparent;color:#efe6d6;border:1px solid #8a6a3a}
+.nuitBox button:disabled{opacity:.4}
+.nuitX{position:absolute;top:10px;right:10px;padding:4px 12px!important;font-size:12px}
+.nuitRow{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}.nuitRow b{min-width:34px;text-align:center;font-size:22px}
+.nuitCode{font:700 30px ui-monospace,monospace;letter-spacing:.3em;text-align:center;margin:10px 0;color:#f3d9a4}
+.nuitCode.bad{color:#ff4d4d;animation:nuitShake .4s}
+@keyframes nuitShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.nuitPad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:260px;margin:0 auto}
+.nuitPad button{padding:12px!important;font-size:18px}
+.nuitGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}
+.nuitPiano{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.nuitPiano button{background:#f3eee4;color:#16120e;min-width:44px;padding:16px 6px!important;border-radius:6px!important}
+.nuitPiano button.blk{background:#0d0d0f;color:#efe6d6}
+.nuitLev{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.nuitLev button{display:flex;flex-direction:column;align-items:center;gap:6px;background:#2a221a!important;color:#efe6d6!important;border-radius:10px!important;padding:10px 14px!important}
+.nuitLev .lamp{width:16px;height:16px;border-radius:50%;background:#3a2a2a}
+.nuitLev button.on .lamp{background:#ffd35a;box-shadow:0 0 12px #ffd35a}
+.nuitErr{color:#ff7a6a}
+.nuitPlaque{font:600 14px system-ui;color:#c9a45c;border:1px solid #6a5232;padding:6px 10px;border-radius:6px;display:inline-block}
+.nuitHint{border-top:1px solid #3a2e22;padding:8px 0}.nuitHint p{margin:6px 0;color:#f3d9a4}
+.nuitInv li{margin:4px 0}
+.nuitStart{position:absolute;inset:0;background:radial-gradient(#1a1410,#000);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#efe6d6;font:16px/1.5 Georgia,serif}
+.nuitStart>div{max-width:520px}.nuitStart h3{font-size:34px;margin:0 0 10px;color:#f3d9a4;letter-spacing:.05em}
+.nuitStart button{margin-top:14px;background:#c9a45c;color:#16120e;border:0;border-radius:999px;padding:12px 26px;font-weight:700;font-size:16px}

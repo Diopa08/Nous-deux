@@ -1,26 +1,27 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=52';
-import { initGames } from './games.js?v=52';
-import { initGames2 } from './games2.js?v=52';
-import { initCall } from './call.js?v=52';
-import { initSapin } from './sapin.js?v=52';
-import { initMaison } from './maison.js?v=52';
-import { initEsc3D } from './esc3d.js?v=52';
-import { initFilm } from './film.js?v=52';
-import { initExtras } from './extras.js?v=52';
-import { initDessin } from './dessin.js?v=52';
-import { initJigsaw } from './jigsaw.js?v=52';
-import { initBooth } from './booth.js?v=52';
-import { initCinema } from './cinema.js?v=52';
-import { initEscape } from './escape.js?v=52';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=52';
-import { initSuggest } from './suggest.js?v=52';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=52';
-import { initMensuel } from './monthly.js?v=52';
-import { initSaga } from './saga.js?v=52';
-import { initEnquete } from './enquete.js?v=52';
-import { initChronos } from './hard.js?v=52';
-import { initRecap, isArchived } from './recap.js?v=52';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=53';
+import { initGames } from './games.js?v=53';
+import { initGames2 } from './games2.js?v=53';
+import { initCall } from './call.js?v=53';
+import { initSapin } from './sapin.js?v=53';
+import { initMaison } from './maison.js?v=53';
+import { initNuit } from './nuit.js?v=53';
+import { initEsc3D } from './esc3d.js?v=53';
+import { initFilm } from './film.js?v=53';
+import { initExtras } from './extras.js?v=53';
+import { initDessin } from './dessin.js?v=53';
+import { initJigsaw } from './jigsaw.js?v=53';
+import { initBooth } from './booth.js?v=53';
+import { initCinema } from './cinema.js?v=53';
+import { initEscape } from './escape.js?v=53';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=53';
+import { initSuggest } from './suggest.js?v=53';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=53';
+import { initMensuel } from './monthly.js?v=53';
+import { initSaga } from './saga.js?v=53';
+import { initEnquete } from './enquete.js?v=53';
+import { initChronos } from './hard.js?v=53';
+import { initRecap, isArchived } from './recap.js?v=53';
 
 /* =========================================================
    Connexion
@@ -149,7 +150,7 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl', 'sapin-mv', 'maison-mv', 'maison-3d', 'sapin-3d'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl', 'sapin-mv', 'maison-mv', 'maison-3d', 'sapin-3d', 'nuit-pos'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
     // mes autres appareils : seuls les messages de passage d'appel nous concernent
     if (payload?.from === st.me && !['call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl'].includes(ev)) return;
     if (payload?.to && payload.to !== DEV) return;
@@ -439,7 +440,7 @@ $('watch').onclick = async e => {
    ========================================================= */
 listen('members', () => { TABLES.forEach(t => st.rows[t] && loadTable(t)); });
 initGames();
-initGames2(); initSapin(); initMaison(); initEsc3D();
+initGames2(); initSapin(); initMaison(); initEsc3D(); initNuit();
 initCall(); initFilm();
 initCinema();
 initBooth();

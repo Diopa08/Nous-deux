@@ -1,4 +1,4 @@
-import { three, svgImage } from './v3d.js?v=52';
+import { three, svgImage } from './v3d.js?v=53';
 
 /* Escape games en 3D : chaque scène devient un diorama en relief.
    Le décor est au fond, chaque objet cliquable est une plaque posée plus ou moins en avant.
