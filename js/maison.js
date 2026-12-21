@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=49';
+import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=50';
 
 /* =========================================================
    Notre future maison : plan à deux (pièces + meubles)
@@ -212,5 +212,12 @@ export function initMaison() {
   $('maisonPrint').onclick = () => { sel = null; printPlan(); };
   const terr = () => { const w = Math.min(80, Math.max(0, +$('mTw').value || 0)), h = Math.min(80, Math.max(0, +$('mTh').value || 0)); mutate(d => d.terrain = w && h ? { w, h } : null); };
   $('mTw').onchange = terr; $('mTh').onchange = terr;
+  let v3 = null, peer = null, t3 = 0;
+  $('maison3d').onclick = async () => {
+    const m = await import('./maison3d.js?v=50');
+    v3 = await m.openMaison3D(data, { toast, send: p => send('maison-3d', p), onPeer: fn => peer = fn, onClose: () => { v3 = null; peer = null; } });
+  };
+  onGame('maison', () => { if (v3) { clearTimeout(t3); t3 = setTimeout(() => v3?.refresh(), 400); } });
+  listen('maison-3d', p => peer?.(p));
   $('maisonNotes').onchange = () => { const v = $('maisonNotes').value.slice(0, 4000); mutate(d => d.notes = v); toast('Envies enregistrées.'); };
 }

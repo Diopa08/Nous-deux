@@ -1,5 +1,5 @@
-import { esc } from './core.js?v=49';
-import { createSeries, obj, base, shade, paper, lock, sym } from './series.js?v=49';
+import { esc } from './core.js?v=50';
+import { createSeries, obj, base, shade, paper, lock, sym } from './series.js?v=50';
 
 /* =========================================================
    Escape game, la série : « Les lettres d'Edmond »

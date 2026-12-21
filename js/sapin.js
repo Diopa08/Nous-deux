@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send, celebrate } from './core.js?v=49';
+import { st, $, toast, saveGame, onGame, listen, send, celebrate } from './core.js?v=50';
 
 /* =========================================================
    Notre sapin : on décore le même sapin, chacun de son côté
@@ -7,9 +7,9 @@ const COLORS = [['#d62839', 'Rouge'], ['#f2b705', 'Or'], ['#c9ced6', 'Argent'], 
 const KINDS = [
   ['boule', 'Boule', 1], ['ampoule', 'Ampoule', 1], ['cloche', 'Cloche', 1], ['noeud', 'Nœud', 1], ['coeur', 'Cœur', 1],
   ['chaussette', 'Chaussette', 1], ['cadeau', 'Cadeau', 1], ['etoile', 'Étoile', 0], ['sucre', 'Sucre d\'orge', 0],
-  ['flocon', 'Flocon', 0], ['pomme', 'Pomme de pin', 0], ['guirlande', 'Guirlande lumineuse', 0], ['perles', 'Perles', 1], ['bonhomme', 'Bonhomme de neige', 0],
+  ['flocon', 'Flocon', 0], ['pomme', 'Pomme de pin', 0], ['guirlande', 'Guirlande lumineuse', 0], ['perles', 'Perles', 1], ['bonhomme', 'Bonhomme de neige', 0], ['poinsettia', 'Poinsettia', 1], ['ruban', 'Ruban', 1], ['baies', 'Baies', 0],
 ];
-const SIZE0 = { cadeau: 1.6, etoile: 1.5, guirlande: 1, perles: 1, bonhomme: 1.7, chaussette: 1.2 };
+const SIZE0 = { poinsettia: 1.3, ruban: 1,  cadeau: 1.6, etoile: 1.5, guirlande: 1, perles: 1, bonhomme: 1.7, chaussette: 1.2 };
 const BULBS = ['#ff4d4d', '#ffd23f', '#4dd2ff', '#7dff6a', '#ff7de9'];
 const esc = s => String(s).replace(/[^#\w-]/g, '');
 let tool = 'boule', color = COLORS[0][0], sel = null, drag = null, lastMv = 0;
@@ -43,6 +43,9 @@ function shape(k, c, lit) {
       for (let i = 0; i <= 18; i++) { const t = i / 18, x = -110 + 220 * t, y = (1 - t) * (1 - t) * -10 + 2 * (1 - t) * t * 40 + t * t * -10; s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${c}" stroke="#0002"/>`; }
       return s;
     }
+    case 'poinsettia': return `<g>${[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => `<path transform="rotate(${a})" d="M0 0C-5-8-4-18 0-24 4-18 5-8 0 0z" fill="${i % 2 ? c : c}" opacity="${i % 2 ? .85 : 1}" stroke="#0002"/>`).join('')}<circle r="4" fill="#f2c94c"/><circle r="1.5" cx="2" cy="-1" fill="#8a6d1a"/></g>`;
+    case 'ruban': return `<path d="M-110-14Q-55 30 0 6T110 0" stroke="${c}" stroke-width="13" fill="none" stroke-linecap="round" opacity=".92"/><path d="M-110-14Q-55 30 0 6T110 0" stroke="#fff8" stroke-width="2" fill="none" stroke-dasharray="2 5"/>`;
+    case 'baies': return `<path d="M0 10L-8-8M0 10L6-10M0 10L12 0" stroke="#5a3a22" stroke-width="2"/>${[[-8, -8], [-11, -4], [-5, -12], [6, -10], [9, -14], [3, -15], [12, 0], [15, -4]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="#c8102e"/><circle cx="${x - 1}" cy="${y - 1}" r="1" fill="#fff9"/>`).join('')}`;
     case 'bonhomme': return `<circle cy="10" r="15" fill="#fafafa" stroke="#cdd8e6" stroke-width="2"/><circle cy="-13" r="10" fill="#fafafa" stroke="#cdd8e6" stroke-width="2"/><circle cx="-3.5" cy="-15" r="1.6" fill="#222"/><circle cx="3.5" cy="-15" r="1.6" fill="#222"/><path d="M0-12l8 2-8 1z" fill="#f28c28"/><rect x="-11" y="-5" width="22" height="5" rx="2" fill="${c}"/><circle cy="6" r="1.8" fill="#222"/><circle cy="13" r="1.8" fill="#222"/><rect x="-8" y="-30" width="16" height="9" fill="#222"/><rect x="-12" y="-22" width="24" height="3" fill="#222"/>`;
   }
   return '';
@@ -75,6 +78,11 @@ function scene(lit) {
   ${lit ? '<rect width="1000" height="760" fill="#0b1033" opacity=".45" pointer-events="none"/>' : ''}`;
 }
 
+export function addAt(x, y) {
+  const it = { id: Math.random().toString(36).slice(2, 10), k: tool, c: color, x, y, s: SIZE0[tool] || 1, r: 0, by: st.me };
+  mutate(d => { d.items.push(it); if (d.items.length > 300) d.items.shift(); });
+}
+export { shape };
 function render() {
   const svg = $('sapinSvg'); if (!svg) return;
   const d = data();
@@ -88,7 +96,7 @@ function render() {
 function pt(e) { const svg = $('sapinSvg'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 
 function palette() {
-  $('sapinKinds').innerHTML = KINDS.map(([k, n]) => `<button class="sKind${tool === k ? ' on' : ''}" data-k="${k}" title="${n}"><svg viewBox="${k === 'guirlande' || k === 'perles' ? '-115 -25 230 80' : '-28 -32 56 60'}">${shape(k, color, false)}</svg><span>${n}</span></button>`).join('');
+  $('sapinKinds').innerHTML = KINDS.map(([k, n]) => `<button class="sKind${tool === k ? ' on' : ''}" data-k="${k}" title="${n}"><svg viewBox="${k === 'guirlande' || k === 'perles' || k === 'ruban' ? '-115 -25 230 80' : '-28 -32 56 60'}">${shape(k, color, false)}</svg><span>${n}</span></button>`).join('');
   $('sapinColors').innerHTML = COLORS.map(([c, n]) => `<button class="sCol${c === color ? ' on' : ''}" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('');
   $('sapinColors').parentElement.style.opacity = KINDS.find(x => x[0] === tool)?.[2] ? 1 : .4;
 }
@@ -138,5 +146,8 @@ export function initSapin() {
   $('sapinFront').onclick = () => edit((it, d) => { d.items = d.items.filter(i => i !== it); d.items.push(it); });
   $('sapinDel').onclick = () => { if (!sel) return; const id = sel; sel = null; mutate(d => d.items = d.items.filter(i => i.id !== id)); };
   $('sapinLit').onclick = () => { const on = !data().lit; mutate(d => d.lit = on); if (on) celebrate(4); };
+  let v3 = null;
+  $('sapin3d').onclick = async () => { const m = await import('./sapin3d.js?v=50'); v3 = await m.openSapin3D(data, { shape, add: addAt, toast, onClose: () => v3 = null }); };
+  onGame('sapin', () => v3?.refresh());
   $('sapinClear').onclick = () => { if (!data().items.length) return; if (confirm('Enlever toutes les décorations du sapin, pour vous deux ?')) { sel = null; mutate(d => d.items = []); toast('Le sapin est tout nu.'); } };
 }

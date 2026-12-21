@@ -1,25 +1,26 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=49';
-import { initGames } from './games.js?v=49';
-import { initGames2 } from './games2.js?v=49';
-import { initCall } from './call.js?v=49';
-import { initSapin } from './sapin.js?v=49';
-import { initMaison } from './maison.js?v=49';
-import { initFilm } from './film.js?v=49';
-import { initExtras } from './extras.js?v=49';
-import { initDessin } from './dessin.js?v=49';
-import { initJigsaw } from './jigsaw.js?v=49';
-import { initBooth } from './booth.js?v=49';
-import { initCinema } from './cinema.js?v=49';
-import { initEscape } from './escape.js?v=49';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=49';
-import { initSuggest } from './suggest.js?v=49';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=49';
-import { initMensuel } from './monthly.js?v=49';
-import { initSaga } from './saga.js?v=49';
-import { initEnquete } from './enquete.js?v=49';
-import { initChronos } from './hard.js?v=49';
-import { initRecap, isArchived } from './recap.js?v=49';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=50';
+import { initGames } from './games.js?v=50';
+import { initGames2 } from './games2.js?v=50';
+import { initCall } from './call.js?v=50';
+import { initSapin } from './sapin.js?v=50';
+import { initMaison } from './maison.js?v=50';
+import { initEsc3D } from './esc3d.js?v=50';
+import { initFilm } from './film.js?v=50';
+import { initExtras } from './extras.js?v=50';
+import { initDessin } from './dessin.js?v=50';
+import { initJigsaw } from './jigsaw.js?v=50';
+import { initBooth } from './booth.js?v=50';
+import { initCinema } from './cinema.js?v=50';
+import { initEscape } from './escape.js?v=50';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=50';
+import { initSuggest } from './suggest.js?v=50';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=50';
+import { initMensuel } from './monthly.js?v=50';
+import { initSaga } from './saga.js?v=50';
+import { initEnquete } from './enquete.js?v=50';
+import { initChronos } from './hard.js?v=50';
+import { initRecap, isArchived } from './recap.js?v=50';
 
 /* =========================================================
    Connexion
@@ -148,7 +149,7 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl', 'sapin-mv', 'maison-mv'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl', 'sapin-mv', 'maison-mv', 'maison-3d', 'sapin-3d'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
     // mes autres appareils : seuls les messages de passage d'appel nous concernent
     if (payload?.from === st.me && !['call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl'].includes(ev)) return;
     if (payload?.to && payload.to !== DEV) return;
@@ -438,7 +439,7 @@ $('watch').onclick = async e => {
    ========================================================= */
 listen('members', () => { TABLES.forEach(t => st.rows[t] && loadTable(t)); });
 initGames();
-initGames2(); initSapin(); initMaison();
+initGames2(); initSapin(); initMaison(); initEsc3D();
 initCall(); initFilm();
 initCinema();
 initBooth();

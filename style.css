@@ -557,3 +557,23 @@ body.callFull{overflow:hidden}
 .mChecks{margin:6px 0 0;padding-left:18px;font-size:13px;color:#b5452f}
 .mTerr label{flex:1;font-size:12px}.mTerr input{width:100%}
 #maisonCotes.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+/* Vues 3D */
+.v3d{position:fixed;inset:0;z-index:3000;background:#111;display:flex;flex-direction:column}
+.v3d canvas{display:block;flex:1;touch-action:none}
+.v3dBar{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));background:#0b0d1a;color:#fff;flex-wrap:wrap}
+.v3dBar b{font-size:15px;margin-right:auto}
+.v3dTools{display:flex;gap:6px;flex-wrap:wrap}
+.v3dBar button{padding:6px 12px;font-size:13px;background:transparent;color:#fff;border:1px solid #fff5;border-radius:999px;min-height:34px}
+.v3dBar button.on{background:#fff;color:#0b0d1a}
+.v3dBar .v3dClose{background:#d62839;border-color:#d62839}
+.v3dHint{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0b0d1acc;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;pointer-events:none;text-align:center;max-width:90vw}
+.v3dHint:empty{display:none}
+.v3dPad{position:absolute;right:18px;bottom:calc(60px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:6px;user-select:none}
+.v3dPad div{display:flex;gap:6px}
+.v3dPad button{width:54px;height:54px;border-radius:50%;background:#ffffffd9;color:#0b0d1a;border:0;font-size:18px;touch-action:none}
+body.v3dOpen{overflow:hidden}
+body.v3dOpen .mini{z-index:3100}
+.esc3dCanvas{position:absolute;inset:0;z-index:2;display:block}
+.escScene.is3d>svg{visibility:hidden}
+.escScene .escLook{z-index:4}
+.esc3dBtn{position:absolute;top:8px;right:8px;z-index:5;padding:4px 12px;font-size:12px;min-height:30px;background:#0b0d1acc;color:#fff;border:1px solid #fff5;border-radius:999px}

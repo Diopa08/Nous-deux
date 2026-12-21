@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nous deux">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <div class="stripe"></div>
@@ -365,7 +365,7 @@
   <div class="card game" data-g="sapin" hidden>
     <div class="sapinWrap">
       <div class="sapinStage"><svg id="sapinSvg" viewBox="0 0 1000 760" class="sapinSvg" aria-label="Notre sapin"></svg>
-        <div class="row center sapinBottom"><button id="sapinLit">Allumer les lumières</button><span class="mute" id="sapinCount"></span></div></div>
+        <div class="row center sapinBottom"><button id="sapinLit">Allumer les lumières</button><button class="ghost" id="sapin3d">Voir en 3D</button><span class="mute" id="sapinCount"></span></div></div>
       <aside class="sapinPanel">
         <p class="mute">Choisis une décoration, puis touche le sapin pour la poser. Glisse-la pour la déplacer.</p>
         <div class="sKinds" id="sapinKinds"></div>
@@ -389,7 +389,7 @@
         <div class="sKinds" id="maisonFurn"></div>
         <b class="sLbl">Terrain</b>
         <div class="row mTerr"><label>Largeur (m)<input type="number" id="mTw" min="0" max="80" step="0.5"></label><label>Longueur (m)<input type="number" id="mTh" min="0" max="80" step="0.5"></label></div>
-        <div class="row"><button class="ghost" id="maisonCotes">Afficher les cotes</button><button id="maisonPrint">Imprimer / PDF</button></div>
+        <div class="row"><button class="ghost" id="maisonCotes">Afficher les cotes</button><button id="maisonPrint">Imprimer / PDF</button><button id="maison3d">Voir en 3D</button></div>
         <div id="maisonTable"></div>
         <button class="ghost small" id="maisonClear">Effacer cet étage</button>
       </aside>
@@ -620,6 +620,6 @@
 <div id="printBook" class="printBook" aria-hidden="true"></div>
 <p id="status" class="status" hidden></p>
 <div id="toast"></div>
-<script type="module" src="js/app.js?v=49"></script>
+<script type="module" src="js/app.js?v=50"></script>
 </body>
 </html>
