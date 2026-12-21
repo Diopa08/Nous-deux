@@ -1,6 +1,6 @@
-import { st, esc } from './core.js?v=56';
-import { createSeries, obj, base, shade, paper, lock } from './series.js?v=56';
-import { points } from './season.js?v=56';
+import { st, esc } from './core.js?v=57';
+import { createSeries, obj, base, shade, paper, lock } from './series.js?v=57';
+import { points } from './season.js?v=57';
 
 /* =========================================================
    L'escape du mois + événements spéciaux + salles secrètes.

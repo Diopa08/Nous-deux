@@ -1,5 +1,5 @@
-import { st, $, toast, saveGame, onGame, listen, send, partner, partnerName, signedUrls, onTable } from './core.js?v=56';
-import { viewer, TEX } from './v3d.js?v=56';
+import { st, $, toast, saveGame, onGame, listen, send, partner, partnerName, signedUrls, onTable } from './core.js?v=57';
+import { viewer, TEX } from './v3d.js?v=57';
 
 /* =========================================================
    Notre musée : une galerie en 3D avec toutes vos photos souvenirs.

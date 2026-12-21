@@ -681,3 +681,52 @@ body.fp3d .escScene{background:#000;min-height:320px}
 .museeViewBox img{max-width:100%;max-height:72vh;border:10px solid #fff;box-shadow:0 20px 60px #000}
 .museeViewBox p{margin:10px 0 0;font:16px Georgia,serif}.museeViewBox p span{color:#ccc;font-size:14px}
 .museeViewBox .nuitX{top:-6px;right:-6px;background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px}
+/* Une surprise */
+.surpBox{display:flex;flex-direction:column;gap:10px}
+.surpBox h3{margin:8px 0 0;font:700 22px var(--serif,Georgia,serif)}
+.surpBox label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.surpBox input,.surpBox textarea{color:var(--ink)}
+.surpRow{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.surpSongsEd{display:flex;flex-direction:column;gap:8px}
+.surpSongEd{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border:1px solid var(--line);border-radius:12px}
+.surpGot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#b3233b,#6d0f1f);color:#fff}
+.surpGot div{display:flex;flex-direction:column}.surpGot .mute{color:#ffd9de}
+.surpGot button{background:#fff;color:#8e1424;border:0;border-radius:999px;padding:8px 18px;font-weight:700}
+@media(max-width:600px){.surpRow,.surpSongEd{grid-template-columns:1fr}}
+.surp{position:fixed;inset:0;z-index:3200;display:flex;flex-direction:column;background:#f6f3ef}
+.surpTop{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#1a1a1f;color:#fff;font:600 14px system-ui}
+.surpX{background:#ffffff22;color:#fff;border:0;border-radius:999px;padding:6px 14px}
+.surpStage{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;transition:opacity .9s}
+.surpStage.fade{opacity:0}
+.surpLock{background:#f6f3ef}
+.surpHeart{width:54px;height:50px;position:relative;margin-bottom:4px}
+.surpHeart::before,.surpHeart::after{content:'';position:absolute;top:0;width:30px;height:46px;background:#d62839;border-radius:30px 30px 0 0}
+.surpHeart::before{left:27px;transform:rotate(-45deg);transform-origin:0 100%}.surpHeart::after{left:-3px;transform:rotate(45deg);transform-origin:100% 100%}
+.surpHeart.beat{animation:surpBeat .7s ease-in-out}
+@keyframes surpBeat{50%{transform:scale(1.4)}}
+.surpDots{display:flex;gap:10px}.surpDots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #b9b2a8}.surpDots i.on{background:#d62839;border-color:#d62839}
+.surpDots.bad{animation:nuitShake .4s}
+.surpHint{margin:0;color:#8a8278;font:italic 15px Georgia,serif;text-align:center}
+.surpPad{display:grid;grid-template-columns:repeat(3,64px);gap:14px}
+.surpPad button{width:64px;height:64px;border-radius:50%;border:0;background:#ebe6df;color:#3a3530;font:500 22px system-ui}
+.surpPad button.c{background:#f6d6da;color:#b3233b}.surpPad button.ok{background:#f6d6da}
+.surpMini{display:inline-block;width:14px;height:14px;background:#d62839;transform:rotate(45deg);border-radius:3px 0 3px 3px}
+.surpFlowers{background:#fff;padding:0}.surpFlowers canvas{position:absolute;inset:0;width:100%;height:100%}
+.surpRed{background:radial-gradient(circle at 50% 40%,#c4182c,#7a0614)}
+.surpCard{width:min(640px,92%);max-height:70%;overflow:auto;padding:28px 30px;border-radius:22px;background:#ffffff14;border:1px solid #ffffff30;backdrop-filter:blur(6px);box-shadow:0 20px 60px #0004;animation:surpIn 1s ease-out}
+@keyframes surpIn{from{opacity:0;transform:translateY(20px)}}
+.surpHand{color:#fff;font:500 clamp(20px,3.4vw,28px)/1.55 'Dancing Script',cursive;white-space:normal}
+.surpCaret{display:inline-block;width:2px;height:1em;background:#fff;margin-left:2px;vertical-align:-.1em;animation:surpBlink 1s steps(1) infinite}
+@keyframes surpBlink{50%{opacity:0}}
+.surpNext{background:#fff;color:#8e1424;border:0;border-radius:999px;padding:10px 26px;font-weight:700;font-size:15px}
+.surpH{margin:0;color:#fff;font:600 clamp(30px,5vw,46px) 'Playfair Display',Georgia,serif}
+.surpSub{margin:-10px 0 0;color:#ffd0d6;letter-spacing:.3em;font-size:12px}
+.surpList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;width:min(860px,96%);max-height:56%;overflow:auto;padding:4px}
+.surpSong{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#2a0a10cc;border:1px solid #ff6b7d55;color:#fff;animation:surpIn .8s ease-out both}
+.surpSong div{display:flex;flex-direction:column;min-width:0;flex:1}.surpSong b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.surpSong span{font-size:13px;color:#ffc3cb}.surpSong em{font-size:12px;color:#ffdfe3;margin-top:2px}
+.surpCover{width:54px;height:54px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 24px Georgia,serif;flex:none}
+.surpSong a{background:#1db954;color:#06200f;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;text-decoration:none}
+.surpEnd canvas{position:absolute;inset:0;width:100%;height:100%}
+.surpBig{position:relative;color:#fff;font:600 clamp(42px,9vw,96px) 'Dancing Script',cursive;text-align:center;text-shadow:0 6px 30px #0006}
+.surpFrom{position:relative;color:#ffd0d6;font:italic 18px Georgia,serif;margin:0}
+.surpEndBtns{position:relative}.surpEndBtns button{background:#ffffff22;color:#fff;border:1px solid #fff6;border-radius:999px;padding:8px 18px}
