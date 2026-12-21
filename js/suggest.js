@@ -1,4 +1,4 @@
-import { sb, st, $, esc, fmt, toast, nameOf, listen } from './core.js?v=55';
+import { sb, st, $, esc, fmt, toast, nameOf, listen } from './core.js?v=56';
 
 /* =========================================================
    Boîte à suggestions : chacun envoie son avis ;

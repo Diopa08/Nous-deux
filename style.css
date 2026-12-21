@@ -662,3 +662,22 @@ body.fp3d .escScene{background:#000;min-height:320px}
 .fpHelp{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000b;color:#fffd;padding:6px 12px;border-radius:999px;font-size:12px;pointer-events:none;transition:opacity 1s;max-width:70%;text-align:center}
 .fpHelp.off{opacity:0}
 @media(max-width:600px){.fpHelp{top:46px;max-width:90%}}
+/* Notre musée */
+.museeCard h3{margin:0 0 8px;font:700 24px var(--serif,Georgia,serif)}
+.museeEdit{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.mRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mRow>span{min-width:70px;font-size:13px;color:var(--mute)}
+.museeEdit .ghost.on{border-color:var(--a);box-shadow:0 0 0 2px var(--a)}
+.museeHud{position:absolute;inset:0;top:50px;pointer-events:none}
+.museeHud>*{pointer-events:auto}
+.museeHud .fpAct{bottom:calc(84px + env(safe-area-inset-bottom))}
+.museeSay{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:6px;width:min(460px,64vw)}
+.museeSay input{flex:1;border-radius:999px;border:0;padding:10px 14px;background:#fffe}
+.museeSay button{border-radius:999px;border:0;padding:8px 14px;background:#0b0d1a;color:#fff;font-weight:600}
+.museeHud .fpJoy{display:none}
+@media (pointer:coarse){.museeHud .fpJoy{display:block;bottom:calc(70px + env(safe-area-inset-bottom))}}
+.museeView{position:absolute;inset:0;top:-50px;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px}
+.museeView[hidden]{display:none}
+.museeViewBox{position:relative;max-width:min(900px,94vw);text-align:center;color:#fff}
+.museeViewBox img{max-width:100%;max-height:72vh;border:10px solid #fff;box-shadow:0 20px 60px #000}
+.museeViewBox p{margin:10px 0 0;font:16px Georgia,serif}.museeViewBox p span{color:#ccc;font-size:14px}
+.museeViewBox .nuitX{top:-6px;right:-6px;background:#fff;color:#111;border:0;border-radius:999px;padding:6px 12px}

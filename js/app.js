@@ -1,27 +1,28 @@
 import { DEV, sb, st, $, esc, fmt, uid, toast, floatEmo, celebrate, nameOf, partnerName, q, oops, signedUrls, cachedUrl, uploadPhoto,
-  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=55';
-import { initGames } from './games.js?v=55';
-import { initGames2 } from './games2.js?v=55';
-import { initCall } from './call.js?v=55';
-import { initSapin } from './sapin.js?v=55';
-import { initMaison } from './maison.js?v=55';
-import { initNuit } from './nuit.js?v=55';
-import { initEsc3D } from './esc3d.js?v=55';
-import { initFilm } from './film.js?v=55';
-import { initExtras } from './extras.js?v=55';
-import { initDessin } from './dessin.js?v=55';
-import { initJigsaw } from './jigsaw.js?v=55';
-import { initBooth } from './booth.js?v=55';
-import { initCinema } from './cinema.js?v=55';
-import { initEscape } from './escape.js?v=55';
-import { initGuide, afterBoot, CGU_V } from './guide.js?v=55';
-import { initSuggest } from './suggest.js?v=55';
-import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=55';
-import { initMensuel } from './monthly.js?v=55';
-import { initSaga } from './saga.js?v=55';
-import { initEnquete } from './enquete.js?v=55';
-import { initChronos } from './hard.js?v=55';
-import { initRecap, isArchived } from './recap.js?v=55';
+  listen, dispatch, send, onGame, setGameLocal, saveGame, onTable, loadTable, TABLES , notify, recoveryMode } from './core.js?v=56';
+import { initGames } from './games.js?v=56';
+import { initGames2 } from './games2.js?v=56';
+import { initCall } from './call.js?v=56';
+import { initSapin } from './sapin.js?v=56';
+import { initMaison } from './maison.js?v=56';
+import { initMusee } from './musee.js?v=56';
+import { initNuit } from './nuit.js?v=56';
+import { initEsc3D } from './esc3d.js?v=56';
+import { initFilm } from './film.js?v=56';
+import { initExtras } from './extras.js?v=56';
+import { initDessin } from './dessin.js?v=56';
+import { initJigsaw } from './jigsaw.js?v=56';
+import { initBooth } from './booth.js?v=56';
+import { initCinema } from './cinema.js?v=56';
+import { initEscape } from './escape.js?v=56';
+import { initGuide, afterBoot, CGU_V } from './guide.js?v=56';
+import { initSuggest } from './suggest.js?v=56';
+import { initSeason, EXTRA_PALS, EXTRA_FONTS, REWARDS, unlocked } from './season.js?v=56';
+import { initMensuel } from './monthly.js?v=56';
+import { initSaga } from './saga.js?v=56';
+import { initEnquete } from './enquete.js?v=56';
+import { initChronos } from './hard.js?v=56';
+import { initRecap, isArchived } from './recap.js?v=56';
 
 /* =========================================================
    Connexion
@@ -150,7 +151,7 @@ function subscribeLive() {
   // Canal public au nom impossible à deviner (identifiant secret du couple, visible seulement par vous deux)
   const ch = sb.channel('nd-' + cid, { config: { broadcast: { self: false }, presence: { key: st.me, enabled: true } } });
   st.chan = ch;
-  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl', 'sapin-mv', 'maison-mv', 'maison-3d', 'sapin-3d', 'nuit-pos'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
+  ['sig', 'call-ring', 'call-join', 'call-end', 'screen', 'draw', 'react', 'ping', 'booth', 'booth-re', 'pz-pick', 'chat-new', 'mic', 'jig-mv', 'letter-new', 'esc-look', 'call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl', 'sapin-mv', 'maison-mv', 'maison-3d', 'sapin-3d', 'nuit-pos', 'musee-pos'].forEach(ev => ch.on('broadcast', { event: ev }, ({ payload }) => {
     // mes autres appareils : seuls les messages de passage d'appel nous concernent
     if (payload?.from === st.me && !['call-take', 'call-taken', 'saga-look', 'film-ctl', 'film-state', 'film-ask', 'yt', 'yt-ctl'].includes(ev)) return;
     if (payload?.to && payload.to !== DEV) return;
@@ -440,7 +441,7 @@ $('watch').onclick = async e => {
    ========================================================= */
 listen('members', () => { TABLES.forEach(t => st.rows[t] && loadTable(t)); });
 initGames();
-initGames2(); initSapin(); initMaison(); initEsc3D(); initNuit();
+initGames2(); initSapin(); initMaison(); initEsc3D(); initNuit(); initMusee();
 initCall(); initFilm();
 initCinema();
 initBooth();

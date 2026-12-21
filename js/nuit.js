@@ -1,5 +1,5 @@
-import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=55';
-import { viewer, TEX } from './v3d.js?v=55';
+import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=56';
+import { viewer, TEX } from './v3d.js?v=56';
 
 /* =========================================================
    NOCTURNE — La maison Vauclair
