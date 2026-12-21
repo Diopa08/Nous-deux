@@ -1,4 +1,4 @@
-import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=53';
+import { st, $, esc, toast, celebrate, nameOf, partner, onGame, saveGame, listen, send, notify } from './core.js?v=54';
 
 /* =========================================================
    Escape game — Le manoir mystère

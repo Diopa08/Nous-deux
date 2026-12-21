@@ -1,4 +1,4 @@
-import { viewer, TEX, picker } from './v3d.js?v=53';
+import { viewer, TEX, picker } from './v3d.js?v=54';
 
 /* Maquette 3D de la maison, construite à partir du plan (1 unité = 1 m) */
 const OUT = ['Jardin', 'Terrasse', 'Piscine'];

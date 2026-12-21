@@ -1,5 +1,5 @@
-import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=53';
-import { viewer, TEX } from './v3d.js?v=53';
+import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=54';
+import { viewer, TEX } from './v3d.js?v=54';
 
 /* =========================================================
    NOCTURNE — La maison Vauclair
@@ -28,7 +28,7 @@ const PUZ = {
 };
 
 /* ---------------- Son : tout est synthétisé ---------------- */
-function makeAudio() {
+export function makeAudio() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
   const ac = new AC(), master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination);
   const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;

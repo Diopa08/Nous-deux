@@ -646,3 +646,19 @@ body.v3dOpen .mini{z-index:3100}
 .nuitStart{position:absolute;inset:0;background:radial-gradient(#1a1410,#000);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#efe6d6;font:16px/1.5 Georgia,serif}
 .nuitStart>div{max-width:520px}.nuitStart h3{font-size:34px;margin:0 0 10px;color:#f3d9a4;letter-spacing:.05em}
 .nuitStart button{margin-top:14px;background:#c9a45c;color:#16120e;border:0;border-radius:999px;padding:12px 26px;font-weight:700;font-size:16px}
+/* Escape games à la première personne */
+body.fp3d .escScene>svg{visibility:hidden}
+body.fp3d .escScene{background:#000;min-height:320px}
+.escScene.isFP{border-radius:16px}
+.escModal{z-index:3500}
+.fpHud{position:absolute;inset:0;z-index:3;pointer-events:none}
+.fpHud>*{pointer-events:auto}
+.fpHud .nuitCross{pointer-events:none}
+.fpAct{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:#f3eee4;color:#120d08;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;box-shadow:0 6px 24px #000a;max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpJoy{left:16px;bottom:16px;width:104px;height:104px}
+.fpTools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.fpTools button{padding:5px 11px;font-size:12px;min-height:30px;background:#0b0d1acc;color:#fff;border:1px solid #fff5;border-radius:999px}
+.fpTools button.on{background:#fff;color:#0b0d1a}
+.fpHelp{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000b;color:#fffd;padding:6px 12px;border-radius:999px;font-size:12px;pointer-events:none;transition:opacity 1s;max-width:70%;text-align:center}
+.fpHelp.off{opacity:0}
+@media(max-width:600px){.fpHelp{top:46px;max-width:90%}}

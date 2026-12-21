@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=53';
+import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=54';
 
 /* =========================================================
    Notre sapin : on décore le même sapin, chacun de son côté
@@ -160,7 +160,7 @@ function render() {
 async function start3D() {
   if (v3 || starting || !$('sapin3dBox').offsetParent) return; starting = true;
   try {
-    const m = await import('./sapin3d.js?v=53');
+    const m = await import('./sapin3d.js?v=54');
     v3 = await m.openSapin3D({ container: $('sapin3dBox'), shape, toast, trees: treeList,
       add: (tid, x, y) => { if (!canEdit()) return toast(meta().phase === 'vote' ? 'Place aux votes !' : 'Lance un concours pour décorer ton sapin.'); addAt(x, y); },
       move: (tid, id, x, y) => mutate(d => { const it = d.items.find(i => i.id === id); if (it) { it.x = x; it.y = y; } }),
