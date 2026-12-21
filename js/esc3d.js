@@ -1,5 +1,5 @@
-import { three, svgImage, TEX } from './v3d.js?v=54';
-import { send, listen } from './core.js?v=54';
+import { three, svgImage, TEX } from './v3d.js?v=55';
+import { send, listen } from './core.js?v=55';
 
 /* =========================================================
    Tous les escape games en 3D à la première personne (format Nocturne) :
@@ -87,7 +87,7 @@ async function engine() {
 const hit = (x, z) => x < -RW / 2 + .3 || x > RW / 2 - .3 || z < -RD / 2 + .3 || z > RD / 2 - .3 || R.walls.some(w => x > w[0] - .25 && x < w[1] + .25 && z > w[2] - .25 && z < w[3] + .25);
 async function startAudio() {
   if (R.A || !R.sound || R.loadingA) return; R.loadingA = true;
-  try { const m = await import('./nuit.js?v=54'); R.A = m.makeAudio(); R.A?.ac.resume(); R.A?.tense(.15); R.nextAmb = performance.now() + 25000; } catch (e) { }
+  try { const m = await import('./nuit.js?v=55'); R.A = m.makeAudio(); R.A?.ac.resume(); R.A?.tense(.15); R.nextAmb = performance.now() + 25000; } catch (e) { }
   try { if (typeof DeviceOrientationEvent?.requestPermission === 'function') DeviceOrientationEvent.requestPermission().then(r => R.gyroOn = r === 'granted').catch(() => { }); else R.gyroOn = /Android|iPhone|iPad/i.test(navigator.userAgent); } catch (e) { }
 }
 function scare() {

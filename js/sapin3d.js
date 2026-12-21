@@ -1,4 +1,4 @@
-import { viewer, TEX, picker, svgImage } from './v3d.js?v=54';
+import { viewer, TEX, picker, svgImage } from './v3d.js?v=55';
 
 /* Le même sapin en 3D : les décorations posées en 2D s'enroulent autour de l'arbre */
 const TIERS = [[70, 245, 110], [160, 380, 160], [260, 510, 205], [380, 610, 245]]; /* haut, bas, demi-largeur au bas (2D) */
@@ -119,7 +119,7 @@ export async function openSapin3D({ trees, shape, add, move, selected, onSelect,
     if (tr.label) { tr.tree.remove(tr.label); tr.label.material.map.dispose(); tr.label = null; }
     if (!text) return;
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = '#0b0d1acc'; x.beginPath(); x.roundRect(16, 20, 480, 88, 44); x.fill(); x.fillStyle = '#fff'; x.font = '600 52px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text.slice(0, 18), 256, 66);
+    x.fillStyle = '#0b0d1acc'; x.beginPath(); if (x.roundRect) x.roundRect(16, 20, 480, 88, 44); else x.rect(16, 20, 480, 88); x.fill(); x.fillStyle = '#fff'; x.font = '600 52px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text.slice(0, 18), 256, 66);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthTest: false })); sp.scale.set(1.1, .275, 1); sp.position.set(0, height(70) + .5, 0); sp.renderOrder = 10; tr.tree.add(sp); tr.label = sp;
   }
   async function draw(tr) {

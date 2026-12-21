@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=54';
+import { st, $, toast, saveGame, onGame, listen, send } from './core.js?v=55';
 
 /* =========================================================
    Notre future maison : plan à deux (pièces + meubles)
@@ -216,7 +216,7 @@ export function initMaison() {
   const start3D = async () => {
     if (v3 || starting || !$('maison3dBox').offsetParent) return; starting = true;
     try {
-      const m = await import('./maison3d.js?v=54');
+      const m = await import('./maison3d.js?v=55');
       v3 = await m.openMaison3D(data, { container: $('maison3dBox'), toast, send: p => send('maison-3d', p), onPeer: fn => peer = fn,
         selected: () => sel, onSelect: id => { sel = id; render(); v3?.select(); },
         tool: () => FURN.some(f => f[0] === tool) ? tool : null,
@@ -224,12 +224,13 @@ export function initMaison() {
         moveItem: (id, lvl, x, y) => { const d = clone(data()); const it = d.f[lvl]?.items.find(i => i.id === id); if (it) { it.x = x; it.y = y; saveGame('maison', d); } } });
       $('maison3dBox').querySelector('.sapinLoad')?.remove();
       if (!v3) { $('maison3dBox').innerHTML = ''; setView('plan'); }
-    } finally { starting = false; }
+    } catch (e) { console.error(e); $('maison3dBox').innerHTML = `<p class="mute center sapinLoad">La maison 3D n'a pas pu se charger (${String(e?.message || e).slice(0, 80)}).</p>`; } finally { starting = false; }
   };
   const setView = w => { view = w; $('maison3dBox').hidden = w !== '3d'; document.querySelector('.maisonPlan').hidden = w !== 'plan'; document.querySelectorAll('#maisonViewTabs [data-mv]').forEach(b => b.classList.toggle('on', b.dataset.mv === w)); if (w === '3d') setTimeout(start3D, 30); };
   $('maisonViewTabs').onclick = e => { const b = e.target.closest('[data-mv]'); if (b) setView(b.dataset.mv); };
   setView('3d');
   listen('game-open', k => k === 'maison' && view === '3d' && setTimeout(start3D, 50));
+  new IntersectionObserver(es => es.some(e => e.isIntersecting) && view === '3d' && start3D()).observe($('maison3dBox'));
   onGame('maison', () => { if (v3) { clearTimeout(t3); t3 = setTimeout(() => v3?.refresh(), 300); } });
   listen('maison-3d', p => peer?.(p));
   const roomPick = $('maisonRooms').onclick; $('maisonRooms').onclick = e => { if (view !== 'plan') { setView('plan'); toast('Les pièces se tracent sur le plan. Reviens sur « Maison 3D » pour voir le résultat.'); } roomPick(e); };

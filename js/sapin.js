@@ -1,4 +1,4 @@
-import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=54';
+import { st, $, toast, saveGame, onGame, listen, send, celebrate, partner, partnerName, notify } from './core.js?v=55';
 
 /* =========================================================
    Notre sapin : on décore le même sapin, chacun de son côté
@@ -160,14 +160,14 @@ function render() {
 async function start3D() {
   if (v3 || starting || !$('sapin3dBox').offsetParent) return; starting = true;
   try {
-    const m = await import('./sapin3d.js?v=54');
+    const m = await import('./sapin3d.js?v=55');
     v3 = await m.openSapin3D({ container: $('sapin3dBox'), shape, toast, trees: treeList,
       add: (tid, x, y) => { if (!canEdit()) return toast(meta().phase === 'vote' ? 'Place aux votes !' : 'Lance un concours pour décorer ton sapin.'); addAt(x, y); },
       move: (tid, id, x, y) => mutate(d => { const it = d.items.find(i => i.id === id); if (it) { it.x = x; it.y = y; } }),
       selected: () => sel, onSelect: id => { sel = id; render(); } });
     $('sapin3dBox').querySelector('.sapinLoad')?.remove();
-    if (!v3) $('sapin3dBox').innerHTML = '<p class="mute center">La 3D n\'est pas disponible sur cet appareil.</p>';
-  } finally { starting = false; }
+    if (!v3) $('sapin3dBox').innerHTML = '<p class="mute center sapinLoad">La 3D n\'est pas disponible sur cet appareil.</p>';
+  } catch (e) { console.error(e); $('sapin3dBox').innerHTML = `<p class="mute center sapinLoad">Le sapin n'a pas pu se charger (${String(e?.message || e).slice(0, 80)}). <button class="ghost small" onclick="location.reload()">Recharger</button></p>`; } finally { starting = false; }
 }
 function pt(e) { const svg = $('sapinSvg'), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 
@@ -183,6 +183,8 @@ export function initSapin() {
   $('sapinModes').onclick = e => { const b = e.target.closest('[data-sm]'); if (!b) return; mode = b.dataset.sm; sel = null; document.querySelectorAll('#sapinModes [data-sm]').forEach(x => x.classList.toggle('on', x === b)); render(); };
   onGame('*', (d, k) => { if (String(k).startsWith('sapinc-')) render(); });
   listen('game-open', k => k === 'sapin' && setTimeout(start3D, 50));
+  new IntersectionObserver(es => es.some(e => e.isIntersecting) && start3D()).observe($('sapin3dBox'));
+  addEventListener('hashchange', () => setTimeout(start3D, 150));
   if ($('sapin3dBox').offsetParent) start3D();
   onGame('sapin', render);
   $('sapinKinds').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; tool = b.dataset.k; palette(); };
